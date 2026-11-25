@@ -1,7 +1,8 @@
-# HARD DEFENCE DIAGNOSTIC — WHERE DOES HARD LOSE VERIFIED DEFENSIVE REPLIES? — CARD (revision 1, proposal only)
+# HARD DEFENCE DIAGNOSTIC — WHERE DOES HARD LOSE VERIFIED DEFENSIVE REPLIES? — CARD (revision 2)
 
-**Written 2026-11-25. PROPOSAL ONLY.** Nothing has been built, generated, loaded or run. No fixture generation, model
-load, search, game, training or push is approved. The deployed Hard (`627c8d774df838a8`, protocol) keeps running.
+**Written 2026-11-25. Model-free build APPROVED from revision 1 (`80748ed9`), with the clarifications below.**
+Generation, labelling, C1–C7 and the analyser may run (CPU, no trained weights). No model load, search of Hard,
+game, training or push is approved. The deployed Hard (`627c8d774df838a8`, protocol) keeps running.
 The completed Hard-vs-teacher benchmark (ledger entry 85, #232) is not touched. Its openings, games and outcomes are
 not used.
 
@@ -37,6 +38,41 @@ card.
    - Broad network misses do not isolate training data as the cause.
    - Low miss rates clear only the tactics tested.
 
+**Revision 2 (the user's build approval, 2026-11-25; recorded before any generation).** Revision 1 was `8fe3fcd5`
+(commit `80748ed9`).
+
+*The user's clarifications:*
+
+1. **C4 twin.** The synthetic Red twin maps every peg and link by the shipped 90° clockwise rotation
+   (r, c) → (c, 23 − r) and swaps colours. Red is to move, and the original ply is preserved. C4 checks the canonical
+   inputs and the mapped move coordinates against that transform (§4).
+2. **Solver order.** At every attacker node the solver checks terminal states, then immediate attacker wins, and
+   only then applies Lemma 1, whose premise is that no immediate attacker win exists (§3.2). The independent
+   JavaScript verification of every accepted reply partition is kept.
+3. **D3b, PUCT misses, empty strata.**
+   - D3b's "hits both members" uses the same eight seed pairs on each member of a pair (§6).
+   - A PUCT LEADER miss records whether the defence was ever visited (§6).
+   - An empty set of filled strata yields UNFILLED, never a D0 or D5′ clearance (§6).
+
+*Corrections found while reading the code for the build:*
+
+4. **Fact 2 was wrong.** Black-to-move inputs are rotated 90° clockwise, (r, c) → (c, 23 − r), and colour-swapped
+   (`network.py:113-120`; the same rotation is ported into the ONNX graph by `export_onnx.py`
+   `OnnxAlphaZero._canonicalize_board`). They are not transposed.
+5. **Fact 7 understated the opening band: it cannot be filled.**
+   - Every F12 attacker move must leave an immediate win, so the attacker must be one peg from a 13-peg chain.
+   - Red's 12th peg is at ply 22, so no Black-to-move fixture of any class exists before ply 21 (L1: before ply 23).
+   - Black's 12th peg is at ply 23, so no Red-to-move fixture exists before ply 22.
+   - So the opening band (ply ≤ 19) is **UNFILLED by construction**, and D1 can be read only on M4
+     (COUNTERFACTUAL). The generator still scans those plies; the build reports the zero.
+6. **Ply cap.** The product also draws at ply 600 (`gameLogic.js` `MAX_PLIES`). Fixtures are admitted only at
+   ply ≤ 560, so no labelled line (at most 24 further plies) reaches the cap.
+7. **Build parameters the card left open**, fixed here before generation (§3.1, §3.4):
+   - generator temperature;
+   - ply bands for matching;
+   - the selection order;
+   - the pair search budget.
+
 ---
 
 ## 1. Why
@@ -49,8 +85,9 @@ card.
 - **Code facts that shape the design** (read 2026-11-25 at `3721cdf3`):
   1. **Red always moves first, and there is no swap rule** (`twixt_state.py:144`; legality `:186-210`). Black is
      always the second player.
-  2. **Black-to-move inputs are transposed and colour-swapped** into a "side to move connects top–bottom" frame
-     (`network.py` `canonicalize_batch`). Red and Black positions go through the same weights.
+  2. **Black-to-move inputs are rotated 90° clockwise, (r, c) → (c, 23 − r), and colour-swapped** into a "side to
+     move connects top–bottom" frame (`network.py` `canonicalize_batch`, ported into the ONNX graph). Red and Black
+     positions go through the same weights. *(Revision 2: revision 1 said "transposed", which was wrong.)*
   3. **In one network evaluation, a move's raw logit is local.** The encoder is a 3×3 stem plus 6 residual blocks of
      two 3×3 convolutions: 13 convolutions, with BatchNorm in eval mode. The policy head is a 1×1 conv, a gather at
      the move's cell, and an MLP (`network.py:230-360`).
@@ -75,6 +112,10 @@ card.
      - A forced sequence can begin earlier.
      - A Black-to-move fixture before ply 20 needs a proven forcing sequence that starts at or before ply 19 and
        completes at ply 24 or later: at least 3 Red moves. Such fixtures will be rare (§3.4).
+     - *(Revision 2: under this card's label families they are impossible, not rare. Each F12 attacker move must
+       leave an immediate win, so Red's first threat comes with its 12th peg, at ply 22. Black-to-move fixtures
+       therefore start at ply 21 (L1 at ply 23), and Red-to-move fixtures at ply 22. Quieter forced wins can begin
+       earlier, but this card does not label them.)*
 
 ## 2. Questions
 
@@ -98,6 +139,13 @@ card.
 - **Generator.** Model-free play by the repository's heuristic engine (`scripts/GPU/ai/heuristics.py`
   `evaluate_move`), with a seeded softmax over heuristic scores and ε = 0.25 uniform moves. Seed namespace
   `hard-defence-diag/20261125`. No network, teacher or Hard is consulted.
+  - *Revision 2 parameters.* Every legal move is scored with `evaluate_move`, through an adapter to its `GameState`.
+    With probability ε = 0.25 a uniform legal move is played; otherwise a move is sampled from softmax(score / 50).
+  - Each game has its own `random.Random`, seeded by the first 16 hex digits of
+    sha256(`hard-defence-diag/20261125/<defender colour>/game <i>`).
+  - Games stop at a win, when no legal move remains, or at ply 400.
+  - Black-fixture games and Red-control games are separate seed streams, so the controls are drawn independently.
+    A game yields fixtures only when its designated defender colour is to move.
 - **Records.** Every fixture keeps its move record from the empty board. C1 replays it under both rule engines.
 - **Freshness.** A position is rejected if it is equivalent, under the four goal-preserving symmetries, to a
   position in the Hard-vs-teacher smoke or match games or their openings, the H5 tactics corpus, or
@@ -138,6 +186,25 @@ A reply in A is not proven best. Misses count only replies in L, so they are nev
   - the root is not OWN_WIN;
   - every root reply is resolved. A fixture with any reply whose F12 search hits the node cap (200,000) is
     discarded, not relabelled.
+  - *(Revision 2)* ply ≤ 560, so that the product's draw at ply 600 cannot affect any label.
+- **Class of a root (revision 2, stated exactly).** Let X be the attacker and flip(R) be R with X to move.
+  - L1: X has an immediate win in flip(R).
+  - L2: not L1, and X wins flip(R) within one F12 move.
+  - L3: neither, and X wins flip(R) within F12.
+  - Each class partitions its replies at its own horizon: L1 at 0 attacker moves (an immediate win only), L2 at 1,
+    and L3 at 12.
+- **Search order at every attacker node (revision 2, the user's clarification).**
+  1. Terminal: a winner (the defender's last move) or no legal move means no attacker win. The ply-600 draw is
+     also checked.
+  2. An immediate attacker win means the defender's last reply lost.
+  3. Horizon exhausted means no win within the horizon.
+  4. Only then are Lemma 1's moves enumerated. The lemma's premise, that there is no immediate attacker win,
+     holds there by step 2.
+  - Two exact reductions are used:
+    - A new attacker win after move a needs a winning component that contains a, by Lemma 1's proof.
+    - A defender move saves only if it lies within Chebyshev distance 4 of every threat: the move must occupy the
+      threat cell, or its new links must cross one of the threat move's links.
+  - The JavaScript re-derivation (C2) does not use the second reduction: it scans every legal defender move.
 
 **Lemma 1 (L2 and F12 attacker moves).**
 
@@ -178,6 +245,16 @@ cannot create a DEFEND_* or UNDEFENDABLE position. Skipping these moves therefor
     links exactly.
   - **SYNTHETIC:** the edit was made directly on the board (the moved peg's links rebuilt as if placed last)
     because the edited record does not replay. SYNTHETIC pairs are reported separately and never enter a decision.
+  - *(Revision 2)* The build only moves a peg to a cell that is empty in P and legal for that peg's colour. Such a
+    cell is empty throughout the record, so every edited record replays, and the build constructs no SYNTHETIC
+    pairs. C1 still replays both records of every pair under both engines, and a failure stops the build.
+- **Pair search (revision 2 budget).**
+  - Pairs are sought in every admitted L2 or L3 fixture P, in game order.
+  - Every edit meeting the distance rule is replayed. An edit passes the prefilter only if it changes the goal
+    contact of some component, of either colour, that has a peg within 7 cells of A(P).
+  - At most 12 passing edits per P are fully labelled, in a fixed order: record index, then (row, col). The first
+    P′ that is admitted as L2 or L3 (under its own class) with A(P) ∩ A(P′) = ∅ forms P's pair.
+  - At most one pair per P. The prefilter only chooses which candidates to label; every label is exact as in §3.2.
 - **Reach**, computed model-free in each orientation's network input frame (the original and the left–right
   mirror):
   - r = the smallest Chebyshev distance from any cell of A(P) ∪ A(P′) to any input cell whose 30 channels differ
@@ -209,6 +286,21 @@ cannot create a DEFEND_* or UNDEFENDABLE position. Skipping these moves therefor
   board only near opposite sides.
 - **Twins (not scored):** each Black fixture's colour-transposed twin. Twins are not replayable (the turn parity
   differs) and are used only for C4.
+  - *(Revision 2)* The twin is the synthetic Red twin of revision 2 item 1: every peg and link mapped by
+    (r, c) → (c, 23 − r), colours swapped, Red to move, and the original ply kept. It is not a transpose.
+- **Revision 2 selection rules, fixed before generation:**
+  - **Opening band:** UNFILLED by construction (revision 2 item 5). It does not count towards the stopping rule.
+  - **Ply bands** for matching: 21–39, 40–59 and 60–560.
+  - **Pool.** Workers process games in index order. Only the longest completed prefix of game indices counts, so
+    the pool does not depend on timing. In each game the first admitted position of each class is the fixture.
+  - **Black selection:** the first 32 fixtures per class in game order, and the first 32 LEGAL pairs.
+  - **Red selection:**
+    - For each Black fixture in game order, take the earliest unused Red fixture in the same (class, ply band,
+      |A| bin) cell.
+    - An unmatched Black fixture stays in the Black stratum, and the Red shortfall is reported.
+    - Red pairs are the first 32 LEGAL Red pairs.
+  - **Stopping rule.** Stop when the prefix fills every Black quota and every Red match, or at 8 h, or at 200,000
+    games, whichever comes first. A capped stratum below 12 is UNFILLED.
 
 ## 4. Model-free checks, all before any model load
 
@@ -234,6 +326,15 @@ cannot create a DEFEND_* or UNDEFENDABLE position. Skipping these moves therefor
   - r agrees across the two orientation frames.
 - **C4, encoding symmetry.** Each Black fixture and its twin give byte-identical canonical inputs. If not, stop and
   report.
+  - *(Revision 2)* The twin is built by the 90° clockwise mapping (r, c) → (c, 23 − r) with colours swapped, Red
+    to move, and the original ply kept.
+  - **Inputs.** For every Black fixture:
+    - The raw input is encoded from the Python `to_tensor` and from the product's JavaScript `toTensorHWC`, and the
+      two must agree.
+    - The fixture's canonical input must be byte-identical to the twin's under both canonicalisers: `network.py`
+      `canonicalize_batch` at active size 24, and `export_onnx.py` `_canonicalize_board`. No weights are loaded.
+  - **Moves.** The canonicaliser's move coordinates for every legal fixture move must equal (c, 23 − r), and the
+    mapped set must equal the twin's legal moves. Any failure stops the build.
 - **C5, freshness and dedup** (§3.1). **C6, admission**, re-derived from the committed fixtures.
 - **C7, frozen analyser.** It is tested on synthetic measurement rows that make each rule in §6 fire and not fire.
   The rows include a stratum below 12 (UNFILLED), pairs resampled as single units, and a SYNTHETIC pair excluded
@@ -267,7 +368,8 @@ cannot create a DEFEND_* or UNDEFENDABLE position. Skipping these moves therefor
     - the visit counts (summing to 200);
     - the visit leader (most visits; ties reported, broken by (row, col));
     - the visits on A;
-    - whether any acceptable reply is unvisited.
+    - whether any acceptable reply is unvisited;
+    - *(revision 2)* whether any acceptable reply was ever visited (visits on A > 0).
 - **M3, shipped selector (per position and seed):**
   - **Ply ≥ 20:** the halving choice is played; it is either in A or not.
   - **Ply ≤ 19:** q = the exact probability that the T 1.0 readout chooses a move in A, computed from the visit
@@ -296,6 +398,8 @@ A stratum's rate is the mean over positions of the per-position mean over its 8 
 | PUCT (ply ≤ 19; M4 counterfactual) | **LEADER** | The visit leader is not in A (expected miss 1 − q) |
 | | **SAMPLER** | The leader is in A, but the readout may still choose outside A (expected miss 1 − q) |
 
+- *(Revision 2)* Every LEADER miss is split into **LEADER-VISITED** (some acceptable reply received a visit) and
+  **LEADER-UNVISITED** (no acceptable reply received one), and both shares are reported.
 - Raw-logit ranks (each orientation) and shipped-prior ranks are reported beside every stage.
 - For CUT, this shows whether either orientation alone had a defence in its top 16.
 
@@ -331,6 +435,17 @@ A stratum's rate is the mean over positions of the per-position mean over its 8 
 | **D5 DISPARITY** | Black − Red miss ≥ 0.15 in a class, interval excluding 0 | A colour disparity on these matched fixtures. Its cause is not identified. |
 | **D5′ NO DISPARITY** | \|Black − Red\| ≤ 0.10 in every filled class, intervals within ±0.20 | No disparity on these fixtures. Black's game score is not explained by this test either way. |
 
+- *(Revision 2)* **Hits both members (D3b).**
+  - Each member of a pair runs with the same eight (search, readout) seed pairs, indexed s = 0–7.
+  - hit(X, s) = 1 when the move the shipped selector actually returns on member X with seed pair s is in A(X). On
+    the PUCT path this is the realised readout sample, not q.
+  - A pair's hit-both rate is the mean over s of hit(P, s) · hit(P′, s).
+  - D3b's statistic is the mean hit-both rate over BEYOND LEGAL pairs. It fires at ≤ 0.50.
+- *(Revision 2)* **Empty sets never clear.**
+  - D0 needs at least one filled Black ply ≥ 20 class, and it names the classes it covers.
+  - D5′ needs at least one class filled in both colours.
+  - With no such class, the rule's result is **UNFILLED**, not a clearance. Every rule ranging over "every filled
+    class" is evaluated the same way.
 - A question no rule decides is reported **UNRESOLVED at this size**.
 - **Priority:** the firing rule whose stage holds the largest share of Black misses is named first.
 
@@ -384,6 +499,12 @@ Revision 0's predictions, restated in revision 1's terms; no data has been seen.
   2. the model-free build (generation, labelling, C1–C7, the analyser);
   3. the measurement smoke and run (a load of the deployed Hard; no games, teacher or training);
   4. the analysis.
+- *(Revision 2)* Stage 2 was approved on 2026-11-25. Its caps are unchanged: 8 h wall for generation and labelling,
+  and 4 h wall for the independent JavaScript verification. A capped stage reports what completed and is not
+  retried automatically.
+  - After the build, the report states which strata filled and which questions (Q1–Q4, rules D0–D5′) they can
+    answer. It does so **before** any measurement run is requested.
+  - The fixtures, certificates, analyser, tests and the ledger record are committed.
 - **Gates:** a new `HARD_DEFENCE_DIAG_*_AUTHORIZED` gate file, closed, created in the build.
 - **No twixtbot use**, so no #52/#195 exception is needed.
 - **Not touched:** the benchmark evidence and analysis (entry 85, #232), the stale H-OP and H-MX tests, the deployed

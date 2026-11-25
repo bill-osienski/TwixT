@@ -335,6 +335,7 @@ knob) is not a new hypothesis.
 > **Hard-vs-teacher match COMPLETED: NOT SHOWN (Post-closure entry 85, 2026-11-25).** Gate `ae1c95a2` → evidence `9a3b3611` → analysis `a4c3dd1c`. 1,200 scored games in 41,792 s (11.6 h) against KILL 86,400 s; inner and outer exit 0; gate restored; no survivors. New Hard `627c8d774df838a8` 12.75% against the teacher (Hoeffding 95% [4.9%, 20.6%]); previous Hard `78c16a31c3dba37f` 9.83% ([2.0%, 17.7%]). Mean paired gain +2.92 points, approximate 95% t interval [+0.04, +5.79] (reported, never deciding). Betting wealth peaked at 16.59 (final 8.24), short of 20, so the frozen rule says NOT SHOWN despite the positive mean; LOWER not flagged. Matches the prediction (D ≈ +0.03; CLOSER ≈ 40%). Entry 65's 11.8% context only. Local product restored (Hard `627c8d774df838a8`, protocol, health ok). Not pushed. See #232.
 > **Hard defence diagnostic card DRAFTED: where does Hard lose verified defensive replies (network, search or selector), especially as Black? Returned for review; nothing built, generated, loaded or run (proposal note, 2026-11-25).** `docs/superpowers/2026-11-25-hard-defence-diagnostic-card.md` (`a1bcb92f…`). Fresh fixtures from model-free heuristic play (namespace `hard-defence-diag/20261125`), labelled exactly within a horizon (L1 one-ply, L2 two-move, L3 forcing sequences), Red-to-move controls, distant-change pairs classified by whether the change reaches the move's 13-cell input window (connectivity planes included). Measures the raw prior's rank, the 200-simulation visits, the shipped selector's move and, before ply 20, the T 1.0 readout's exact probability. Frozen rules D0-D5 map each outcome to the next proposal. Code facts: no swap rule (Black always second), canonical colour-swapped inputs, policy logit local to radius 13, halving's 16-move cut from ply 20, no Red forced win before ply 24. Deployed Hard left running; model loads, games, training and push held. See #233.
 > **Hard defence diagnostic card REVISION 1 (`8fe3fcd5…`) after the user's review; returned for model-free build review; nothing built, generated, loaded or run (proposal note revision, 2026-11-25).** Raw logits (both orientations, one evaluation each) separated from shipped priors (float32 mean of two softmaxes, not local); the BEYOND-pair guarantee withdrawn; pairs replay-checked from the empty board (LEGAL) or labelled SYNTHETIC and reported separately. Attribution on the actual path: from ply 20 the actual first halving round (CUT) and drop-out round (ELIM-k); before ply 20 and in M4 (COUNTERFACTUAL) the visit leader and the sampler's exact probability (LEADER / SAMPLER). L2 pruning proved (Lemma 1); every accepted fixture's full reply partition re-derived by an independent JS implementation; 25% unpruned check kept as a regression check; surviving L3 replies = not refuted by forcing family F12. Pairs kept together in the cluster bootstrap. Conclusions narrowed (earliest completed Red win ply 24, forcing can start earlier; D5 = disparity on these fixtures; D4 does not isolate training data; D0 clears only the tactics tested). Deployed Hard left running; generation, loads, games, training and push held. See #234.
+> **Hard defence diagnostic: MODEL-FREE BUILD APPROVED from `80748ed9`; card REVISION 2 (`888ef012…`) records the user's clarifications before any generation (decision note, 2026-11-25).** C4's synthetic Red twin uses the shipped 90° clockwise rotation (r, c) -> (c, 23 - r) with colours swapped, Red to move, ply kept; the solver checks terminal states and immediate attacker wins before Lemma 1; JS re-derivation of every partition kept; D3b hits-both uses the same eight seed pairs on both members; PUCT LEADER misses split VISITED / UNVISITED; an empty set of filled strata is UNFILLED, never a D0 or D5' clearance. Corrections: card fact 2 said 'transposed' (the code rotates 90° CW); the opening band is UNFILLED by construction (an F12 threat needs 12 attacker pegs, so Black-to-move fixtures start at ply 21, Red-to-move at 22), so D1 can be read only on M4 (COUNTERFACTUAL); admission ply <= 560 (600-ply draw). Build parameters fixed. Caps unchanged (8 h generation and labelling, 4 h JS verification). Trained-model loads, games, training and push held. See #235.
 
 ## Historical proposal check — programme now closed
 
@@ -2202,6 +2203,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 232. **The Hard-vs-teacher match is spent: NOT SHOWN (2026-11-25, entry 85).** Do **not**: rerun, top up, extend or re-score the match, or re-analyse it under another rule (the t interval, a different betting variant, a one-colour subset, a later stopping point) to turn it into CLOSER; claim CLOSER because the approximate t interval excludes zero or because the wealth came near 20 (16.59); read NOT SHOWN as evidence of no change; pool these games with entry 65's or any other benchmark; use the per-game outcomes to choose a hypothesis and then test it on the same games; edit the evidence or `analysis.json`; reuse the 300 scheduled openings for a confirmatory test; or push. A new comparison needs a new card, fresh openings and the user's approval.
 233. **The Hard defence diagnostic card (2026-11-25): drafted, paper only, awaiting review.** Do **not**: generate fixtures, build the solver, load any model (the deployed Hard included) or run any search for it before the user approves the card and then each stage (model-free build; measurement smoke and run; analysis) separately; draw fixtures from the Hard-vs-teacher benchmark's games or openings, or from any model's play; relax admission, quotas, the horizon or the 12-fixture floor to fill a stratum; change the decision rules D0-D5 or their thresholds after fixtures or measurements exist; read a counterfactual (M4) result as evidence about play before ply 20; read a BEYOND pair's raw failure as measured (it is fixed by the architecture); treat any outcome as a strength claim or as approval of the training, search-setting or architecture work it would justify (each needs its own card; an architecture comparison also needs #66's separation first); stop the deployed product for it; or push.
 234. **The Hard defence diagnostic card, revision 1 (2026-11-25): awaiting model-free build review.** In addition to #233, do **not**: describe the 13-cell limit as applying to the shipped (mirror-averaged) prior, or read a BEYOND pair as a guaranteed shipped-prior miss; pool SYNTHETIC pairs with LEGAL ones or use them in a decision; attribute a miss to a top-16 cutoff on the PUCT path (plies 0-19 or M4), or to CUT without the actual first halving round; pool M4 with real opening-band results or read it as observed play; trust a miss rate before every accepted fixture's partition is re-derived independently (the 25% unpruned sample is a regression check, not the verification); describe a surviving L3 reply as safe (it is only not refuted by F12); split a distant pair's members across bootstrap clusters; or read D5 as a cause, D4 as a training-data finding, or D0 as clearing Hard's defence beyond the tactics tested.
+235. **The Hard defence diagnostic, model-free build (approved 2026-11-25, card revision 2).** In addition to #233-#234, do **not**: describe Black's canonical input as a transpose (it is a 90° clockwise rotation); seek, relax or substitute an opening-band stratum (it is empty by construction under L1-L3) or read D1 from anything but M4, labelled COUNTERFACTUAL; apply Lemma 1 at a node before its terminal and immediate-win checks; clear D0 or D5' over an empty set of filled strata; compute D3b with different seeds on the two members of a pair; change the generator, the ply bands, the selection order or the pair budget after generation starts; raise the 8 h or 4 h caps or retry a capped stage automatically; or request a measurement run before reporting which strata filled and which questions they can answer.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -14218,3 +14220,50 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   - **Caps:** generation and labelling 8 h wall; JS re-derivation 4 h; CPU only.
   - **Later:** the measurement (about 1.6 h under a 4 h cap) and the analysis remain separate approvals.
   - Deployed Hard left running. Generation, loads, games, training and push held. See #234.
+
+#### Decision note — Hard defence diagnostic: model-free build approved from `80748ed9`; card revision 2 records the user's clarifications and four corrections before generation (2026-11-25, the user's decision)
+
+- **Decision (the user):** the model-free build is approved from `80748ed9`, with three clarifications recorded in
+  the card and ledger before generation. The 8 h generation-and-labelling cap and the 4 h independent-verification
+  cap are kept. The report states which strata filled and which questions they can answer before any measurement
+  run is requested. The fixtures, certificates, analyser, tests and ledger record are committed. The deployed Hard
+  keeps running. Trained-model loads, evaluation games, training and pushing stay held.
+- **Card:** `docs/superpowers/2026-11-25-hard-defence-diagnostic-card.md` revision 2 (sha256 `888ef0120ff50cc10c40f2e5247eb02418006515a038a0cc37b39882ab0c45e4`).
+- **The user's clarifications (card revision 2, items 1-3):**
+  1. **C4 twin.** Built with the shipped 90° clockwise mapping (r, c) -> (c, 23 - r) and a colour swap, Red to
+     move, the original ply preserved. C4 checks:
+     - the canonical inputs (both canonicalisers, plus Python/JS raw-tensor parity);
+     - the mapped move coordinates against that transform.
+  2. **Solver order.** At every attacker node: terminal states and immediate attacker wins first, then Lemma 1,
+     which assumes no immediate attacker win. The JS verification of every accepted partition is kept.
+  3. **Measures and rules.**
+     - D3b "hits both members" uses the same eight seed pairs on each member: the per-pair mean over s of
+       hit(P, s) · hit(P', s).
+     - A PUCT LEADER miss records whether the defence was ever visited.
+     - An empty set of filled strata yields UNFILLED, without a D0 or D5' clearance.
+- **Corrections found while reading the code (card revision 2, items 4-7):**
+  4. **Fact 2.** The canonical Black input is a 90° clockwise rotation (`network.py:113-120`, ported to ONNX by
+     `export_onnx.py`), not a transpose.
+  5. **The opening band is UNFILLED by construction, not rare.**
+     - Every F12 attacker move must leave an immediate win, and a win needs 13 pegs. So Red's first threat comes
+       with its 12th peg at ply 22, and Black-to-move fixtures exist only from ply 21 (L1 from ply 23).
+     - Red-to-move fixtures exist only from ply 22.
+     - D1 can be read only on M4, labelled COUNTERFACTUAL. Revision 0's prediction (opening band UNFILLED, about
+       90%) stands as recorded.
+  6. **Ply cap.** The product draws at ply 600, so admission is limited to ply <= 560.
+  7. **Build parameters fixed before generation.**
+     - Generator: ε 0.25, softmax(score / 50), per-game seeds from sha256 of the namespace, a ply-400 game cap.
+     - Separate Black and Red seed streams.
+     - Ply bands for matching: 21-39, 40-59, 60-560.
+     - Selection from the longest completed prefix of game indices.
+     - Red matched per Black fixture by (class, ply band, |A| bin).
+     - Pair prefilter (goal contact changed near A(P)) with at most 12 fully labelled edits per fixture.
+     - Edits only to cells empty in P, so no SYNTHETIC pairs arise.
+- **Hypothesis / why plausible / prediction on record:** unchanged from the revision 1 note (card §9). No data has
+  been seen.
+- **What ran:** nothing yet. The card was revised and this note written, on `hard-defence-diagnostic` in
+  `/Users/bill/projects/TwixT_Game-hdef`.
+- **Result:** none yet (the build follows).
+- **Did it match the prediction?** Not applicable.
+- **Conclusion / status:** model-free build in progress under the caps. Deployed Hard left running. Trained-model
+  loads, games, training and push held. See #235.
