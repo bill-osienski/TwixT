@@ -1,0 +1,31 @@
+t=    0.0s BUSY: load 6.03 >= 3.0; /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent at 109.1% CPU > 50.0%
+t=    5.0s BUSY: load 5.54 >= 3.0; /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent at 108.9% CPU > 50.0%
+t=   10.1s BUSY: load 5.10 >= 3.0; /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent at 82.6% CPU > 50.0%
+t=   15.1s BUSY: load 4.85 >= 3.0; /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent at 54.9% CPU > 50.0%
+t=   20.2s BUSY: load 4.54 >= 3.0; /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent at 110.5% CPU > 50.0%
+t=   25.2s BUSY: load 4.26 >= 3.0; /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent at 108.9% CPU > 50.0%
+t=   30.3s BUSY: load 3.92 >= 3.0
+t=   35.3s BUSY: load 3.60 >= 3.0
+t=   40.4s BUSY: load 3.95 >= 3.0
+t=   45.5s BUSY: load 3.88 >= 3.0
+t=   50.5s BUSY: load 3.89 >= 3.0
+t=   55.6s BUSY: load 3.74 >= 3.0
+t=   60.6s BUSY: load 3.52 >= 3.0
+t=   65.7s BUSY: load 3.48 >= 3.0
+t=   70.8s BUSY: load 3.36 >= 3.0
+t=   75.8s BUSY: load 3.25 >= 3.0
+t=   80.9s BUSY: load 3.07 >= 3.0
+t=   85.9s idle for 0.0s
+t=   91.0s idle for 5.1s
+t=   96.1s idle for 10.1s
+t=  101.1s idle for 15.2s
+t=  106.2s idle for 20.2s
+t=  111.2s idle for 25.3s
+t=  116.3s idle for 30.4s
+t=  121.4s idle for 35.4s
+t=  126.4s idle for 40.5s
+t=  131.5s idle for 45.6s
+t=  136.6s idle for 50.6s
+t=  141.6s idle for 55.7s
+t=  146.7s idle for 60.8s
+IDLE: held 60s (load < 3.0, no process > 50.0% CPU)
