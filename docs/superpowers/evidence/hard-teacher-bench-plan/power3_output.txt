@@ -1,0 +1,17 @@
+# .venv/bin/python power3.py 3000 300  (run 2026-11-24; model-free)
+n 300, reps 3000 per cell, alpha 0.05 one-sided; cells: P(rule rejects)
+sym0   rho 0.0 : mean D +0.0003 | flip 0.048 t 0.053 hoeff 0.000 bern 0.000 bet 0.007 bet15 0.007
+sym0   rho 0.36: mean D -0.0004 | flip 0.036 t 0.042 hoeff 0.000 bern 0.000 bet 0.007 bet15 0.006
+sym0   rho 0.6 : mean D -0.0000 | flip 0.048 t 0.053 hoeff 0.000 bern 0.000 bet 0.009 bet15 0.010
+asymA  rho 0.0 : mean D -0.0001 | flip 0.044 t 0.050 hoeff 0.000 bern 0.000 bet 0.008 bet15 0.008
+asymA  rho 0.36: mean D +0.0005 | flip 0.045 t 0.053 hoeff 0.000 bern 0.000 bet 0.008 bet15 0.007
+asymA  rho 0.6 : mean D +0.0000 | flip 0.054 t 0.059 hoeff 0.000 bern 0.000 bet 0.009 bet15 0.009
+asymB  rho 0.0 : mean D -0.0004 | flip 0.039 t 0.043 hoeff 0.000 bern 0.000 bet 0.006 bet15 0.006
+asymB  rho 0.36: mean D +0.0000 | flip 0.043 t 0.049 hoeff 0.000 bern 0.000 bet 0.007 bet15 0.007
+asymB  rho 0.6 : mean D +0.0003 | flip 0.043 t 0.048 hoeff 0.000 bern 0.000 bet 0.007 bet15 0.008
+d3     rho 0.0 : mean D +0.0306 | flip 0.486 t 0.504 hoeff 0.000 bern 0.000 bet 0.203 bet15 0.203
+d3     rho 0.36: mean D +0.0298 | flip 0.551 t 0.573 hoeff 0.000 bern 0.000 bet 0.246 bet15 0.247
+d3     rho 0.6 : mean D +0.0303 | flip 0.644 t 0.668 hoeff 0.000 bern 0.000 bet 0.342 bet15 0.346
+d5     rho 0.0 : mean D +0.0496 | flip 0.827 t 0.841 hoeff 0.000 bern 0.000 bet 0.552 bet15 0.552
+d5     rho 0.36: mean D +0.0497 | flip 0.895 t 0.901 hoeff 0.000 bern 0.000 bet 0.676 bet15 0.676
+d5     rho 0.6 : mean D +0.0506 | flip 0.955 t 0.959 hoeff 0.000 bern 0.000 bet 0.814 bet15 0.814

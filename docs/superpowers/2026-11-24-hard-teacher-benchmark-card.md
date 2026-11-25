@@ -5,6 +5,19 @@ gates are closed. It needs three approvals before any game: the narrow #52/#195 
 after a model-free build, one launch review. The smoke and the match are then each run once, each with its own
 approval.
 
+**Revision 1 (2026-11-24, the user's review), before any build.** Kept: the paired openings, both colours, the
+pinned teacher, the historical 11.8% as context, the training-opening exclusions (now applied explicitly to the smoke
+as well as the match), the 24 h cap with TERM 86,390 s / KILL 86,400 s and the 1.5× launch rule. Changed:
+- **The pass rule now answers whether the mean paired score improved** (§6). Revision 0's exact sign-flip test
+  answers a different question: it rejects the null that the two versions are exchangeable at every opening, which
+  is not the same as a zero mean. Revision 1 compares a mean-based test with finite-sample bounds for scores in
+  [−1, 1], including two asymmetric zero-mean cases, and recommends the **one-sided paired t-test** (§6.2).
+- **Power is reported at +3 points (my prediction) and +5 points (the planning target)** (§7). The revision 0
+  figures (sign-flip, 3,000 runs per cell) came from `power2.py`, not `power.py` as revision 0 said.
+- **The planning target is separated from what CLOSER establishes** (§6.3).
+- **The prediction's CLOSER probability is re-derived** from the power curve (§10); the D prediction is unchanged.
+- Building, the #52/#195 exception and launch remain separate decisions.
+
 ## 1. Question, and what this is not
 
 **Question:** under our rules, does the new Hard (`627c8d774df838a8`, deployed locally on 2026-11-24, entry 82)
@@ -107,7 +120,8 @@ score higher against the pinned twixtbot teacher than the previous Hard (`78c16a
     in another order.
   - **Within this card:** an opening equivalent to an earlier one is skipped, and the next *i* is used.
   - **Against earlier work:** an opening is skipped if it is equivalent to any opening position in the exclusion
-    set of §5.1.
+    set of §5.1, including the training openings. The same filter applies to the smoke opening and to the 300
+    scored openings.
   - The list (300 match openings and 1 smoke opening, in a separate `smoke opening <i>` namespace) is generated and
     committed in the model-free build, with the number of skips of each kind. The analyser re-derives it.
 - **Per opening, four games:** the new Hard as Red and as Black, and the previous Hard as Red and as Black, each
@@ -167,54 +181,99 @@ H-OP's self-play games, so an opening from that generation could favour it.
 
 ## 6. Primary result, uncertainty and the pass rule (fixed before any game)
 
+### 6.1 The quantity
+
 - **Scores.** A game scores 1 for a Hard win, ½ for a draw and 0 for a loss. For version *v* at opening *o*,
   S_v(o) is the mean of its two games (as Red and as Black). The opening's paired difference is
   D(o) = S_new(o) − S_prev(o), in {−1, −¾, …, ¾, 1}.
-- **Primary result:** mean D over the 300 openings.
-- **Pass rule (CLOSER):** the **exact one-sided paired sign-flip test** on Σ D(o) gives p ≤ 0.05 for D > 0, and mean
-  D > 0.
-  - The test conditions on the observed |D(o)| and treats each sign as a fair coin under the null that the two
-    versions are exchangeable at every opening. Its null distribution is computed exactly by convolution over the
-    integer values 4·|D(o)| (no Monte Carlo).
-  - Otherwise the result is **NOT SHOWN**, which is not evidence of no change.
-  - **Descriptive flag, not a rule:** if the lower-tail p for D < 0 is ≤ 0.05, the result is reported as LOWER.
-- **Uncertainty on D:**
-  - **95% Hoeffding interval** (two-sided, distribution-free, range 2): mean D ± √(2 ln 40 / 300) = ± 0.157. It is
-    valid but wide.
-  - **95% paired bootstrap percentile interval** over openings (100,000 resamples, seed fixed in the build):
-    approximate and much narrower. Labelled as approximate.
-- **Each version's score:** mean S_v with a two-sided 95% Hoeffding interval over openings, √(ln 40 / 600) = ±
-  0.078, the half-width rule entry 65 used. Also by colour, draws separately, game lengths and twixtbot's early-draw
-  flag, all descriptive.
+- **Estimand:** μ_D, the expected paired difference over this card's opening distribution (central, fresh, filtered
+  4-ply openings, §5) and over each version's own randomness, against this teacher under the shipped protocol.
+- **Primary result:** the mean of D over the 300 openings, which estimates μ_D.
+- **The question the pass rule answers:** is μ_D > 0? That is, did the mean paired score improve?
+- **Assumptions shared by every rule below:** the 300 openings are independent draws from the opening distribution
+  (they come from a hash rule fixed before any model loads, which I treat as random), and the games at different
+  openings are independent (seeds differ by opening, §5). D is bounded in [−1, 1]. Nothing assumes a shape for D's
+  distribution unless stated.
+
+### 6.2 Candidate rules, compared
+
+All are one-sided at α = 0.05 for μ_D > 0, at 300 openings. The planning checks are in
+`docs/superpowers/evidence/hard-teacher-bench-plan/power3.py` (output `power3_output.txt`, 3,000 runs per cell), with
+the model of §7 and three zero-mean cases: **sym0** (the new Hard identical to the previous: D symmetric about 0);
+**asymA** (a colour shift: as Red the new Hard wins with p_R + p_B, as Black never; D skewed); **asymB** (an opening
+mixture: win probabilities ×1.25 at 80% of openings and ×0 at 20%; many small gains and a few large losses).
+
+| Rule | What it assumes | False CLOSER at μ_D = 0 (sym0 / asymA / asymB, over ρ 0–0.6) | Power at +3 | Power at +5 |
+|---|---|---|---|---|
+| **One-sided paired t-test** on mean D | the mean of 300 bounded differences is close to normal (CLT); **level is approximate** | 0.042–0.053 / 0.050–0.059 / 0.043–0.049 | 0.50–0.67 | **0.84–0.96** |
+| Exact paired sign-flip test (revision 0) | **exchangeability:** under the null, each D(o) is as likely to be +d as −d. That null is "D symmetric about 0", not "μ_D = 0"; when D is skewed it can reject at a rate other than α even though the mean has not moved | 0.036–0.048 / 0.044–0.054 / 0.039–0.043 | 0.49–0.64 | 0.83–0.96 |
+| **Betting test** (finite-sample; Waudby-Smith & Ramdas 2023 style, fixed n, Markov at 1/α) on X = (D + 1)/2 | independence and boundedness only; **level ≤ 0.05 guaranteed** for any distribution of D | 0.006–0.010 in every case | 0.20–0.34 | 0.55–0.81 |
+| Empirical Bernstein bound (Maurer & Pontil 2009) | the same; finite-sample | 0 | 0 | 0 |
+| Hoeffding bound (range 2): mean D > 2√(ln 20 / 600) = 0.141 | the same; finite-sample | 0 | 0 | 0 |
+
+- **The trade-off.** The finite-sample rules buy a guaranteed error rate with power. Hoeffding and empirical Bernstein
+  cannot detect +5 at 300 openings at all: Bernstein's fixed term alone is 0.058 in D. The betting test is the only
+  usable finite-sample rule. It is conservative here (its false-CLOSER rate was below 1% in every case) and reaches
+  80% power at +5 only at about 460 openings in the worst case (`power3n.py`, 1,000 runs per cell: 0.79 at 450,
+  0.88 at 600). That is about 1,840 games, about 17.7 h of play and 26.6 h with the 1.5× factor, over the fixed 24 h
+  cap.
+- **The t-test's level is approximate**, but at 300 bounded differences the planning checks put it at 0.042–0.059,
+  including both skewed zero-mean cases. The worst cell, asymA at ρ 0.6, is 0.059 ± 0.004 (Monte Carlo standard
+  error): possibly a little above 0.05.
+- **The sign-flip test** had about the same power as the t-test and similar sizes in these cases, but it tests
+  exchangeability, not the mean. It is dropped as the rule.
+- **Recommendation: the one-sided paired t-test is the pass rule.** It answers the mean question directly, at about
+  the planned power. The betting test's one-sided lower bound is **reported alongside, as the finite-sample check**,
+  and does not decide.
+
+### 6.3 The rule, and what CLOSER establishes
+
+- **CLOSER iff** t = mean D ÷ (s_D / √300) > t_{0.95, 299} = 1.6499, where s_D is the sample standard deviation of D
+  (so mean D > 0). Otherwise **NOT SHOWN**, which is not evidence of no change. If t < −1.6499 the result is reported
+  as **LOWER**, descriptively.
+- **What CLOSER establishes:** that μ_D > 0. The mean paired score against this teacher improved, for these two
+  versions, under this protocol and opening distribution, at an approximate one-sided 5% error rate. It does
+  **not** establish an improvement of +5 points or any other size, and **not** that the teacher gap closed by a
+  stated amount. The +5 planning target only sized the run (§7).
+- **The finite-sample check, reported with every result:** the betting test's verdict at α = 0.05 and its one-sided
+  95% lower confidence bound for μ_D. If it also exceeds 0, the report says the improvement holds without the CLT
+  approximation. If it does not, the report says so; that does not change CLOSER.
+- **Uncertainty on D:** the 95% t interval (approximate), and the betting test's two-sided 95% interval
+  (finite-sample, conservative). Hoeffding's ± 0.157 is printed for reference.
+- **Each version's score:** mean S_v with a two-sided 95% Hoeffding interval over openings, √(ln 40 / 600) =
+  ± 0.078, the half-width rule entry 65 used. Also by colour, draws separately, game lengths and twixtbot's
+  early-draw flag, all descriptive.
 - **Historical context:** entry 65's previous Hard as shipped, 0.118 (110 pairs, [−0.011, 0.248]), is printed next to
   the previous Hard's new score. It is not pooled, tested or used to adjust anything. A difference between the two
   is read as sampling plus fresh openings, nothing more.
 
-## 7. Smallest improvement worth detecting, and the number of openings
+## 7. Planning target, power and the number of openings
 
-- **Smallest improvement worth detecting: +0.05 in mean score** (from about 0.118 to about 0.168). That closes about
-  an eighth of the distance to 0.5, and about 40% more points per game against the teacher. Anything smaller would
-  not be worth knowing at this cost: detecting +0.04 at 80% power needs about 400 openings (about 15.5 h of play).
-- **Power (planning simulation, `docs/superpowers/evidence/hard-teacher-bench-plan/power.py`, 3,000 runs per cell;
-  output in `power_output.txt` there):**
-  - **Model:** the previous Hard's per-colour rates are entry 65 arm P's (as Red 18 W / 6 D / 86 L, as Black
-    5 / 0 / 105; Red and Black results were uncorrelated within a pair, r = 0.005). The new version's win
-    probabilities are scaled to raise the mean score by δ. A shared latent per (opening, colour) correlates the two
-    versions' games with correlation ρ. Arm N and arm P pair scores on common openings correlated at 0.36, so ρ 0.36
-    is the central case, 0 the worst and 0.6 the likely one with shared seeds.
-  - **Results at 300 openings, sign-flip test** (sign test in brackets):
+- **Planning target: +5 points** in mean score (about 0.118 → 0.168). It closes about an eighth of the distance to
+  0.5. It sizes the run and is not a pass threshold (§6.3).
+- **My prediction: +3 points** (§10).
+- **Model:** the previous Hard's per-colour rates are entry 65 arm P's (as Red 18 W / 6 D / 86 L, as Black
+  5 / 0 / 105; Red and Black results were uncorrelated within a pair, r = 0.005). The new version's win probabilities
+  are scaled to raise the mean score by δ, evenly across colours and openings. A shared latent per (opening, colour)
+  correlates the two versions' games with correlation ρ. Arm N and arm P pair scores on common openings correlated
+  at 0.36, so ρ 0.36 is the central case, 0 the worst and 0.6 plausible with shared seeds.
+- **Power at 300 openings, the recommended t-test** (`power3.py`, 3,000 runs per cell):
 
-| | δ = 0 (false CLOSER) | δ = 0.05 | δ = 0.06 |
-|---|---|---|---|
-| ρ = 0 | 0.043 | **0.83** (0.77) | 0.93 |
-| ρ = 0.36 | 0.048 | **0.89** (0.85) | 0.96 |
-| ρ = 0.6 | 0.047 | **0.95** (0.93) | 0.99 |
+| | +3 points (my prediction) | +5 points (planning target) |
+|---|---|---|
+| ρ = 0 | 0.50 | **0.84** |
+| ρ = 0.36 | 0.57 | **0.90** |
+| ρ = 0.6 | 0.67 | **0.96** |
 
-  - At 250 openings power at δ 0.05 is 0.75–0.91; at 350, 0.88–0.97. **300 openings** gives at least 80% in the worst
-    case. The sign-flip test was chosen over the sign test because it uses the size of each difference and had
-    more power in every cell, at the same size.
-  - These figures assume the gain is spread evenly across colours and openings; a gain concentrated in a few
-    openings would lower them.
+- **At +3 points the run is underpowered:** about a coin flip. Reaching 80% at +3 would need roughly 560–690
+  openings (from the normal approximation fitted to these cells: 2,240–2,760 games, about 21.6–26.6 h of play
+  before the 1.5× factor), over the cap; I do not propose it.
+- **Revision 0's figures** (exact sign-flip test, 3,000 runs per cell) came from `power2.py` (`power_output.txt`):
+  at +5, 0.83 / 0.89 / 0.95 for ρ 0 / 0.36 / 0.6; at 250 openings 0.75–0.91, at 350 openings 0.88–0.97. `power3.py`
+  reproduces the 300-opening sign-flip figures (0.83 / 0.90 / 0.96 at +5).
+- **300 openings** keeps at least 80% power at +5 in the worst case for the recommended rule, and fits the cap.
+- These figures assume the gain is spread evenly. A gain concentrated in a few openings or in one colour would change
+  them.
 
 ## 8. Timing smoke and the fixed compute cap
 
@@ -255,7 +314,10 @@ H-OP's self-play games, so an opening from that generation could favour it.
 Mine, before any build or game, low confidence:
 - **Previous Hard:** about 0.12 (0.07–0.18), consistent with entry 65.
 - **New Hard:** about 0.15 (0.09–0.22).
-- **Mean D:** about +0.03 (−0.02 to +0.08). **CLOSER: about a 35% chance.**
+- **Mean D:** about +0.03 (−0.02 to +0.08). **CLOSER: about a 35% chance** (revision 0).
+- **Revision 1:** the D prediction is unchanged. Revision 0's 35% was not derived from a power curve. Averaging
+  the recommended rule's power over my predicted range (about 0 at −0.02, 0.05 at 0, 0.50–0.67 at +0.03,
+  0.84–0.96 at +0.05, about 1 at +0.08) gives **CLOSER about a 50% chance**.
 - **Basis:** the H-MX fit moved the network markedly toward the teacher on positions from Hard's own play (H-OP
   validation top-1 0.576 → 0.659, KL 0.707 → 0.452, entry 73) and slightly on the original H-TB positions (top-1
   0.651 → 0.660). But its head-to-head gain over the previous Hard was small (0.519, entry 78), and entry 65 found
@@ -266,7 +328,7 @@ Mine, before any build or game, low confidence:
 
 | Result | Reading | Supports |
 |---|---|---|
-| **CLOSER** | Under this protocol, the new Hard scores more against the teacher than the previous Hard | A statement that the H-MX update moved Hard toward its teacher in play. As context only, it could inform a future distillation proposal, which needs its own card |
+| **CLOSER** | The mean paired score improved (μ_D > 0) under this protocol and opening distribution, at an approximate 5% error rate; no size is established | A statement that the H-MX update moved Hard toward its teacher in play. As context only, it could inform a future distillation proposal, which needs its own card |
 | **NOT SHOWN** | No difference of the planned size was detected | Nothing. Not evidence of no change; no top-up, no re-score |
 | **LOWER** (descriptive flag) | The new Hard scored less against the teacher | A note for the ledger only; the deployment decision rests on the head-to-head match |
 
@@ -281,14 +343,16 @@ None of them changes the deployment, opens a gate or authorizes training.
   `record.json`, `process.exitCode`.
 - **The teacher process:** `htb_bench_teacher.py`'s serve loop and checks, unchanged in behaviour, behind this card's
   own gate.
-- **A frozen analyser** (`hard_teacher_bench_analyse.mjs`): admission, the exact sign-flip test, both intervals, the
-  per-version scores and `timing`. Its sha256 is written into this card before any model loads.
+- **A frozen analyser** (`hard_teacher_bench_analyse.mjs`): admission, the one-sided paired t-test (the rule), the
+  betting test's verdict and bounds (the finite-sample check), the t and betting intervals, Hoeffding for reference,
+  the per-version scores and `timing`. Its sha256 is written into this card before any model loads.
 - **Two wrappers** (smoke, match) on the G3 / entry 65 / H-MX pattern: one-line gate-open commit, idle gate, BOINC
   and Unreal checks, the local-product check, process-group supervisor with TERM and KILL, `outer.json`, gate restored
   on every exit, and the timing rule between stages.
 - **Model-free tests:** opening generation and equivalence under all four symmetries, including move-order
-  equivalence; the exclusion check against each listed set; seed independence from the version; the sign-flip
-  test against brute-force enumeration on small cases, and its boundary; both intervals; admission failures against
+  equivalence; the exclusion check against each listed set, applied to the smoke opening too; seed independence from
+  the version; the t statistic and its 1.6499 boundary; the betting test against a reference implementation and its
+  wealth boundary; the intervals; admission failures against
   a clean control; both versions checked move for move against `protocolMove` with fake evaluators; the gate refusing
   while closed.
 

@@ -1,0 +1,7 @@
+# .venv/bin/python power3n.py 1000  (run 2026-11-24; model-free; scenario d5 only)
+n 450 rho 0.0: bet 0.790  t 0.952
+n 450 rho 0.36: bet 0.869  t 0.974
+n 600 rho 0.0: bet 0.876  t 0.975
+n 600 rho 0.36: bet 0.958  t 0.996
+n 750 rho 0.0: bet 0.949  t 0.993
+n 750 rho 0.36: bet 0.980  t 0.998
