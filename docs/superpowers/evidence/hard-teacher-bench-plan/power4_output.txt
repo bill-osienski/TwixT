@@ -1,0 +1,44 @@
+# .venv/bin/python power4.py 3000 300  (run 2026-11-24; model-free)
+reps 3000 per cell, alpha 0.05 one-sided; P(rule rejects); zero = share of openings with D = 0
+n 300 sym0    rho 0.0 : mean D +0.0003 zero 0.60 | t 0.046 plug 0.007 plugV 0.024 agrapa 0.014 mix 0.026
+n 300 sym0    rho 0.36: mean D -0.0001 zero 0.66 | t 0.047 plug 0.009 plugV 0.023 agrapa 0.011 mix 0.020
+n 300 sym0    rho 0.6 : mean D -0.0006 zero 0.71 | t 0.048 plug 0.007 plugV 0.019 agrapa 0.012 mix 0.018
+n 300 asymA   rho 0.0 : mean D +0.0001 zero 0.59 | t 0.057 plug 0.008 plugV 0.028 agrapa 0.015 mix 0.027
+n 300 asymA   rho 0.36: mean D -0.0004 zero 0.66 | t 0.054 plug 0.008 plugV 0.022 agrapa 0.013 mix 0.023
+n 300 asymA   rho 0.6 : mean D +0.0004 zero 0.71 | t 0.053 plug 0.007 plugV 0.018 agrapa 0.013 mix 0.020
+n 300 asymB   rho 0.0 : mean D -0.0007 zero 0.60 | t 0.044 plug 0.008 plugV 0.024 agrapa 0.010 mix 0.025
+n 300 asymB   rho 0.36: mean D +0.0000 zero 0.65 | t 0.050 plug 0.004 plugV 0.021 agrapa 0.010 mix 0.022
+n 300 asymB   rho 0.6 : mean D -0.0003 zero 0.70 | t 0.049 plug 0.006 plugV 0.020 agrapa 0.013 mix 0.023
+n 300 sparseS rho 0.0 : mean D -0.0001 zero 0.96 | t 0.057 plug 0.000 plugV 0.000 agrapa 0.000 mix 0.000
+n 300 sparseS rho 0.36: mean D -0.0002 zero 0.97 | t 0.046 plug 0.000 plugV 0.000 agrapa 0.000 mix 0.000
+n 300 sparseS rho 0.6 : mean D +0.0000 zero 0.97 | t 0.053 plug 0.000 plugV 0.000 agrapa 0.000 mix 0.000
+n 300 sparseK rho 0.0 : mean D -0.0000 zero 0.96 | t 0.049 plug 0.000 plugV 0.000 agrapa 0.001 mix 0.000
+n 300 sparseK rho 0.36: mean D -0.0000 zero 0.96 | t 0.045 plug 0.000 plugV 0.000 agrapa 0.000 mix 0.000
+n 300 sparseK rho 0.6 : mean D +0.0000 zero 0.97 | t 0.050 plug 0.000 plugV 0.000 agrapa 0.000 mix 0.000
+n 300 d3      rho 0.0 : mean D +0.0304 zero 0.57 | t 0.487 plug 0.212 plugV 0.329 agrapa 0.198 mix 0.292
+n 300 d3      rho 0.36: mean D +0.0298 zero 0.63 | t 0.565 plug 0.263 plugV 0.376 agrapa 0.228 mix 0.338
+n 300 d3      rho 0.6 : mean D +0.0302 zero 0.69 | t 0.660 plug 0.330 plugV 0.461 agrapa 0.320 mix 0.433
+n 300 d5      rho 0.0 : mean D +0.0498 zero 0.55 | t 0.837 plug 0.565 plugV 0.686 agrapa 0.508 mix 0.631
+n 300 d5      rho 0.36: mean D +0.0503 zero 0.61 | t 0.905 plug 0.687 plugV 0.777 agrapa 0.623 mix 0.740
+n 300 d5      rho 0.6 : mean D +0.0501 zero 0.67 | t 0.955 plug 0.800 plugV 0.863 agrapa 0.752 mix 0.833
+#
+# .venv/bin/python power4.py 3000 350,400,415 d3,d5
+reps 3000 per cell, alpha 0.05 one-sided; P(rule rejects); zero = share of openings with D = 0
+n 350 d3      rho 0.0 : mean D +0.0305 zero 0.57 | t 0.551 plug 0.253 plugV 0.379 agrapa 0.227 mix 0.337
+n 350 d3      rho 0.36: mean D +0.0296 zero 0.63 | t 0.609 plug 0.304 plugV 0.419 agrapa 0.279 mix 0.382
+n 350 d3      rho 0.6 : mean D +0.0303 zero 0.69 | t 0.725 plug 0.408 plugV 0.532 agrapa 0.364 mix 0.485
+n 350 d5      rho 0.0 : mean D +0.0499 zero 0.55 | t 0.883 plug 0.660 plugV 0.766 agrapa 0.578 mix 0.712
+n 350 d5      rho 0.36: mean D +0.0504 zero 0.61 | t 0.943 plug 0.766 plugV 0.849 agrapa 0.711 mix 0.805
+n 350 d5      rho 0.6 : mean D +0.0499 zero 0.67 | t 0.978 plug 0.872 plugV 0.919 agrapa 0.818 mix 0.900
+n 400 d3      rho 0.0 : mean D +0.0296 zero 0.57 | t 0.584 plug 0.272 plugV 0.395 agrapa 0.256 mix 0.356
+n 400 d3      rho 0.36: mean D +0.0299 zero 0.63 | t 0.668 plug 0.364 plugV 0.495 agrapa 0.317 mix 0.450
+n 400 d3      rho 0.6 : mean D +0.0302 zero 0.69 | t 0.773 plug 0.455 plugV 0.594 agrapa 0.405 mix 0.548
+n 400 d5      rho 0.0 : mean D +0.0497 zero 0.55 | t 0.918 plug 0.704 plugV 0.802 agrapa 0.635 mix 0.743
+n 400 d5      rho 0.36: mean D +0.0498 zero 0.61 | t 0.961 plug 0.836 plugV 0.893 agrapa 0.764 mix 0.860
+n 400 d5      rho 0.6 : mean D +0.0499 zero 0.67 | t 0.984 plug 0.914 plugV 0.948 agrapa 0.869 mix 0.928
+n 415 d3      rho 0.0 : mean D +0.0293 zero 0.57 | t 0.580 plug 0.272 plugV 0.399 agrapa 0.249 mix 0.351
+n 415 d3      rho 0.36: mean D +0.0303 zero 0.63 | t 0.703 plug 0.389 plugV 0.529 agrapa 0.347 mix 0.472
+n 415 d3      rho 0.6 : mean D +0.0302 zero 0.69 | t 0.788 plug 0.482 plugV 0.613 agrapa 0.435 mix 0.573
+n 415 d5      rho 0.0 : mean D +0.0502 zero 0.54 | t 0.933 plug 0.751 plugV 0.832 agrapa 0.670 mix 0.775
+n 415 d5      rho 0.36: mean D +0.0502 zero 0.61 | t 0.970 plug 0.856 plugV 0.915 agrapa 0.797 mix 0.881
+n 415 d5      rho 0.6 : mean D +0.0496 zero 0.67 | t 0.986 plug 0.917 plugV 0.948 agrapa 0.879 mix 0.933
