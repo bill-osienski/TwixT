@@ -332,6 +332,7 @@ knob) is not a new hypothesis.
 > **Hard-vs-teacher benchmark: design APPROVED at 300 openings with the narrow #52/#195 exception; card FROZEN at revision 3 (`2c809eb4…`); returned for model-free build approval; nothing built, loaded or played (decision note, 2026-11-24).** Exception: the pinned teacher at entry 65's configuration, against `627c8d774df838a8` and `78c16a31c3dba37f` as shipped, 4 unscored smoke + 1,200 scored games, once. Revision 3: CLOSER requires the betting wealth to reach 20 **and** a positive full-sample mean D. The user's sparse case (D = +0.25 w.p. 0.02, −1 w.p. 0.005) is added: frozen rule 0.000, t-test 0.211. The collision bound conditioned on the exclusions is 1.72 × 10^-4, so the false-CLOSER bound is 5.02% under the stated assumptions. Power: +3 0.32–0.45, +5 0.69–0.87. Push and launch held. See #229.
 > **Hard-vs-teacher benchmark BUILT (model-free); returned for a separate smoke-launch decision; all gates closed; nothing loaded or played (Post-closure entry 83, 2026-11-24).** Build `12f1c513` on branch `hard-teacher-bench` from `afcfd503` under the frozen card (`2c809eb4…`). Pinned: schedule.json `81d0e1ac…` (smoke opening first, 300 match openings, 0 skips) and exclusion_keys.txt `8812f5a9…` (8,187 excluded openings = 8,096 distinct positions under the four symmetries and move order; the H3 pilot re-derived to digest `4027efe3…`). Seeds: 341,936, all distinct, and never a function of the version. Gated teacher (entry 65's loop behind `HARD_BENCH_*`), driver, frozen analyser `a37ff2d6…` (CLOSER = Ville wealth ≥ 20 AND mean D > 0; 5.02% bound) and wrappers (3,600 s / 86,400 s; refuse while the local product runs). New tests 20 + 22 pass, including the early crossing with a final mean ≤ 0 → NOT SHOWN. Existing suites pass except 5 integration tests: the 3 known `.venv` ones, plus two stale H-MX guards (one fails on main too; B2's allowlist is pinned to HEAD). See #230.
 > **Hard-vs-teacher timing smoke COMPLETED: LAUNCH_OK; returned for separate approval of the 1,200-game match (Post-closure entry 84, 2026-11-24).** Gate `d17a5132` → evidence `3b0bc95b` → timing `1313c96d`. 4 unscored games in 100 s against KILL 3,600 s; inner and outer exit 0; gate restored; no survivors. Mean Hard move 1,290.6 ms (new) and 1,279.7 ms (previous), r = 0.955. Projection 39,769 s (11.0 h); 1.5 × projection = 59,653 s (16.6 h), under the fixed 86,400 s cap; version ratio 1.0085. Game outcomes not read. The local product was paused (TwixT listeners verified) and restored: Hard `627c8d774df838a8`, protocol, health ok. Not pushed. See #231.
+> **Hard-vs-teacher match COMPLETED: NOT SHOWN (Post-closure entry 85, 2026-11-25).** Gate `ae1c95a2` → evidence `9a3b3611` → analysis `a4c3dd1c`. 1,200 scored games in 41,792 s (11.6 h) against KILL 86,400 s; inner and outer exit 0; gate restored; no survivors. New Hard `627c8d774df838a8` 12.75% against the teacher (Hoeffding 95% [4.9%, 20.6%]); previous Hard `78c16a31c3dba37f` 9.83% ([2.0%, 17.7%]). Mean paired gain +2.92 points, approximate 95% t interval [+0.04, +5.79] (reported, never deciding). Betting wealth peaked at 16.59 (final 8.24), short of 20, so the frozen rule says NOT SHOWN despite the positive mean; LOWER not flagged. Matches the prediction (D ≈ +0.03; CLOSER ≈ 40%). Entry 65's 11.8% context only. Local product restored (Hard `627c8d774df838a8`, protocol, health ok). Not pushed. See #232.
 
 ## Historical proposal check — programme now closed
 
@@ -2196,6 +2197,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 229. **The Hard-vs-teacher card is frozen at revision 3 and the narrow #52/#195 exception is granted (2026-11-24).** The exception covers **only** twixtbot's pinned network at entry 65's teacher configuration, as the opponent of `627c8d774df838a8` and `78c16a31c3dba37f` each as shipped, on this card's openings and seeds, for one run of 4 unscored smoke games and 1,200 scored games. Do **not**: use it for any other subject, configuration, game count, re-run, top-up or extension; decide CLOSER without **both** the Ville crossing at 20 and a positive full-sample mean D; drop the 5.02% bound's assumptions from any reading; change the opening count (settled at 300), the bets, the threshold, the exclusions or the cap; or build, open a gate, load a model, push or launch before the user approves each step (build approval is pending; push and launch are held).
 230. **The Hard-vs-teacher build (2026-11-24, entry 83).** Do **not**: launch the smoke or the match, or open `HARD_BENCH_SMOKE_AUTHORIZED` / `HARD_BENCH_MATCH_AUTHORIZED`, without the user's separate approval of each (and the match only after a committed LAUNCH_OK smoke); edit the pinned schedule, exclusion keys, analyser (`a37ff2d6…`), wrappers, card or seed rule; stop the local product server for a run without the user; regenerate the schedule with another namespace or exclusion set; read, count or report the smoke games' outcomes; treat the two failing H-MX guards as passes or "fix" them inside this line (the gate-refusal test is stale since entry 80's evidence; B2's allowlist compares against HEAD) — each fix needs its own approval; or push.
 231. **The Hard-vs-teacher smoke is spent: LAUNCH_OK (2026-11-24, entry 84).** Do **not**: rerun, extend or re-time the smoke; edit its evidence or `timing.json` (the match wrapper re-derives it byte for byte); read, count, report or score its four games' outcomes; open `HARD_BENCH_MATCH_AUTHORIZED` or launch the match without the user's separate approval; stop the local product for the match without that approval (it was restored after the smoke); or push.
+232. **The Hard-vs-teacher match is spent: NOT SHOWN (2026-11-25, entry 85).** Do **not**: rerun, top up, extend or re-score the match, or re-analyse it under another rule (the t interval, a different betting variant, a one-colour subset, a later stopping point) to turn it into CLOSER; claim CLOSER because the approximate t interval excludes zero or because the wealth came near 20 (16.59); read NOT SHOWN as evidence of no change; pool these games with entry 65's or any other benchmark; use the per-game outcomes to choose a hypothesis and then test it on the same games; edit the evidence or `analysis.json`; reuse the 300 scheduled openings for a confirmatory test; or push. A new comparison needs a new card, fresh openings and the user's approval.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -14016,3 +14018,70 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   - **The 1,200-game match needs the user's separate approval.** It would run from a fresh one-line
     `HARD_BENCH_MATCH_AUTHORIZED` commit, with the local product paused again (the user's call).
   - Nothing was pushed. The stale H-MX tests (entry 83) stay separate. See #231.
+
+#### Post-closure entry 85 — Hard-vs-teacher benchmark: the 1,200-game match; COMPLETED; NOT SHOWN (2026-11-25)
+
+- **Test:** card revision 3 (`2c809eb4…`, frozen), the scored match. 300 fresh four-ply openings × {new Hard
+  `627c8d774df838a8`, previous Hard `78c16a31c3dba37f`, each as shipped} × {Red, Black} = 1,200 games against entry
+  65's pinned twixtbot teacher (mirror-averaged policy argmax, no search), with common seeds and the product's end
+  rule. Decision: CLOSER iff the plug-in betting wealth on X = (D + 1)/2, in schedule order, reaches 20 at some opening
+  AND the full-sample mean paired gain D > 0; otherwise NOT SHOWN.
+- **Hypothesis:** the H-MX Hard (`627c8d774df838a8`) closed some of the gap to the teacher: its mean paired score
+  against the teacher is above the previous Hard's.
+- **Why it was plausible:** the H-MX fit moved the network markedly toward the teacher on positions from Hard's own
+  play (H-OP validation top-1 0.576 → 0.659, KL 0.707 → 0.452, entry 73), and the new Hard beat the previous one
+  0.519 head to head (entry 78). Against that, entry 65 found that our search closed little of the gap.
+- **Prediction on record (card §10, before any build or game):** previous Hard about 0.12 (0.07–0.18); new Hard
+  about 0.15 (0.09–0.22); mean D about +0.03 (−0.02 to +0.08); CLOSER about 40% (revision 3, from the betting rule's
+  power: 0.32–0.45 at +3 points, 0.69–0.87 at +5).
+- **What ran:** the user's approval of 2026-11-24 for one 1,200-game match from `15fbc3bb`.
+  - **Launch worktree:** `/Users/bill/projects/TwixT_Game-htbench-match`, branch `hard-teacher-bench-match-launch`,
+    clean. `node_modules` was APFS-cloned and resolved onnxruntime-node 1.23.2 from the tree.
+  - **The local product was paused** after its listeners were verified as TwixT's (launcher and server, cwd the main
+    checkout), stopped with a TERM to the launcher; the ports were free.
+  - **Gate:** `ae1c95a2` opened only `HARD_BENCH_MATCH_AUTHORIZED`, in one line.
+  - **Run:** the frozen wrapper (`hard-teacher-bench-match-run/01_wrapper.sh`, TERM 86,390 s / KILL 86,400 s) ran
+    once. It re-derived the smoke's `timing.json` (LAUNCH_OK) before launching. The idle gate held 60 s and the BOINC
+    check was CLEAR. pgid 13157.
+  - **Monitoring** read only the count of finished games, their timestamps, the process group and unexpected stderr
+    lines; no outcome was read before the run ended. The four smoke games are not part of the score.
+- **Result: COMPLETED; NOT SHOWN.**
+  - **Exits and cleanup:** inner exit 0, outer exit 0, `outcome COMPLETED`; wall 41,792 s (11.6 h, 5% above the
+    smoke's 39,769 s projection). `gate_restored: true`, survivors empty, `record_by: script`. Group 13157 empty; no
+    driver or teacher process left. stderr holds only TensorFlow's deprecation notice.
+  - **Closing commit `9a3b3611`:** the evidence (`record.json`, `progress.jsonl` with 1,200 lines, 1,200 game files,
+    the wrapper outputs) and the restored gate, byte-equal to `15fbc3bb`'s. Tree clean.
+  - **Analysis (`analysis.json`, commit `a4c3dd1c`, sha256 `9ab7d47a…`):** the frozen analyser (`a37ff2d6…`, hash
+    checked before running) on the committed evidence; two runs gave identical bytes. All 1,200 games admitted.
+  - **Each Hard against the teacher** (score = (W + D/2)/games, Hoeffding 95% ±0.078):
+
+| | Score | Hoeffding 95% | as Red (W–D–L) | as Black (W–D–L) | Draws | Plies mean / median |
+|---|---|---|---|---|---|---|
+| New `627c8d774df838a8` | **0.1275** | [0.049, 0.206] | 0.237 (62–18–220) | 0.018 (4–3–293) | 21 | 57.9 / 36 |
+| Previous `78c16a31c3dba37f` | **0.0983** | [0.020, 0.177] | 0.185 (49–13–238) | 0.012 (3–1–296) | 14 | 51.2 / 35 |
+
+  - **Paired difference:** mean D = **+0.0292 (+2.92 points)** over 300 openings; sd 0.253. D was 0 at 201
+    openings, positive at 59 (+0.25 ×17, +0.5 ×41, +0.75 ×1) and negative at 40 (−0.25 ×13, −0.5 ×27).
+    Approximate (CLT) evidence, reported and never deciding: t = 1.994, 95% t interval **[+0.0004, +0.0579]**.
+  - **Decision:** the betting wealth peaked at **16.59** and ended at 8.24; it never reached 20, so there is no
+    crossing. The mean is positive. **Verdict: NOT SHOWN.** The mirror test (LOWER) did not cross.
+  - **Bound:** false-CLOSER at most 5.02% (0.050172; collision bound 1.72e-4) under the card's assumptions: hash
+    draws as independent uniform draws; exclusions as rejection sampling fixed before the draws; independence in
+    play; a fixed schedule of n = 300 with no outcome-dependent stopping.
+  - **Context only (never pooled or tested):** entry 65's previous-Hard score 0.118 over 110 pairs, [−0.011, 0.248].
+    This match's 0.098 for the same version is consistent with it.
+  - **Descriptive, not tested:** both versions score almost nothing as Black (0.012–0.018); nearly all of each
+    version's score and of the gain comes from its Red games.
+- **Local product restored:** `npm start` from the main checkout (`afcfd503`), no overrides. `/api/model-info`
+  reports `model_id c34b7ff3297c785a`, `hard_mode protocol`, `hard_model_id 627c8d774df838a8`; `/api/health` ok; the
+  page answers 200; both listeners run from the main checkout.
+- **Did it match the prediction?** Yes, closely. D came in at +0.029 against the predicted +0.03, and both
+  versions' scores fell inside their predicted ranges (slightly low: 0.098 against 0.12, 0.128 against 0.15). At a
+  true gain near +3 points the betting rule detects it only 32–45% of the time, and this run was among the
+  majority that does not. The near-crossing (16.59) and the t interval just above zero point the same way as the
+  prediction, but the frozen rule decides, and it did not cross.
+- **Conclusion / status:** the match is spent. **NOT SHOWN: no gain of the planned size was detected.** This is not
+  evidence of no change; the point estimate is a gain of about 3 points (12.75% against 9.83%), but this design
+  cannot confirm a gain that small. Against the teacher both Hards remain far behind (about 10–13%). No top-up,
+  re-score or re-analysis. The previous Hard's 11.8% from entry 65 stays context. Nothing was pushed. The stale
+  H-MX and H-OP tests stay separate. See #232.
