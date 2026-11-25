@@ -4,8 +4,9 @@
  *
  * Written separately from the Python labeller and on the product's own rules (server/gameLogic.js TwixtState):
  * no code is shared. Differences from the Python search, on purpose:
- *   - immediate wins: every legal move knight-adjacent to one of the colour's pegs is applied and tested with the
- *     product's win check (no "through" reduction);
+ *   - immediate wins: every legal move that could reach both goals (on a goal line or knight-adjacent to a
+ *     component touching it, computed here from the bridge keys) is applied and tested with the product's win
+ *     check (no "through" reduction); `immediateWinsNaive` keeps the plain scan for the self-test;
  *   - saving sets: EVERY legal defender move is tested (no Chebyshev-4 reduction); only the attacker's current
  *     threats T are re-tested after it (H5's exact reduction);
  *   - Lemma 1's set is computed here from its definition.
@@ -16,6 +17,8 @@
  * Model-free.
  */
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { TwixtState, MAX_PLIES } from '../../server/gameLogic.js';
 
 const N = 24;
@@ -41,8 +44,70 @@ function asColour(s, colour) {
   return t;
 }
 
+/**
+ * Cells that could give a newly placed `colour` peg contact with goal 1 and with goal 2: the goal line itself, or a
+ * knight neighbour of a peg whose bridge component touches that goal. A winning move's component is the move plus
+ * the components it links to, so every winning move lies in both sets (a necessary condition; each candidate is
+ * then tested exactly with the product's applyMove and _checkWin). Components are computed here from the bridge
+ * keys, independently of the Python labeller.
+ */
+function reachSets(t, colour) {
+  const adj = new Map();
+  for (const b of t.bridges) {
+    const [p, q] = b.split('-');
+    if (t.pegs.get(p) !== colour) continue;
+    if (!adj.has(p)) adj.set(p, []);
+    if (!adj.has(q)) adj.set(q, []);
+    adj.get(p).push(q);
+    adj.get(q).push(p);
+  }
+  const axis = colour === 'red' ? 0 : 1;
+  const seen = new Map();
+  const r1 = new Set(), r2 = new Set();
+  for (let i = 0; i < N; i++) {
+    r1.add(axis === 0 ? key(0, i) : key(i, 0));
+    r2.add(axis === 0 ? key(N - 1, i) : key(i, N - 1));
+  }
+  for (const [k, p] of t.pegs) {
+    if (p !== colour || seen.has(k)) continue;
+    const comp = [k];
+    seen.set(k, true);
+    let f = 0;
+    for (let i = 0; i < comp.length; i++) {
+      const v = parse(comp[i])[axis];
+      if (v === 0) f |= 1;
+      if (v === N - 1) f |= 2;
+      for (const n of adj.get(comp[i]) ?? []) if (!seen.has(n)) { seen.set(n, true); comp.push(n); }
+    }
+    if (!f) continue;
+    for (const ck of comp) {
+      const [r, c] = parse(ck);
+      for (const [dr, dc] of KN) {
+        const kk = key(r + dr, c + dc);
+        if (f & 1) r1.add(kk);
+        if (f & 2) r2.add(kk);
+      }
+    }
+  }
+  return [r1, r2];
+}
+
 /** `colour`'s immediate winning moves, sorted [r, c]. */
 export function immediateWins(s, colour) {
+  const t = s.toMove === colour ? s : asColour(s, colour);
+  const [r1, r2] = reachSets(t, colour);
+  const out = [];
+  for (const k of r1) {
+    if (!r2.has(k)) continue;
+    const m = parse(k);
+    if (m[0] < 0 || m[0] >= N || m[1] < 0 || m[1] >= N || !t.isValidPlacement(m[0], m[1])) continue;
+    if (t.applyMove(m)._checkWin(colour)) out.push(m);
+  }
+  return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+/** The naive scan (every legal move knight-adjacent to an own peg), kept for the self-test. */
+export function immediateWinsNaive(s, colour) {
   const t = s.toMove === colour ? s : asColour(s, colour);
   const cand = new Set();
   for (const [k, p] of t.pegs) {
@@ -250,7 +315,7 @@ export function verifyItem(it) {
   return out;
 }
 
-if (process.argv[1] && process.argv[1].endsWith('hdd_verify.mjs')) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [, , file, shard, nshards, outFile] = process.argv;
   const items = JSON.parse(fs.readFileSync(file, 'utf8')).items;
   const fd = fs.openSync(outFile, 'a');
