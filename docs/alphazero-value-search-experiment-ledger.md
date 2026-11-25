@@ -333,6 +333,7 @@ knob) is not a new hypothesis.
 > **Hard-vs-teacher benchmark BUILT (model-free); returned for a separate smoke-launch decision; all gates closed; nothing loaded or played (Post-closure entry 83, 2026-11-24).** Build `12f1c513` on branch `hard-teacher-bench` from `afcfd503` under the frozen card (`2c809eb4…`). Pinned: schedule.json `81d0e1ac…` (smoke opening first, 300 match openings, 0 skips) and exclusion_keys.txt `8812f5a9…` (8,187 excluded openings = 8,096 distinct positions under the four symmetries and move order; the H3 pilot re-derived to digest `4027efe3…`). Seeds: 341,936, all distinct, and never a function of the version. Gated teacher (entry 65's loop behind `HARD_BENCH_*`), driver, frozen analyser `a37ff2d6…` (CLOSER = Ville wealth ≥ 20 AND mean D > 0; 5.02% bound) and wrappers (3,600 s / 86,400 s; refuse while the local product runs). New tests 20 + 22 pass, including the early crossing with a final mean ≤ 0 → NOT SHOWN. Existing suites pass except 5 integration tests: the 3 known `.venv` ones, plus two stale H-MX guards (one fails on main too; B2's allowlist is pinned to HEAD). See #230.
 > **Hard-vs-teacher timing smoke COMPLETED: LAUNCH_OK; returned for separate approval of the 1,200-game match (Post-closure entry 84, 2026-11-24).** Gate `d17a5132` → evidence `3b0bc95b` → timing `1313c96d`. 4 unscored games in 100 s against KILL 3,600 s; inner and outer exit 0; gate restored; no survivors. Mean Hard move 1,290.6 ms (new) and 1,279.7 ms (previous), r = 0.955. Projection 39,769 s (11.0 h); 1.5 × projection = 59,653 s (16.6 h), under the fixed 86,400 s cap; version ratio 1.0085. Game outcomes not read. The local product was paused (TwixT listeners verified) and restored: Hard `627c8d774df838a8`, protocol, health ok. Not pushed. See #231.
 > **Hard-vs-teacher match COMPLETED: NOT SHOWN (Post-closure entry 85, 2026-11-25).** Gate `ae1c95a2` → evidence `9a3b3611` → analysis `a4c3dd1c`. 1,200 scored games in 41,792 s (11.6 h) against KILL 86,400 s; inner and outer exit 0; gate restored; no survivors. New Hard `627c8d774df838a8` 12.75% against the teacher (Hoeffding 95% [4.9%, 20.6%]); previous Hard `78c16a31c3dba37f` 9.83% ([2.0%, 17.7%]). Mean paired gain +2.92 points, approximate 95% t interval [+0.04, +5.79] (reported, never deciding). Betting wealth peaked at 16.59 (final 8.24), short of 20, so the frozen rule says NOT SHOWN despite the positive mean; LOWER not flagged. Matches the prediction (D ≈ +0.03; CLOSER ≈ 40%). Entry 65's 11.8% context only. Local product restored (Hard `627c8d774df838a8`, protocol, health ok). Not pushed. See #232.
+> **Hard defence diagnostic card DRAFTED: where does Hard lose verified defensive replies (network, search or selector), especially as Black? Returned for review; nothing built, generated, loaded or run (proposal note, 2026-11-25).** `docs/superpowers/2026-11-25-hard-defence-diagnostic-card.md` (`a1bcb92f…`). Fresh fixtures from model-free heuristic play (namespace `hard-defence-diag/20261125`), labelled exactly within a horizon (L1 one-ply, L2 two-move, L3 forcing sequences), Red-to-move controls, distant-change pairs classified by whether the change reaches the move's 13-cell input window (connectivity planes included). Measures the raw prior's rank, the 200-simulation visits, the shipped selector's move and, before ply 20, the T 1.0 readout's exact probability. Frozen rules D0-D5 map each outcome to the next proposal. Code facts: no swap rule (Black always second), canonical colour-swapped inputs, policy logit local to radius 13, halving's 16-move cut from ply 20, no Red forced win before ply 24. Deployed Hard left running; model loads, games, training and push held. See #233.
 
 ## Historical proposal check — programme now closed
 
@@ -2198,6 +2199,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 230. **The Hard-vs-teacher build (2026-11-24, entry 83).** Do **not**: launch the smoke or the match, or open `HARD_BENCH_SMOKE_AUTHORIZED` / `HARD_BENCH_MATCH_AUTHORIZED`, without the user's separate approval of each (and the match only after a committed LAUNCH_OK smoke); edit the pinned schedule, exclusion keys, analyser (`a37ff2d6…`), wrappers, card or seed rule; stop the local product server for a run without the user; regenerate the schedule with another namespace or exclusion set; read, count or report the smoke games' outcomes; treat the two failing H-MX guards as passes or "fix" them inside this line (the gate-refusal test is stale since entry 80's evidence; B2's allowlist compares against HEAD) — each fix needs its own approval; or push.
 231. **The Hard-vs-teacher smoke is spent: LAUNCH_OK (2026-11-24, entry 84).** Do **not**: rerun, extend or re-time the smoke; edit its evidence or `timing.json` (the match wrapper re-derives it byte for byte); read, count, report or score its four games' outcomes; open `HARD_BENCH_MATCH_AUTHORIZED` or launch the match without the user's separate approval; stop the local product for the match without that approval (it was restored after the smoke); or push.
 232. **The Hard-vs-teacher match is spent: NOT SHOWN (2026-11-25, entry 85).** Do **not**: rerun, top up, extend or re-score the match, or re-analyse it under another rule (the t interval, a different betting variant, a one-colour subset, a later stopping point) to turn it into CLOSER; claim CLOSER because the approximate t interval excludes zero or because the wealth came near 20 (16.59); read NOT SHOWN as evidence of no change; pool these games with entry 65's or any other benchmark; use the per-game outcomes to choose a hypothesis and then test it on the same games; edit the evidence or `analysis.json`; reuse the 300 scheduled openings for a confirmatory test; or push. A new comparison needs a new card, fresh openings and the user's approval.
+233. **The Hard defence diagnostic card (2026-11-25): drafted, paper only, awaiting review.** Do **not**: generate fixtures, build the solver, load any model (the deployed Hard included) or run any search for it before the user approves the card and then each stage (model-free build; measurement smoke and run; analysis) separately; draw fixtures from the Hard-vs-teacher benchmark's games or openings, or from any model's play; relax admission, quotas, the horizon or the 12-fixture floor to fill a stratum; change the decision rules D0-D5 or their thresholds after fixtures or measurements exist; read a counterfactual (M4) result as evidence about play before ply 20; read a BEYOND pair's raw failure as measured (it is fixed by the architecture); treat any outcome as a strength claim or as approval of the training, search-setting or architecture work it would justify (each needs its own card; an architecture comparison also needs #66's separation first); stop the deployed product for it; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -14085,3 +14087,66 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   cannot confirm a gain that small. Against the teacher both Hards remain far behind (about 10–13%). No top-up,
   re-score or re-analysis. The previous Hard's 11.8% from entry 65 stays context. Nothing was pushed. The stale
   H-MX and H-OP tests stay separate. See #232.
+
+#### Proposal note — Hard defence diagnostic: where does Hard lose verified defensive replies, especially as Black? Card drafted; returned for review; nothing built, generated, loaded or run (2026-11-25)
+
+- **Request:** the user's. Before proposing more training, design a small diagnostic that finds where Hard loses
+  good defensive moves, especially as Black:
+  - fresh Black-to-move positions with independently verified defensive replies;
+  - local-threat controls, matched pairs where a distant change alters the correct local reply, and Red controls;
+  - for each position: the raw rank, the visits out of 200, the shipped selector's move, and the opening
+    sampler's probability before ply 20;
+  - for the distant cases, whether the change reaches the encoded inputs within 13 cells of the candidate move,
+    connectivity planes included.
+
+  The interpretation is to be frozen before any load.
+- **Card:** `docs/superpowers/2026-11-25-hard-defence-diagnostic-card.md` (sha256 `a1bcb92fd3fc8f6286b2797a4d6140836358d4c22393d082be3c7a91241985da`).
+- **Test:** the card's §§3-6:
+  - fixtures from model-free heuristic play in a new namespace;
+  - classes L1 (one-ply, exact), L2 (two attacker moves, exhaustive) and L3 (threat-space search, ≤ 12 attacker
+    moves). A reply counts as a miss only if it is proven to lose; every other legal reply is acceptable;
+  - 1 ≤ |A| ≤ 8;
+  - Red controls matched on class, ply band and |A|;
+  - distant-change pairs (one peg moved, at least 8 cells from every acceptable reply, A(P) ∩ A(P′) = ∅), split
+    REACHABLE (r ≤ 13) or BEYOND (r ≥ 14) on canonical inputs.
+  - Model-free checks C1-C7: the JS rules re-verify every certificate; the pruning lemma is tested; a
+    random-weight receptive-field check; twin-encoding identity; freshness; a frozen analyser tested on synthetic
+    rows.
+  - Then M1-M4 on the deployed Hard (`627c8d774df838a8`) through the shipped path, 8 seeds per position.
+- **Hypothesis:** Hard's missed defences concentrate in one stage (network prior, search allocation or opening
+  sampler), and that stage decides the next proposal. The user's three readings are frozen as D1 (sampler → a
+  search-setting test), D2 (visit allocation) and D3 (distant misses with local controls passing → a controlled
+  architecture comparison). Added:
+  - D0 (not the bottleneck);
+  - D2c (halving's 16-move candidate cut);
+  - D4 (broad prior miss → training coverage, not reach);
+  - D5 / D5′ (Black-specific or not).
+- **Why it is plausible:**
+  - Entry 85: Hard lost 513 of 600 games, and went 4-3-293 as Black.
+  - Code facts read for the card:
+    - Red always moves first and there is no swap rule;
+    - Black-to-move inputs are transposed and colour-swapped into one frame, so a Black-only raw failure can only
+      come from context;
+    - the policy logit sees only the 30 channels within Chebyshev distance 13 of the move (13 stacked 3×3
+      convolutions, a 1×1 head and a gather), while the value head pools globally;
+    - from ply 20 halving considers only the top 16 prior moves;
+    - before ply 20 the T 1.0 readout samples in proportion to visits.
+  - So each of the three stages can lose a defence the others would keep.
+- **Prediction on record (card §9, mine, low confidence):**
+  - L1 Black miss ≤ 0.10;
+  - L2 miss 0.25-0.45, and L3 ≥ 0.50, both mostly NET (including the candidate cut);
+  - Black − Red < 0.10 (D5′);
+  - the opening band UNFILLED (about 90%), with an M4 counterfactual skip of about 0.3;
+  - D3 about 35%, D0 about 15%.
+- **What ran:** nothing. Only this card and this note were written, on branch `hard-defence-diagnostic` from
+  `3721cdf3`, in worktree `/Users/bill/projects/TwixT_Game-hdef`. No fixture was generated, no solver built, no
+  model loaded, no search run, no game played. The deployed Hard keeps running.
+- **Result:** none yet (proposal).
+- **Did it match the prediction?** Not applicable until the measurement.
+- **Conclusion / status:** returned for review.
+  - **Budgets:** generation is capped at 8 h, CPU only. Measurement is estimated at about 1.6 h for at most
+    368 positions, under a fixed 4 h cap (TERM 14,390 s / KILL 14,400 s), after a 10-position timing smoke.
+  - **Expected sparsity:** the opening band (no forced Red win is possible before ply 24) and BEYOND pairs; an
+    UNFILLED stratum is reported, never relaxed.
+  - **Exceptions and constraints:** there is no twixtbot use, so no #52/#195 exception is needed. The benchmark
+    evidence (#232) and the stale tests are untouched. Not pushed. See #233.
