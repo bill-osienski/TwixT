@@ -329,6 +329,7 @@ knob) is not a new hypothesis.
 > **Hard-vs-teacher benchmark card DRAFTED: did the new Hard close some of the gap to the twixtbot teacher? Returned for review; nothing built, loaded or played (proposal note, 2026-11-24).** `docs/superpowers/2026-11-24-hard-teacher-benchmark-card.md`. New Hard `627c8d774df838a8` and previous Hard `78c16a31c3dba37f`, both as shipped (200-simulation protocol), against entry 65's unchanged teacher (mirror-averaged policy, argmax, no search), under our rules; 300 fresh 4-ply openings × 2 versions × 2 colours = 1,200 games, common seeds. Primary: mean paired difference D; CLOSER iff the exact one-sided sign-flip test gives p ≤ 0.05 and mean D > 0. Smallest gain worth detecting +0.05 (power 0.83–0.95, planning). Smoke 4 games; cap 24 h (planning 11.6 h). Entry 65's 11.8% context only. Needs a narrow #52/#195 exception. See #226.
 > **Hard-vs-teacher benchmark card REVISION 1 (`69dc1940…`): the pass rule now answers whether the mean paired score improved; returned for approval; nothing built, loaded or played (proposal note revision, 2026-11-24, the user's review).** CLOSER iff the one-sided paired t-test on mean D exceeds t(0.95, 299) = 1.6499: an approximate 5% error rate, with false-CLOSER rates 0.042–0.059 in planning, including two asymmetric zero-mean cases. The finite-sample betting test is reported alongside and does not decide (power at +5 0.55–0.81). Hoeffding and empirical Bernstein have no power at 300 openings. The sign-flip test is dropped: it tests exchangeability, not the mean. t-test power: +3 (my prediction) 0.50–0.67, +5 (planning target) 0.84–0.96. CLOSER establishes μ_D > 0 only, no size. Kept: openings, colours, teacher, 11.8% context, training exclusions (smoke too), 24 h cap. See #227.
 > **Hard-vs-teacher benchmark card REVISION 2 (`aac2942c…`): CLOSER now requires the finite-sample betting test; 300 openings and the 24 h cap kept; the sample-size trade-off returned; nothing built, loaded or played (proposal note revision, 2026-11-24, the user's second review).** CLOSER iff the predictable plug-in betting wealth on X = (D + 1)/2 reaches 20 at any of the 300 openings in schedule order (Ville). False-CLOSER rate ≤ 0.05 + 0.0002 under the stated assumptions for the deduplicated, filtered schedule; planning sizes 0–0.028, including the sparse zero-mean cases. Mean paired gain and the 95% t interval reported as approximate evidence only. Power at 300: +3 0.33–0.46, +5 0.69–0.86. Options: 350 openings (+5 0.77–0.92, LAUNCH_OK needs r ≤ 1.20) or 400 (0.80–0.95, r ≤ 1.04); plan stays at 300 pending the user. See #228.
+> **Hard-vs-teacher benchmark: design APPROVED at 300 openings with the narrow #52/#195 exception; card FROZEN at revision 3 (`2c809eb4…`); returned for model-free build approval; nothing built, loaded or played (decision note, 2026-11-24).** Exception: the pinned teacher at entry 65's configuration, against `627c8d774df838a8` and `78c16a31c3dba37f` as shipped, 4 unscored smoke + 1,200 scored games, once. Revision 3: CLOSER requires the betting wealth to reach 20 **and** a positive full-sample mean D. The user's sparse case (D = +0.25 w.p. 0.02, −1 w.p. 0.005) is added: frozen rule 0.000, t-test 0.211. The collision bound conditioned on the exclusions is 1.72 × 10^-4, so the false-CLOSER bound is 5.02% under the stated assumptions. Power: +3 0.32–0.45, +5 0.69–0.87. Push and launch held. See #229.
 
 ## Historical proposal check — programme now closed
 
@@ -2190,6 +2191,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 226. **The Hard-vs-teacher benchmark card (2026-11-24): drafted, paper only, awaiting review.** Do **not**: build, generate the opening list, start the teacher, load either Hard for it, open a gate or play any game before the user approves the narrow #52/#195 exception and the card, and later a launch review; stop or restart the local product server for it without the user; pool, re-score or extend entry 65 (its 0.118 is context only); use twixtbot in any other configuration, against any other subject, or for more than this card's 4 + 1,200 games; change the openings, exclusions, counts, test, pass rule or cap after any result; or read any outcome as an Elo, a gap size, twixtbot's strength under its own rules, or a deployment input.
 227. **Hard-vs-teacher card revision 1 (2026-11-24): paper only, awaiting approval.** Do **not**: decide CLOSER with the sign-flip test, the betting test or any rule other than revision 1's one-sided paired t-test at 1.6499; read CLOSER as an improvement of +5 points or any stated size (it establishes μ_D > 0 only), or NOT SHOWN as no change; drop the betting test's finite-sample report; cite revision 0's sign-flip power figures as `power.py`'s (they are `power2.py`'s); or build, generate openings, load a model, approve the #52/#195 exception by implication, or launch: each remains the user's separate decision.
 228. **Hard-vs-teacher card revision 2 (2026-11-24): paper only, awaiting approval.** Do **not**: decide CLOSER by the t-test, the mean gain or any rule other than revision 2's plug-in betting test with the Ville threshold 20 in schedule order; change the bets, the threshold, the processing order or the variant after any game (the variant was chosen on model-based planning only); stop the run early when the wealth reaches 20; drop the stated sampling assumptions or the 1.8 × 10^-4 deduplication bound from any reading; read CLOSER as a size, or NOT SHOWN as no change; change the 300-opening plan without the user's decision on §7.1; or push, build or launch (held by the user).
+229. **The Hard-vs-teacher card is frozen at revision 3 and the narrow #52/#195 exception is granted (2026-11-24).** The exception covers **only** twixtbot's pinned network at entry 65's teacher configuration, as the opponent of `627c8d774df838a8` and `78c16a31c3dba37f` each as shipped, on this card's openings and seeds, for one run of 4 unscored smoke games and 1,200 scored games. Do **not**: use it for any other subject, configuration, game count, re-run, top-up or extension; decide CLOSER without **both** the Ville crossing at 20 and a positive full-sample mean D; drop the 5.02% bound's assumptions from any reading; change the opening count (settled at 300), the bets, the threshold, the exclusions or the cap; or build, open a gate, load a model, push or launch before the user approves each step (build approval is pending; push and launch are held).
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -13804,3 +13806,57 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
 - **Status:** revision 2, paper only. The user holds the push, the build and the launch. Approval of the card, the
   #52/#195 exception and the §7.1 sample-size decision are pending. The local product server is left running. See
   #228.
+
+#### Decision note — Hard-vs-teacher benchmark: design approved at 300 openings, narrow #52/#195 exception granted, card frozen at revision 3; returned for model-free build approval (2026-11-24)
+
+- **The user's decision:**
+  - **Approved:** the revised design at 300 openings.
+  - **Granted:** the narrow #52/#195 exception, for the pinned teacher, these two Hard versions, 4 unscored smoke
+    games and 1,200 scored games.
+  - **Required before freezing:**
+    - a positive full-sample mean as well as a wealth crossing for CLOSER;
+    - the original sparse test case, D = +0.25 with probability 0.02, −1 with probability 0.005 and 0 otherwise;
+    - the collision bound after conditioning on the opening exclusions, with the 5.02% bound and its assumptions.
+  - Record the changes, return for model-free build approval, keep the local server running, hold the push and the
+    launch.
+- **Card:** `docs/superpowers/2026-11-24-hard-teacher-benchmark-card.md`, **revision 3, frozen**, sha256 `2c809eb4cf6ae375a1f0626cf77f8ce0188aff434bb62e71d5669eb98df777f6`.
+- **The exception, as granted (card §2):**
+  - **Covers:** twixtbot-ui `83749f23`'s pinned network at entry 65's configuration (mirror-averaged policy, argmax
+    over our legal moves, no search), as the opponent of `627c8d774df838a8` and `78c16a31c3dba37f` each as shipped
+    (200-simulation protocol). On this card's openings and seeds, for one run of exactly 4 unscored smoke games and
+    1,200 scored games.
+  - **Does not cover:** anchor use, twixtbot's own player or `trials`, any other subject or configuration, any change
+    after a result, re-runs, top-ups, rules changes, handicaps, or use of these games as training data.
+- **Revision 3, the frozen rule (card §6.2):**
+  - **CLOSER iff both:** the predictable plug-in betting wealth on X = (D + 1)/2, in schedule order, reaches 20 at
+    some opening (Ville); **and** mean D over all 300 openings is > 0.
+  - An early crossing with a final mean ≤ 0 is NOT SHOWN.
+  - The extra condition only removes rejections, so the level bound is unchanged.
+- **The collision bound, conditioned on the exclusions (card §6.2, assumption 3):**
+  - At ply k there are exactly 256 − k central legal moves, so each 4-ply sequence has probability
+    1 / (256 · 255 · 254 · 253) = 2.384 × 10^-10.
+  - A class holds at most 16 sequences, so max G(c) ≤ 3.814 × 10^-9.
+  - At most 8,187 excluded positions remove at most 3.12 × 10^-5, so G(A) ≥ 1 − 3.12 × 10^-5 and
+    max G_ex(c) ≤ 3.8142 × 10^-9.
+  - So P(collision among 301 draws) ≤ C(301, 2) × 3.8142 × 10^-9 = **1.72 × 10^-4**.
+  - **False-CLOSER bound: 0.05 + 0.000172 = 0.050172, 5.02%.** It holds under the stated assumptions: hash draws
+    treated as independent uniform draws; exclusions as rejection sampling fixed before the draws; independence in
+    play (per-opening seeds, a deterministic teacher, fixed models); and a fixed schedule with n = 300 and no
+    outcome-dependent stopping.
+  - This supersedes revision 2's unconditioned, looser 1.8 × 10^-4.
+- **Planning checks** (`docs/superpowers/evidence/hard-teacher-bench-plan/power5.py`, output `power5_output.txt`,
+  20,000 runs per cell):
+  - **Frozen rule, false CLOSER:** sym0 0.020–0.026, asymA 0.019–0.026, asymB 0.022–0.024, sparseS and sparseK
+    0.000, and the user's **sparseU 0.000**.
+  - **t-test (reported only), false CLOSER:** 0.046–0.055 in the model cases, and **0.211 in sparseU**. With
+    probability 0.995^300 = 0.222 a run has no −1, and then the mean is positive and t is large.
+  - **Power of the frozen rule:** +3 points 0.32 / 0.38 / 0.45 and +5 points 0.69 / 0.77 / 0.87, for ρ 0 / 0.36 /
+    0.6.
+  - The positive-mean condition moved one cell, by 0.001.
+- **Settled:** 300 openings (§7.1's trade-off is kept as the record). The 24 h cap is TERM 86,390 s / KILL 86,400 s,
+  with launch only if 1.5 × the smoke's projection fits.
+- **Prediction:** unchanged. D about +0.03 (−0.02 to +0.08); CLOSER about 40%.
+- **Status:** the card is frozen and the exception granted. **Model-free build approval is pending.** After it
+  come a launch review, then the smoke and the match, each with its own approval. Push and launch are held. The
+  local product server is left running. All gates are closed; nothing is built, loaded, generated or played. See
+  #229.

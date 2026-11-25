@@ -1,0 +1,24 @@
+# .venv/bin/python power5.py 20000  (run 2026-11-24; model-free)
+n 300, reps 20000 per cell, alpha 0.05 one-sided; P(rule rejects)
+sym0     rho 0.0 : mean D -0.0000 | plugV 0.026 closer 0.026 t 0.048
+sym0     rho 0.36: mean D -0.0000 | plugV 0.023 closer 0.023 t 0.049
+sym0     rho 0.6 : mean D +0.0001 | plugV 0.020 closer 0.020 t 0.051
+asymA    rho 0.0 : mean D -0.0001 | plugV 0.026 closer 0.026 t 0.051
+asymA    rho 0.36: mean D +0.0001 | plugV 0.026 closer 0.025 t 0.055
+asymA    rho 0.6 : mean D -0.0002 | plugV 0.019 closer 0.019 t 0.051
+asymB    rho 0.0 : mean D +0.0000 | plugV 0.024 closer 0.024 t 0.048
+asymB    rho 0.36: mean D +0.0001 | plugV 0.024 closer 0.024 t 0.051
+asymB    rho 0.6 : mean D +0.0001 | plugV 0.022 closer 0.022 t 0.054
+sparseS  rho 0.0 : mean D -0.0000 | plugV 0.000 closer 0.000 t 0.047
+sparseS  rho 0.36: mean D -0.0001 | plugV 0.000 closer 0.000 t 0.046
+sparseS  rho 0.6 : mean D +0.0000 | plugV 0.000 closer 0.000 t 0.049
+sparseK  rho 0.0 : mean D -0.0000 | plugV 0.000 closer 0.000 t 0.051
+sparseK  rho 0.36: mean D -0.0000 | plugV 0.000 closer 0.000 t 0.052
+sparseK  rho 0.6 : mean D -0.0000 | plugV 0.000 closer 0.000 t 0.047
+d3       rho 0.0 : mean D +0.0299 | plugV 0.318 closer 0.318 t 0.490
+d3       rho 0.36: mean D +0.0299 | plugV 0.381 closer 0.381 t 0.564
+d3       rho 0.6 : mean D +0.0301 | plugV 0.452 closer 0.452 t 0.662
+d5       rho 0.0 : mean D +0.0500 | plugV 0.686 closer 0.686 t 0.841
+d5       rho 0.36: mean D +0.0498 | plugV 0.774 closer 0.774 t 0.903
+d5       rho 0.6 : mean D +0.0503 | plugV 0.871 closer 0.871 t 0.957
+sparseU  (direct D): mean D -0.0000 | plugV 0.000 closer 0.000 t 0.211 | P(mean D > 0) 0.500, P(no -1 among 300) 0.221 (exact 0.995^300 = 0.222)
