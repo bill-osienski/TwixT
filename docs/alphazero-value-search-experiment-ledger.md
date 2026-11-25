@@ -331,6 +331,7 @@ knob) is not a new hypothesis.
 > **Hard-vs-teacher benchmark card REVISION 2 (`aac2942c…`): CLOSER now requires the finite-sample betting test; 300 openings and the 24 h cap kept; the sample-size trade-off returned; nothing built, loaded or played (proposal note revision, 2026-11-24, the user's second review).** CLOSER iff the predictable plug-in betting wealth on X = (D + 1)/2 reaches 20 at any of the 300 openings in schedule order (Ville). False-CLOSER rate ≤ 0.05 + 0.0002 under the stated assumptions for the deduplicated, filtered schedule; planning sizes 0–0.028, including the sparse zero-mean cases. Mean paired gain and the 95% t interval reported as approximate evidence only. Power at 300: +3 0.33–0.46, +5 0.69–0.86. Options: 350 openings (+5 0.77–0.92, LAUNCH_OK needs r ≤ 1.20) or 400 (0.80–0.95, r ≤ 1.04); plan stays at 300 pending the user. See #228.
 > **Hard-vs-teacher benchmark: design APPROVED at 300 openings with the narrow #52/#195 exception; card FROZEN at revision 3 (`2c809eb4…`); returned for model-free build approval; nothing built, loaded or played (decision note, 2026-11-24).** Exception: the pinned teacher at entry 65's configuration, against `627c8d774df838a8` and `78c16a31c3dba37f` as shipped, 4 unscored smoke + 1,200 scored games, once. Revision 3: CLOSER requires the betting wealth to reach 20 **and** a positive full-sample mean D. The user's sparse case (D = +0.25 w.p. 0.02, −1 w.p. 0.005) is added: frozen rule 0.000, t-test 0.211. The collision bound conditioned on the exclusions is 1.72 × 10^-4, so the false-CLOSER bound is 5.02% under the stated assumptions. Power: +3 0.32–0.45, +5 0.69–0.87. Push and launch held. See #229.
 > **Hard-vs-teacher benchmark BUILT (model-free); returned for a separate smoke-launch decision; all gates closed; nothing loaded or played (Post-closure entry 83, 2026-11-24).** Build `12f1c513` on branch `hard-teacher-bench` from `afcfd503` under the frozen card (`2c809eb4…`). Pinned: schedule.json `81d0e1ac…` (smoke opening first, 300 match openings, 0 skips) and exclusion_keys.txt `8812f5a9…` (8,187 excluded openings = 8,096 distinct positions under the four symmetries and move order; the H3 pilot re-derived to digest `4027efe3…`). Seeds: 341,936, all distinct, and never a function of the version. Gated teacher (entry 65's loop behind `HARD_BENCH_*`), driver, frozen analyser `a37ff2d6…` (CLOSER = Ville wealth ≥ 20 AND mean D > 0; 5.02% bound) and wrappers (3,600 s / 86,400 s; refuse while the local product runs). New tests 20 + 22 pass, including the early crossing with a final mean ≤ 0 → NOT SHOWN. Existing suites pass except 5 integration tests: the 3 known `.venv` ones, plus two stale H-MX guards (one fails on main too; B2's allowlist is pinned to HEAD). See #230.
+> **Hard-vs-teacher timing smoke COMPLETED: LAUNCH_OK; returned for separate approval of the 1,200-game match (Post-closure entry 84, 2026-11-24).** Gate `d17a5132` → evidence `3b0bc95b` → timing `1313c96d`. 4 unscored games in 100 s against KILL 3,600 s; inner and outer exit 0; gate restored; no survivors. Mean Hard move 1,290.6 ms (new) and 1,279.7 ms (previous), r = 0.955. Projection 39,769 s (11.0 h); 1.5 × projection = 59,653 s (16.6 h), under the fixed 86,400 s cap; version ratio 1.0085. Game outcomes not read. The local product was paused (TwixT listeners verified) and restored: Hard `627c8d774df838a8`, protocol, health ok. Not pushed. See #231.
 
 ## Historical proposal check — programme now closed
 
@@ -2194,6 +2195,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 228. **Hard-vs-teacher card revision 2 (2026-11-24): paper only, awaiting approval.** Do **not**: decide CLOSER by the t-test, the mean gain or any rule other than revision 2's plug-in betting test with the Ville threshold 20 in schedule order; change the bets, the threshold, the processing order or the variant after any game (the variant was chosen on model-based planning only); stop the run early when the wealth reaches 20; drop the stated sampling assumptions or the 1.8 × 10^-4 deduplication bound from any reading; read CLOSER as a size, or NOT SHOWN as no change; change the 300-opening plan without the user's decision on §7.1; or push, build or launch (held by the user).
 229. **The Hard-vs-teacher card is frozen at revision 3 and the narrow #52/#195 exception is granted (2026-11-24).** The exception covers **only** twixtbot's pinned network at entry 65's teacher configuration, as the opponent of `627c8d774df838a8` and `78c16a31c3dba37f` each as shipped, on this card's openings and seeds, for one run of 4 unscored smoke games and 1,200 scored games. Do **not**: use it for any other subject, configuration, game count, re-run, top-up or extension; decide CLOSER without **both** the Ville crossing at 20 and a positive full-sample mean D; drop the 5.02% bound's assumptions from any reading; change the opening count (settled at 300), the bets, the threshold, the exclusions or the cap; or build, open a gate, load a model, push or launch before the user approves each step (build approval is pending; push and launch are held).
 230. **The Hard-vs-teacher build (2026-11-24, entry 83).** Do **not**: launch the smoke or the match, or open `HARD_BENCH_SMOKE_AUTHORIZED` / `HARD_BENCH_MATCH_AUTHORIZED`, without the user's separate approval of each (and the match only after a committed LAUNCH_OK smoke); edit the pinned schedule, exclusion keys, analyser (`a37ff2d6…`), wrappers, card or seed rule; stop the local product server for a run without the user; regenerate the schedule with another namespace or exclusion set; read, count or report the smoke games' outcomes; treat the two failing H-MX guards as passes or "fix" them inside this line (the gate-refusal test is stale since entry 80's evidence; B2's allowlist compares against HEAD) — each fix needs its own approval; or push.
+231. **The Hard-vs-teacher smoke is spent: LAUNCH_OK (2026-11-24, entry 84).** Do **not**: rerun, extend or re-time the smoke; edit its evidence or `timing.json` (the match wrapper re-derives it byte for byte); read, count, report or score its four games' outcomes; open `HARD_BENCH_MATCH_AUTHORIZED` or launch the match without the user's separate approval; stop the local product for the match without that approval (it was restored after the smoke); or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -13962,3 +13964,55 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
     Editor closed.
   - The match needs its own approval after a committed LAUNCH_OK smoke.
   - The branch `hard-teacher-bench` is not merged or pushed. See #230.
+
+#### Post-closure entry 84 — Hard-vs-teacher benchmark: the four-game timing smoke; COMPLETED; LAUNCH_OK; returned for separate approval of the 1,200-game match (2026-11-24)
+
+- **Test:** card revision 3 §8, the timing smoke. One opening, 4 unscored games: the new Hard (`627c8d774df838a8`)
+  and the previous Hard (`78c16a31c3dba37f`), each as Red and as Black, against entry 65's pinned teacher. It
+  measures startup and per-version Hard-move time for the launch rule.
+- **Hypothesis:** both versions run at about entry 65's measured cost per move, so the 1,200-game match projects well
+  inside the fixed 24 h cap with the 1.5× factor.
+- **Why it was plausible:** both versions run the same 200-simulation protocol at matched speed (entry 78:
+  search-seconds ratio 1.003), and entry 65's Hard moves averaged 1,346 ms against this teacher.
+- **Prediction on record:** none stated for the smoke. The card's planning estimate was 11.6 h of play.
+- **What ran:** the user's approval of 2026-11-24 for one four-game timing smoke from `97b00190`.
+  - **Launch worktree:** `/Users/bill/projects/TwixT_Game-htbench-smoke`, branch `hard-teacher-bench-smoke-launch`,
+    clean. `node_modules` was APFS-cloned (a real directory) and resolved onnxruntime-node 1.23.2 from the tree.
+  - **Preflight:** teacher venv 3.13.15 / TensorFlow 2.21.0 / NumPy 2.5.2; clone present; card `2c809eb4…` and
+    analyser `a37ff2d6…` as pinned; ONNX Runtime shutdown test passed; Unreal Editor not running; BOINC clear (only
+    the exempt podman VM).
+  - **The local product was paused for the smoke.** Its listeners were verified as TwixT's before stopping:
+    - pid 90080 `node scripts/startServer.js` on 5500, with cwd the main checkout;
+    - pid 90088 `node server/index.js` on 3001, a child of 90080.
+    - A TERM to the launcher ran its shutdown handler. Both processes and the npm parent exited, and the ports were
+      free.
+  - **Gate:** `d17a5132` opened `HARD_BENCH_SMOKE_AUTHORIZED` in one line. `HARD_BENCH_MATCH_AUTHORIZED` stayed false.
+  - **Run:** the frozen wrapper (`hard-teacher-bench-smoke-run/01_wrapper.sh`, TERM 3,590 s / KILL 3,600 s) ran
+    once. The idle gate held 60 s (load < 3.0) and the BOINC check was CLEAR. Driver pid and pgid 11615.
+- **Result: COMPLETED.**
+  - **Exits and cleanup:** inner exit 0, outer exit 0; wall 100 s (driver 99.7 s, startup 6.8 s). `gate_restored:
+    true`, survivors empty, `record_by: script`. No process remained in group 11615 or from the driver or teacher.
+  - **Logs:** stdout shows both ONNX graphs loading from the launch tree. stderr holds only TensorFlow's deprecation
+    and MLIR notices, as in entry 65.
+  - **Record:** both versions' model ids; the policy at 200 simulations, T 1.0, protocol; schedule `81d0e1ac…`; card
+    `2c809eb4…`; runtimes as pinned; the launch commit equal in `record.json` and `outer.json`; `pgid.txt` equal to
+    the driver's pid.
+  - **Closing commit `3b0bc95b`:** the evidence and the restored gate. Verified: the tree is clean, the gate is
+    byte-equal to `97b00190`'s, and only smoke evidence differs from the build head.
+  - **Timing (`timing.json`, commit `1313c96d`):** from the frozen analyser on the committed evidence, re-deriving
+    byte for byte.
+    - Mean Hard move 1,290.6 ms (new) and 1,279.7 ms (previous), pooled 1,285.6 ms, so r = 0.955.
+    - Projection 39,769 s (11.0 h). **1.5 × projection = 59,653 s (16.6 h), under the fixed 86,400 s cap.**
+    - Version ratio 1.0085, against the 1.10 limit.
+    - **Verdict: LAUNCH_OK.**
+  - **The four games' outcomes were not read, counted or reported.** The analyser replay-validated them for
+    admission only.
+- **Local product restored after cleanup:** `npm start` from the main checkout (`afcfd503`, `HARD_MODEL_ID =
+  '627c8d774df838a8'`), no overrides, pids 11761 and 11769. `/api/model-info` reports `model_id c34b7ff3297c785a`,
+  `hard_mode protocol` and `hard_model_id 627c8d774df838a8`. `/api/health` is ok and the page answers 200.
+- **Did it match the prediction?** None was stated. The measured cost is about 4.5% below entry 65's per-move cost,
+  and the projection (11.0 h) is close to the card's 11.6 h estimate.
+- **Conclusion / status:** the smoke is spent and LAUNCH_OK.
+  - **The 1,200-game match needs the user's separate approval.** It would run from a fresh one-line
+    `HARD_BENCH_MATCH_AUTHORIZED` commit, with the local product paused again (the user's call).
+  - Nothing was pushed. The stale H-MX tests (entry 83) stay separate. See #231.
