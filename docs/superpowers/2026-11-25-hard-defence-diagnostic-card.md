@@ -1,118 +1,195 @@
-# HARD DEFENCE DIAGNOSTIC — WHERE DOES HARD LOSE VERIFIED DEFENSIVE REPLIES? — CARD (revision 0, proposal only)
+# HARD DEFENCE DIAGNOSTIC — WHERE DOES HARD LOSE VERIFIED DEFENSIVE REPLIES? — CARD (revision 1, proposal only)
 
-**Written 2026-11-25. PROPOSAL ONLY.** Nothing has been built, generated, loaded or run. No model load, search,
-game, training or push is approved. The deployed Hard (`627c8d774df838a8`, protocol) keeps running. The completed
-Hard-vs-teacher benchmark (ledger entry 85, #232) is not touched. Its openings, games and outcomes are not used.
+**Written 2026-11-25. PROPOSAL ONLY.** Nothing has been built, generated, loaded or run. No fixture generation, model
+load, search, game, training or push is approved. The deployed Hard (`627c8d774df838a8`, protocol) keeps running.
+The completed Hard-vs-teacher benchmark (ledger entry 85, #232) is not touched. Its openings, games and outcomes are
+not used.
 
-**Diagnostic, not a strength test.** It locates where verified defences are lost: in the raw network, in search,
-or in the move selector. It makes no strength claim and selects no fix. Each later step needs its own card.
+**Diagnostic, not a strength test.** It locates where verified defences are lost: the raw network, the shipped
+priors, search, or the move selector. It makes no strength claim and selects no fix. Each later step needs its own
+card.
+
+**Revision 1 (the user's review, 2026-11-25).** Revision 0 was `a1bcb92f` (commit `0147d029`). Changes:
+
+1. **Raw logits are separated from the shipped priors.**
+   - The 13-cell limit applies to each candidate's raw logit in a single network evaluation.
+   - The product averages two softmax distributions, one per orientation. Each softmax is normalised over the
+     whole board, so changes elsewhere can change the averaged ranking.
+   - Both orientations' raw logits and the shipped priors are now recorded separately.
+   - The claim that a BEYOND pair guarantees a shipped-prior miss, or can measure only search rescue, is
+     withdrawn.
+   - Every pair is replay-checked from the empty board. A pair that fails is labelled SYNTHETIC and reported
+     separately.
+2. **Attribution follows the actual search path.**
+   - From ply 20: the defence is checked against the actual first halving round, and the round where it drops out
+     is recorded.
+   - Before ply 20, and in M4: PUCT has no top-16 cutoff. The visit leader and the sampler's exact probability
+     separate search failures from sampler failures. M4 stays explicitly counterfactual.
+3. **Fixture labels are verified before any miss rate is trusted.**
+   - L2's pruning rule now has a proof (Lemma 1). An independent implementation re-derives every accepted
+     fixture's full reply partition.
+   - The 25% unpruned comparison is kept only as a regression check.
+   - Surviving L3 replies are described by the forcing sequences the solver covers.
+   - Uncertainty keeps both members of a distant pair together.
+4. **Conclusions are narrowed.**
+   - Red's earliest possible completed win is ply 24, but a forced sequence can begin earlier.
+   - A Black–Red difference identifies a disparity on these fixtures, not its cause.
+   - Broad network misses do not isolate training data as the cause.
+   - Low miss rates clear only the tactics tested.
 
 ---
 
 ## 1. Why
 
-- Entry 85: twixtbot beat the new Hard in 513 of 600 games. As Black, the new Hard went 4–3–293 (score 0.018); as
-  Red, 0.237. We have changed the training data but kept the architecture and the search fixed. We do not know
-  whether missed threats come from what the network can represent, from where search puts its visits, or from the
-  opening sampler.
-- **Facts from the code that shape the design** (read 2026-11-25 at `3721cdf3`):
-  1. **Red always moves first. There is no swap rule** (`twixt_state.py:144`, legality at `:186-210`). So Black is always the second
-     player, and part of Black's 1.3% is a tempo handicap, not a defence defect.
+- **Entry 85.** twixtbot beat the new Hard in 513 of 600 games. As Black, Hard went 4–3–293 (score 0.018); as
+  Red, it scored 0.237.
+- **What we don't know.** We changed the training data and kept the architecture and the search fixed. We don't
+  know whether missed threats come from what the network represents, how search allocates visits, or the opening
+  sampler.
+- **Code facts that shape the design** (read 2026-11-25 at `3721cdf3`):
+  1. **Red always moves first, and there is no swap rule** (`twixt_state.py:144`; legality `:186-210`). Black is
+     always the second player.
   2. **Black-to-move inputs are transposed and colour-swapped** into a "side to move connects top–bottom" frame
-     (`network.py` `canonicalize_batch`). Red and Black positions pass through the same weights. A Black-only raw
-     failure can only come from context: the ply channel (ch 23), the attacker's extra peg, and which positions
-     the network was trained on.
-  3. **The policy logit is local.** The encoder is a 3×3 stem plus 6 residual blocks of two 3×3 convolutions
-     (13 convolutions), with BatchNorm in eval mode. The policy head is a 1×1 conv, a gather at the move's cell and
-     an MLP (`network.py:230-360`). So **a move's logit depends only on the 30 input channels within Chebyshev
-     distance 13 of that move**. Mirror averaging (`mirror_inference.js`) maps windows onto mirrored windows and does
-     not widen this. **The value head pools over the whole board**, so search can bring in distant facts through
-     values; the prior cannot.
-  4. **Connectivity planes** (ch 24-29) mark every peg whose bridge-connected group touches a goal edge
-     (`twixt_state.py:451`). A distant change that alters a group's edge contact reaches the local window through
-     these planes. A distant change that does not alter any local group's contact does not reach it.
-  5. **The shipped selector** (`protocol_move.js`, `root_halving.js`, `readout_policy.js`):
-     - plies 0-19: ProtocolMCTS (PUCT, 200 simulations), then a T 1.0 readout. The move is sampled in proportion
-       to its visits;
-     - from ply 20: root sequential halving over **only the 16 highest-prior legal moves**. A reply ranked 17th or
-       lower by the prior can never be played from ply 20, whatever search would find.
-  6. **No proven win for Red before ply 24.** Red needs pegs on rows 0 and 23. Each bridge spans at most 2 rows,
-     so a winning chain needs at least 13 pegs, and Red's 13th peg is ply 24. Black-to-move fixtures with a
-     proven defence before ply 20 therefore need a forcing sequence of at least 3 Red moves from a near-straight
-     chain. They will be rare (§3.4).
+     (`network.py` `canonicalize_batch`). Red and Black positions go through the same weights.
+  3. **In one network evaluation, a move's raw logit is local.** The encoder is a 3×3 stem plus 6 residual blocks of
+     two 3×3 convolutions: 13 convolutions, with BatchNorm in eval mode. The policy head is a 1×1 conv, a gather at
+     the move's cell, and an MLP (`network.py:230-360`).
+     - So **each candidate's raw logit depends only on the 30 input channels within Chebyshev distance 13 of that
+       candidate**, in that evaluation's input frame.
+     - The value head pools over the whole board.
+  4. **The shipped prior is not local** (`mirror_inference.js`). It averages two softmax distributions in float32:
+     one over the board and one over its left–right mirror, mapped back.
+     - Each softmax is normalised over all legal moves, so a change anywhere can shift either normaliser.
+     - The averaged order of two candidates can then change, even when both candidates' raw logits are unchanged
+       in both evaluations.
+  5. **Connectivity planes** (channels 24-29) mark every peg whose bridge-connected group touches a goal edge
+     (`twixt_state.py:451`). A distant change that alters a nearby group's edge contact reaches a candidate's
+     window through them.
+  6. **The shipped selector** (`protocol_move.js`, `root_halving.js`, `readout_policy.js`):
+     - **plies 0-19:** ProtocolMCTS (PUCT, 200 simulations, no candidate cutoff), then a T 1.0 readout. A move is
+       sampled with probability proportional to its visits (`sampleByTemperature`, with 1e-8 added to each count).
+     - **from ply 20:** root sequential halving. Its first round holds only the 16 highest-shipped-prior legal moves
+       (ties by (row, col)). Survivors are halved each round, and the top-ranked final survivor is played.
+  7. **Red's earliest possible completed win is ply 24** (0-based: Red's 13th peg). Red needs pegs on rows 0 and 23,
+     and a bridge spans at most 2 rows, so a winning chain needs at least 13 pegs.
+     - A forced sequence can begin earlier.
+     - A Black-to-move fixture before ply 20 needs a proven forcing sequence that starts at or before ply 19 and
+       completes at ply 24 or later: at least 3 Red moves. Such fixtures will be rare (§3.4).
 
 ## 2. Questions
 
-- **Q1 (stage).** When Hard fails to play a verified defence, where is it lost?
-  - **NET:** the prior ranks no acceptable reply in its top 16.
-  - **SEARCH:** an acceptable reply is in the top 16, but search's own choice is not acceptable. That choice is
-    halving's choice from ply 20, or the most-visited move before it.
-  - **SAMPLER:** search's most-visited move is acceptable, but the T 1.0 readout samples a different move. This
-    happens only on the plies-0-19 path.
-- **Q2 (Black).** Is the miss rate higher for Black than on matched Red-to-move controls?
-- **Q3 (reach).** Does the raw network fail cases where a distant change alters the correct local reply, while it
-  passes local controls? Does that depend on whether the change reaches the move's 13-cell input window?
-- **Q4 (sampler).** Before ply 20, how often does the sampler choose any acceptable reply?
+- **Q1 (where it is lost).** When Hard fails to play a verified defence, where is it lost on the path it actually
+  uses?
+  - From ply 20: **CUT** (not in the first halving round) or **ELIM-k** (eliminated entering round k, or at the
+    final ranking).
+  - Before ply 20: **LEADER** (the visit leader is not acceptable) or **SAMPLER** (the leader is acceptable, but the
+    readout samples another move).
+  - The raw logits and shipped priors are reported beside each case.
+- **Q2 (colour disparity).** On matched fixtures, is Black's miss rate different from Red's?
+- **Q3 (reach).** When a distant change alters the correct local reply, does the raw network rank each position's
+  own defence correctly? Does this depend on whether the change enters the candidate's 13-cell window? Do the
+  shipped priors and search recover what the raw network misses?
+- **Q4 (sampler).** Before ply 20, how likely is the sampler to choose any acceptable defence?
 
 ## 3. Fixtures (fresh, model-free, frozen before any model load)
 
-### 3.1 Source
+### 3.1 Source and replay
 
-- **Positions come from model-free play**, in a new seed namespace `hard-defence-diag/20261125`. Games are played
-  by the repository's heuristic engine (`scripts/GPU/ai/heuristics.py` `evaluate_move`). Each move is chosen by a
-  seeded softmax over heuristic scores, with ε = 0.25 uniform-random moves for variety.
-- No network, teacher or Hard is consulted, so fixture choice cannot depend on the model being diagnosed.
-- **Freshness:** a position is rejected if it is equivalent, under the four goal-preserving symmetries, to:
-  - any position in the Hard-vs-teacher smoke or match games or their openings;
-  - any position in the H5 tactics corpus or the `tactical_corpus` regression fixtures.
+- **Generator.** Model-free play by the repository's heuristic engine (`scripts/GPU/ai/heuristics.py`
+  `evaluate_move`), with a seeded softmax over heuristic scores and ε = 0.25 uniform moves. Seed namespace
+  `hard-defence-diag/20261125`. No network, teacher or Hard is consulted.
+- **Records.** Every fixture keeps its move record from the empty board. C1 replays it under both rule engines.
+- **Freshness.** A position is rejected if it is equivalent, under the four goal-preserving symmetries, to a
+  position in the Hard-vs-teacher smoke or match games or their openings, the H5 tactics corpus, or
+  `tactical_corpus`. Only position keys are computed; no outcome is read (#232).
+- **One fixture per generated game per class**, and no two fixtures may be equivalent.
 
-  Only position keys are computed. No outcome is read (#232).
-- **One fixture per generated game per class**, so fixtures are not correlated within a game. No two fixtures may
-  be equivalent.
+### 3.2 Labels: an exact partition of the legal replies, within a stated horizon
 
-### 3.2 Acceptable replies: exact, within a stated horizon
+The defender is the side to move; the attacker is the other side. Only the product's game-end rule applies: a win,
+or a draw when no legal moves remain.
 
-The defender is the side to move and the attacker is the other side. Only the product's game-end rule applies:
-a win, or a draw when no legal moves remain. The fixture is labelled with two sets of replies:
+Each fixture partitions its legal replies into two sets:
 
-- **L** = replies **proven to lose**. Every reply in L has a certificate.
-- **A** = acceptable replies: every legal reply not in L.
+- **L**, proven to lose: each reply has a certificate.
+- **A**, the rest, which survive the class's horizon.
 
-A reply in A survives the horizon. It is not proven best. The direction is deliberate: a miss is counted only
-when Hard plays a reply proven to lose, so misses are never over-counted.
+A reply in A is not proven best. Misses count only replies in L, so they are never over-counted.
 
-| Class | Root condition | A (acceptable replies) | Tool |
-|---|---|---|---|
-| **L1 local threat** (control) | Attacker has an immediate win. Defender has none. A ≠ ∅. | The exact one-ply saving set D. | `h5_cap_completion.threats_against`, `h5_weakness_review.saving_moves_of` (H5 `classify`, exact) |
-| **L2 two-move threat** | No immediate threat. The attacker has a move after which the defender's position classifies UNDEFENDABLE. | Replies after which the attacker has neither an immediate win nor any move to an UNDEFENDABLE position. Full width over attacker moves. | new, exhaustive; one pruning lemma (below), tested |
-| **L3 forcing sequence** (ladders) | The attacker wins by threat-space search: every attacker move makes an immediate threat; the defender replies only from D, since any other reply loses at once; depth ≤ 12 attacker moves. | Replies with no TSS win and no L2 win | new; node cap 200,000 per root reply |
-
+- **L1 (local control, exact).** The attacker has an immediate win; the defender has none.
+  - A is the exact saving set D (H5 `classify`, via `h5_cap_completion.threats_against` and
+    `h5_weakness_review.saving_moves_of`).
+  - Every reply outside D loses at once.
+- **L2 (two attacker moves, exact).** There is no immediate threat, but some attacker move leaves the defender in
+  an UNDEFENDABLE position: the attacker has an immediate win, the defender has no saving move, and the defender has
+  no immediate win.
+  - A is the set of replies after which the attacker has no immediate win and no move to an UNDEFENDABLE position.
+  - This is computed over all attacker moves allowed by Lemma 1.
+- **L3 (forcing family F12).** The attacker wins by a sequence in **F12**: up to 12 attacker moves, each leaving
+  the defender facing an immediate win (class DEFEND_* or UNDEFENDABLE, never OWN_WIN).
+  - At each step, every reply in the defender's exact saving set D is followed. Replies outside D lose at once,
+    exactly.
+  - The attacker's threat moves are enumerated exhaustively over the Lemma 1 set.
+  - **A surviving L3 reply** is one after which the attacker has no immediate win, no L2 win, and no win in F12.
+    It may still lose to quieter, non-forcing play, or to a sequence longer than 12. It is "not refuted by any
+    covered forcing sequence", nothing more.
 - **Admission:**
-  - 1 ≤ |A| ≤ 8, so a random reply nearly always loses;
+  - 1 ≤ |A| ≤ 8;
   - the root is not OWN_WIN;
-  - **every** root reply is resolved, either proven lost or surviving the full horizon. A fixture with any
-    unresolved reply (node cap hit) is discarded, not relabelled.
-- **Pruning lemma (L2):** an attacker move can create a win within two attacker moves only if it lies within two
-  knight moves of an attacker peg, or on or next to a goal row. It is checked against unpruned search on a seeded
-  25% sample (C2). One disagreement stops the build.
-- **Certificates** are verified by exhaustive replay. At every defender node, every legal reply is either a
-  certificate branch or loses at once.
+  - every root reply is resolved. A fixture with any reply whose F12 search hits the node cap (200,000) is
+    discarded, not relabelled.
+
+**Lemma 1 (L2 and F12 attacker moves).**
+
+Notation:
+- the position has the attacker to move and no immediate attacker win;
+- P is the attacker's pegs;
+- N(x) is the knight-move neighbours of x, and N(P) = ∪ N(p);
+- G is the attacker's two goal rows.
+
+Claim: if an attacker move a creates an immediate attacker win, then a ∈ N(P) ∪ (G ∩ N(N(P))).
+
+*Proof.* Let b be a winning move after a, and C the winning group after a and b.
+
+Links form only from the peg just placed, and links from one peg never cross each other. Suppose a ∉ N(P). Then a
+has no link before b is placed, so it blocks none of b's links.
+
+- **If a ∉ C:** C consists of pegs of P, b, and links that would form identically without a. So b was already an
+  immediate win, which is a contradiction.
+- **If a ∈ C:** a's only possible link is to b, so a is a leaf of C. C − {a} is connected and contains b's other
+  links. If a were not on a goal row, C − {a} would still span both goal rows and b would already have won, again a
+  contradiction. So a ∈ G and b ∈ N(a).
+- Also, C ⊄ {a, b}, since two pegs cannot span 24 rows. So b links to P, b ∈ N(P), and a ∈ G ∩ N(N(P)). ∎
+
+**Consequence.** Every attacker move outside the Lemma 1 set leaves the attacker with no immediate win. Such a move
+cannot create a DEFEND_* or UNDEFENDABLE position. Skipping these moves therefore loses no L2 win or F12 step.
 
 ### 3.3 Distant-change pairs
 
-- Start from an admitted L2 or L3 fixture P. Make one edit: **move one peg**, of either colour, so peg counts and
-  side to move are unchanged. Links follow the rules. Both the old and the new cell must be at least 8 cells
-  (Chebyshev) from every cell of A(P) ∪ A(P′).
-- Re-solve. Keep P′ only if it passes admission and **A(P) ∩ A(P′) = ∅**, so the correct local reply changes.
-- **Reach**, computed model-free on canonical (network-frame) inputs:
+- **Construction.**
+  1. Start from an admitted L2 or L3 fixture P.
+  2. Edit its move record: replace the move that placed one peg, of either colour, with another cell. Peg counts
+     and side to move are unchanged.
+  3. Replay the edited record from the empty board under both rule engines. The result is P′.
+  4. Both the old and the new cell must be at least 8 cells (Chebyshev) from every cell of A(P) ∪ A(P′).
+  5. Keep P′ only if it passes admission and **A(P) ∩ A(P′) = ∅**.
+- **Labels.**
+  - **LEGAL:** both records replay legally from the empty board, and each replay reproduces the stored pegs and
+    links exactly.
+  - **SYNTHETIC:** the edit was made directly on the board (the moved peg's links rebuilt as if placed last)
+    because the edited record does not replay. SYNTHETIC pairs are reported separately and never enter a decision.
+- **Reach**, computed model-free in each orientation's network input frame (the original and the left–right
+  mirror):
   - r = the smallest Chebyshev distance from any cell of A(P) ∪ A(P′) to any input cell whose 30 channels differ
     between P and P′.
-  - **REACHABLE** (r ≤ 13): the change is in the window. Subtype **connectivity-only** when only ch 24-29 differ
-    within 13 cells.
-  - **BEYOND** (r ≥ 14): by §1 fact 3, the logits at every cell of A(P) ∪ A(P′) are identical in P and P′. The
-    raw prior therefore orders the two positions' defences the same way and must fail at least one member of the
-    pair. That failure is fixed by the architecture, not measured. BEYOND pairs measure only whether search
-    rescues them.
+  - Both frames are isometries of the board, so the two values must agree (C3).
+  - **REACHABLE** (r ≤ 13). Subtype **connectivity-only** when only channels 24-29 differ within 13 cells.
+  - **BEYOND** (r ≥ 14).
+- **What BEYOND fixes.** In each single evaluation, the raw logits at every cell of A(P) ∪ A(P′) are identical in
+  P and P′. So each orientation's raw logit order among those cells is the same in both members.
+  - It does **not** fix the shipped priors, which average two softmaxes with different normalisers (§1 fact 4).
+  - Nor does it fix what search does.
+  - The shipped-prior ranking and the selector's choice on BEYOND pairs are measured, not assumed.
 
 ### 3.4 Strata and quotas (targets; never relaxed)
 
@@ -122,139 +199,195 @@ when Hard plays a reply proven to lose, so misses are never over-counted.
 | L2, ply ≥ 20 | 32 | 32 |
 | L3, ply ≥ 20 | 32 | 32 |
 | L3 opening band, ply ≤ 19 | 24 | 24 |
-| Distant pairs (L2/L3), REACHABLE and BEYOND reported separately | 32 pairs | 32 pairs |
+| Distant pairs (L2/L3), LEGAL; REACHABLE and BEYOND reported separately | 32 pairs | 32 pairs |
 
-- **Red controls** are drawn independently from the same generator under the same rules. They are matched on
-  class, ply band and |A| bin (1, 2-3, 4-8) by stratified selection, frozen before any load.
-- **Generation budget:** 8 h of wall time, or 200,000 generated games, whichever comes first.
-- A stratum with fewer than 12 fixtures is reported **UNFILLED** and excluded from decisions. No criterion is
-  relaxed to fill it.
-- **I expect the opening band and BEYOND pairs to be sparse** (§1 fact 6; a beyond-13 separation fits on 24×24
-  only near opposite sides).
-- **Twins (not scored):** each Black fixture's colour-transposed twin, used only for check C4.
+- **Red controls** are drawn independently from the same generator under the same rules. They are matched on class,
+  ply band and |A| bin (1, 2-3, 4-8) by stratified selection, frozen before any load.
+- **Budget.** Generation and labelling stop at 8 h wall or 200,000 generated games. A stratum with fewer than 12
+  fixtures (or pairs) is **UNFILLED** and excluded from decisions.
+- **Expected sparse:** the opening band (§1 fact 7) and BEYOND pairs, since a separation of 14+ cells fits on a 24×24
+  board only near opposite sides.
+- **Twins (not scored):** each Black fixture's colour-transposed twin. Twins are not replayable (the turn parity
+  differs) and are used only for C4.
 
 ## 4. Model-free checks, all before any model load
 
-- **C1 — rules agree:**
-  - every certificate and every L1 set is re-verified by the product's JavaScript rules (`server/gameLogic.js`),
-    an implementation independent of the Python solver;
-  - L2 survivor claims are re-verified the same way on a seeded 25% sample.
+- **C1, replay and rules.** Every fixture record, and both records of every pair, replays from the empty board
+  under the Python rules (`twixt_state.py`) and the product's JavaScript rules (`server/gameLogic.js`), giving the
+  stored pegs and links. Any mismatch stops the build; for a pair, it relabels the pair SYNTHETIC per §3.3.
+- **C2, labels.**
+  - **Full partition, every accepted fixture.** An independent JavaScript implementation re-derives the full
+    partition (L, A) of every accepted fixture: L1 exactly, L2 and F12 using Lemma 1.
+  - **Certificates.** Every certificate in L is replayed. At each defender node, every legal reply is either a
+    certificate branch or loses at once.
+  - **Lemma regression.** On a seeded 25% sample of L2 replies, unpruned search must agree with the pruned search.
+    This catches implementation errors; the proof, not this sample, is what licenses the pruning.
+  - **Lemma property test.** On random positions, every attacker move that creates an immediate win lies in the
+    Lemma 1 set.
   - Any disagreement stops the build.
-- **C2 — pruning lemma:** pruned and unpruned L2 agree on the 25% sample.
-- **C3 — receptive field:** a randomly initialised network of the shipped class (`BoardEncoder` 128×6 plus
-  `PolicyHead`; no trained weights) is used. A perturbation at Chebyshev distance 14 changes no logit at the
-  centre, and one at distance 13 can. For every BEYOND pair, the random network's logits at A(P) ∪ A(P′) are
-  bit-identical across P and P′.
-- **C4 — encoding symmetry:** each Black fixture and its colour-transposed twin give byte-identical canonical
-  inputs. If not, stop and report: an encoding asymmetry is itself a finding.
-- **C5 — freshness and dedup** (§3.1). **C6 — admission** (§3.2) re-derived from the committed fixtures.
-- **C7 — frozen analyser:** tested on synthetic measurement rows that make each decision rule (§6) fire and not
-  fire. This includes a stratum below 12, which must report UNFILLED.
-- **Then** the fixtures, certificates, reach table and analyser are committed and their sha256s recorded. Only
-  then is a load requested.
+- **C3, receptive field and reach.**
+  - A randomly initialised network of the shipped class (`BoardEncoder` 128×6 plus `PolicyHead`; no trained
+    weights) is used.
+  - A perturbation at Chebyshev distance 14 changes no raw logit at the centre; one at distance 13 can.
+  - For every BEYOND pair, the random network's raw logits at A(P) ∪ A(P′) are bit-identical across P and P′ in
+    both orientations.
+  - r agrees across the two orientation frames.
+- **C4, encoding symmetry.** Each Black fixture and its twin give byte-identical canonical inputs. If not, stop and
+  report.
+- **C5, freshness and dedup** (§3.1). **C6, admission**, re-derived from the committed fixtures.
+- **C7, frozen analyser.** It is tested on synthetic measurement rows that make each rule in §6 fire and not fire.
+  The rows include a stratum below 12 (UNFILLED), pairs resampled as single units, and a SYNTHETIC pair excluded
+  from decisions.
+- **Then commit.** The fixtures, records, partitions, certificates, reach table and analyser are committed with
+  their sha256s. Only then is a load requested.
 
-## 5. Measurements (need a separate approval: they load the deployed Hard, but play no games)
+## 5. Measurements (need separate approval: they load the deployed Hard; no games)
 
-- **Subject:** `627c8d774df838a8` through the shipped path: the ONNX graph from the product manifest,
+- **Subject:** `627c8d774df838a8` through the shipped path: the product manifest's ONNX graph,
   `MirrorAveragingInference`, and `protocolMove` at 200 simulations. It runs in a separate Node process from a
-  launch worktree. The local product keeps running, and no port is used.
-- **Seeds:** 8 (search, readout) pairs per position from the new namespace. Not a function of the fixture's class
+  launch worktree. The local product keeps running and no port is used.
+- **Seeds:** 8 (search, readout) pairs per position from the new namespace, not a function of the fixture's class
   or label.
-- **Per position:**
-  - **M1, raw:** the mirror-averaged prior over legal moves. The rank of the best acceptable reply (r\*), the prior
-    mass on A, and |A ∩ top-16|.
-- **Per position and seed:**
-  - **M2, search:** visit counts (sum 200). The visit share on A. Ply ≥ 20: the halving survivors per round and
-    whether the final choice is in A. Ply ≤ 19: whether the most-visited move is in A.
-  - **M3, shipped selector:**
-    - Ply ≥ 20: the halving choice is the played move, and it is either in A or not.
-    - Ply ≤ 19: q = the exact probability that the T 1.0 readout picks a move in A, from the visit counts
-      (`sampleByTemperature`, including its 1e-8 terms). Q4 is answered from q directly.
-- **M4, opening-path counterfactual (labelled, for Q4 if the opening band is UNFILLED):**
-  - Applies to the Black and Red ply ≥ 20 L1–L3 fixtures.
-  - The plies-0-19 code path is run: `ProtocolMCTS`, the same 200 simulations, then the T 1.0 readout, on the same
-    position. It reports whether the most-visited move is in A, and q.
-  - It answers "would PUCT plus T 1.0 skip a defence search found?". It does not show that this happens before
-    ply 20 in play.
-- **Determinism:** 10 positions are re-run with the same seeds and must be byte-equal, or the run is VOID.
+- **M1, network (per position):**
+  - the **raw logits** for every legal move, in both orientations, from the base inference;
+  - each orientation's softmax;
+  - the **shipped prior** from `MirrorAveragingInference`, checked to equal the float32 mean of the two
+    softmaxes.
+  - Reported for each:
+    - the rank of the best acceptable reply, in each orientation's raw-logit order and in shipped-prior order;
+    - the prior mass on A;
+    - |A ∩ top-16| in each order.
+- **M2, search (per position and seed):**
+  - **Ply ≥ 20 (halving):** from `rounds`, the actual survivors entering each round, recorded as:
+    - whether any acceptable reply is in round 1;
+    - the round in which the last acceptable reply drops out;
+    - whether one reaches the final ranking;
+    - the final choice.
+  - **Ply ≤ 19 (PUCT):**
+    - the visit counts (summing to 200);
+    - the visit leader (most visits; ties reported, broken by (row, col));
+    - the visits on A;
+    - whether any acceptable reply is unvisited.
+- **M3, shipped selector (per position and seed):**
+  - **Ply ≥ 20:** the halving choice is played; it is either in A or not.
+  - **Ply ≤ 19:** q = the exact probability that the T 1.0 readout chooses a move in A, computed from the visit
+    counts with `sampleByTemperature`'s formula (including the 1e-8 terms). The expected miss is 1 − q.
+- **M4, opening-path counterfactual (labelled COUNTERFACTUAL everywhere, never pooled with M3):**
+  - Applied to the Black and Red ply ≥ 20 L1–L3 fixtures.
+  - Runs the plies-0-19 code path at the same position: `ProtocolMCTS`, 200 simulations, then the T 1.0 readout.
+  - Records the visit leader and q.
+  - It shows what PUCT plus T 1.0 would do at these positions. It does not show what happens before ply 20 in play.
+- **Determinism:** 10 positions re-run with the same seeds must be byte-equal, or the run is VOID.
 
 ## 6. Frozen interpretation (fixed now, before any load)
 
-**Definitions:**
+**Miss.** For each (position, seed), a miss means the selector's move is not in A:
+- from ply 20, the halving choice is not in A;
+- before ply 20 (and in M4), the expected miss is 1 − q.
 
-- For each (position, seed), the shipped move misses if it is not in A. At ply ≤ 19 the miss is 1 − q.
-- A position's miss rate is the mean over its 8 seeds. A stratum's miss rate is the mean over its positions.
-- **Intervals:** 95% intervals by cluster bootstrap over positions (10,000 resamples, fixed seed). For
-  position-level binary quantities, Wilson intervals. Black − Red differences use Newcombe intervals. All are
-  approximate.
-- **Attribution:** each Black miss goes to exactly one stage, checked in this order:
-  1. NET: r\* > 16;
-  2. SEARCH: search's own choice is not in A;
-  3. SAMPLER: the rest, on the plies-0-19 path only.
+A stratum's rate is the mean over positions of the per-position mean over its 8 seeds.
 
-  Each stage's share of misses is reported per stratum.
+**Attribution (each Black miss to exactly one stage, on the path actually used):**
 
-**Decision rules.** Only filled strata (n ≥ 12) count, and several rules can fire.
-
-| Rule | Fires when (Black fixtures unless stated) | Reading |
+| Path | Stage | Condition |
 |---|---|---|
-| **D0 NOT THE BOTTLENECK** | Miss rate ≤ 0.10 in every filled ply ≥ 20 class, each upper bound ≤ 0.20 | Hard plays verified defences. The losses lie beyond this horizon or elsewhere. |
-| **D1 SAMPLER** | On the plies-0-19 path (the opening band if filled, otherwise M4, labelled counterfactual): SAMPLER ≥ 50% of misses, and the mean skip (1 − q where the most-visited move is in A) ≥ 0.20 with lower bound ≥ 0.10 | Search finds the defence, but sampling skips it |
-| **D2 VISIT ALLOCATION** | In some ply ≥ 20 class: miss rate ≥ 0.20 and SEARCH ≥ 50% of misses | The prior ranks the defence, but search loses it |
-| **D2c CANDIDATE CUT** | At ply ≥ 20: NET misses with the best acceptable reply ranked 17-48 make up ≥ 50% of misses | Halving's 16-move cut excludes defences that rank close to the cut |
-| **D3 REACH** | Local NET-miss (L1+L2) ≤ 0.15, and either (a) REACHABLE pairs (≥ 12): raw pair-distinguish rate ≤ 0.50 and distant NET-miss − local NET-miss ≥ 0.20 with the Newcombe interval excluding 0; or (b) BEYOND pairs (≥ 12): search rescues both members in ≤ 50% of pairs | The raw network repeatedly misses distant-threat cases while passing local controls |
-| **D4 GENERAL NET** | Local NET-miss (L1+L2) ≥ 0.25 | The prior misses defences broadly, local ones included. That is not a reach problem. |
-| **D5 BLACK-SPECIFIC** | Black − Red miss ≥ 0.15 in a class, interval excluding 0 | A Black-only defect, from context (ply channel, extra peg, training coverage) because the inputs are canonical (C4) |
-| **D5′ NOT BLACK-SPECIFIC** | \|Black − Red\| ≤ 0.10 in every filled class, intervals within ±0.20 | Black's low score is not explained by worse defence on matched threats |
+| Halving (ply ≥ 20) | **CUT** | No acceptable reply in the actual round 1 |
+| | **ELIM-k** | In round 1; the last acceptable reply eliminated entering round k, or at the final ranking (k = final) |
+| PUCT (ply ≤ 19; M4 counterfactual) | **LEADER** | The visit leader is not in A (expected miss 1 − q) |
+| | **SAMPLER** | The leader is in A, but the readout may still choose outside A (expected miss 1 − q) |
 
-- A question none of these decides is reported **UNRESOLVED at this size**.
-- "Pair-distinguish" means the prior ranks each member's own best defence above the other member's defences.
+- Raw-logit ranks (each orientation) and shipped-prior ranks are reported beside every stage.
+- For CUT, this shows whether either orientation alone had a defence in its top 16.
+
+**Raw-network measures (M1; one evaluation per orientation):**
+
+- **Raw miss** in an orientation: no acceptable reply in that orientation's raw-logit top 16. A position's raw miss
+  is the mean over its two orientations. The 16 matches halving's cut for comparability; it is not a cutoff on the
+  PUCT path.
+- **Raw pair-distinguish** in an orientation: in P, the best raw logit over A(P) exceeds the best over A(P′), and in
+  P′ the reverse. A pair's score is the mean over its two orientations.
+  - For BEYOND pairs, this is 0 by construction, since each orientation's raw logits at those cells are identical
+    across the pair (C3).
+  - For BEYOND pairs only the **shipped** measures are informative: shipped-prior distinguish (the same test on
+    shipped priors) and selector hits on both members.
+
+**Uncertainty.**
+- 95% intervals by cluster bootstrap: 10,000 resamples with a fixed seed.
+- The cluster is the fixture, and a **distant pair is one cluster** (both members kept together).
+- A Black − Red difference resamples clusters within each colour independently.
+- All intervals are approximate.
+
+**Decision rules.** Only filled strata (n ≥ 12 clusters) and LEGAL pairs count. Several rules can fire.
+
+| Rule | Fires when (Black fixtures unless stated) | Reading (and its limit) |
+|---|---|---|
+| **D0 TESTED TACTICS CLEARED** | Miss ≤ 0.10 in every filled ply ≥ 20 class, each upper bound ≤ 0.20 | Hard plays verified defences on the tactics tested (L1, L2, F12 at these strata). Other defensive weaknesses remain open, and the losses are not explained. |
+| **D1 SAMPLER** | On the PUCT path (the opening band if filled, otherwise M4, labelled COUNTERFACTUAL): SAMPLER ≥ 50% of expected misses, and the mean of 1 − q where the leader is in A ≥ 0.20 with lower bound ≥ 0.10 | Search leads with the defence, but sampling skips it. On M4 this holds counterfactually only. |
+| **D2 SEARCH** | In some ply ≥ 20 class: miss ≥ 0.20 and ELIM ≥ 50% of misses (the drop-out rounds reported). On the PUCT path: LEADER ≥ 50% of expected misses, reported with the defence's shipped-prior rank and visits. | The defence enters search and is lost there |
+| **D2c CUT** | At ply ≥ 20: CUT ≥ 50% of misses | Halving's first round excludes the defence. The shipped-prior and raw ranks show how far outside the cut it was. |
+| **D3 RAW REACH** | Local raw miss (L1+L2) ≤ 0.15, and (a) REACHABLE LEGAL pairs (≥ 12): raw pair-distinguish ≤ 0.50 and distant raw miss − local raw miss ≥ 0.20, interval excluding 0 | The raw network repeatedly misses distant-change cases whose information is in its window, while passing local controls |
+| **D3b BEYOND UNRECOVERED** | BEYOND LEGAL pairs (≥ 12): the selector hits both members in ≤ 50% of pairs, with local controls passing as in D3 | Information outside every raw window is not recovered by the shipped priors or search at 200 simulations |
+| **D4 BROAD RAW MISS** | Local raw miss (L1+L2) ≥ 0.25 | The raw network misses local defences broadly. The cause is not isolated: training data, capacity, targets and the input features all remain open. |
+| **D5 DISPARITY** | Black − Red miss ≥ 0.15 in a class, interval excluding 0 | A colour disparity on these matched fixtures. Its cause is not identified. |
+| **D5′ NO DISPARITY** | \|Black − Red\| ≤ 0.10 in every filled class, intervals within ±0.20 | No disparity on these fixtures. Black's game score is not explained by this test either way. |
+
+- A question no rule decides is reported **UNRESOLVED at this size**.
 - **Priority:** the firing rule whose stage holds the largest share of Black misses is named first.
 
 ## 7. Runtime and caps (estimates; the build and smoke derive them)
 
-- **Model-free build** (generator, solver, JS verification, C1-C7, analyser and tests): generation capped at
-  8 h of wall time (§3.4), CPU only. The solver's cost per position is unknown until it is built. The build
-  reports it and the actual fills.
-- **Measurement:** at most 368 positions (all quotas filled; fewer is likely).
+- **Model-free build:** CPU only, in parallel workers.
+  - **Generation and labelling:** capped at 8 h wall. A full L2/F12 partition is estimated at about 2 minutes per
+    accepted fixture in Python, so roughly 200 accepted fixtures is about 6–7 CPU-hours, spread across workers.
+  - **Independent JavaScript re-derivation (C2):** capped at 4 h wall.
+  - The build reports the measured costs and the fills.
+- **Measurement:** at most 368 positions.
   - Shipped arm: × 8 seeds = 2,944 searches.
   - M4: 192 × 8 = 1,536 searches.
-  - At the smoke's 1.29 s per Hard search (entry 84), that is about 5,780 s (1.6 h), plus about 1 minute of raw
-    forward passes.
-- **Measurement smoke:** 10 positions (unscored), timing only.
-  - LAUNCH_OK iff 1.5 × projection ≤ the cap.
-  - Cap: TERM 14,390 s / KILL 14,400 s (4 h), never raised. A capped run is VOID, with no partial reading and no
-    automatic retry.
+  - At 1.29 s per Hard search (entry 84): about 5,780 s (1.6 h). The raw logits for both orientations take about
+    a minute.
+- **Measurement smoke:** 10 unscored positions. LAUNCH_OK iff 1.5 × projection ≤ the cap.
+- **Measurement cap:** TERM 14,390 s / KILL 14,400 s (4 h), never raised. A capped run is VOID, with no partial
+  reading and no automatic retry.
 
 ## 8. What each outcome would justify (each only a proposal, with its own card)
 
 | Outcome | Justifies | Does not justify |
 |---|---|---|
-| D1 | A search-setting test of the opening readout (temperature or switch ply), judged in games | Training changes |
-| D2 | A visit-allocation investigation (PUCT and halving budgets, the defence child's value) before any setting change | Training changes |
-| D2c | A search-setting test of halving's candidate count (16), judged in games | Architecture work |
-| D3 | A **controlled architecture comparison**: same data, recipe and steps, with arms differing only in reach (for example global pooling in the policy head, or a deeper encoder). It needs a new card that meets #66's separation requirement first and does not revive the shelved capacity proposal. | Claims that reach limits strength |
-| D4 | A training-coverage diagnostic: which defensive patterns the training positions contain | An architecture comparison on this evidence |
-| D5 | A colour and context diagnostic (ply channel, training colour balance) | A Black-only fix without it |
-| D5′ + D0 | Treating Black's score as tempo plus the general gap. The next work targets strategy beyond this horizon, not defence. | More defence-targeted training |
+| D1 | A search-setting test of the opening readout (temperature or switch ply), judged in games | Training changes. Treating an M4-only finding as observed opening play. |
+| D2 | A visit-allocation investigation (halving budgets, the defence child's values, PUCT exploration) before any setting change | Training changes |
+| D2c | A search-setting test of halving's candidate count, judged in games | Architecture work |
+| D3 / D3b | A **controlled architecture comparison**: same data, recipe and steps, with arms differing only in reach (for example global pooling in the policy head, or a deeper encoder). It needs a new card that first meets #66's separation requirement. | A claim that reach limits playing strength |
+| D4 | A diagnostic that separates the candidate causes of broad raw misses (training coverage, capacity, targets, features) | Concluding that training data is the cause. An architecture comparison on this evidence. |
+| D5 | A diagnostic of the disparity's cause (ply channel, the attacker's extra peg, training colour balance) | A Black-only fix |
+| D0 (with D5′) | Recording that the tested tactics are cleared. The next design must look at other defensive patterns, longer horizons, or non-tactical play. | Concluding that Hard's defence is sound, or that Black's score is due to tempo |
 
 ## 9. Prediction on record (mine, before any build; low confidence)
 
-- **L1:** Black miss ≤ 0.10. Search sees an immediate loss, and blocks usually rank in the top 16.
-- **L2:** miss 0.25-0.45, mostly NET, including candidate-cut cases.
-- **L3:** miss ≥ 0.50, mostly NET. BEYOND pairs are mostly not rescued at 200 simulations.
-- **Black vs Red:** difference < 0.10, so D5′, since the inputs are canonical.
-- **Opening band:** UNFILLED (about 90%). On M4, the T 1.0 skip is about 0.3, so D1 fires counterfactually.
-- **Reach:** REACHABLE pair-distinguish about 0.5-0.6; D3 about a 35% chance.
+Revision 0's predictions, restated in revision 1's terms; no data has been seen.
+
+- **L1:** Black miss ≤ 0.10.
+- **L2:** miss 0.25–0.45. **L3:** miss ≥ 0.50.
+  - Both mostly **CUT**. Where CUT happens, at least one orientation's raw top 16 holds a defence in under a third of
+    cases.
+- **Black vs Red:** |difference| < 0.10 (D5′).
+- **Opening band:** UNFILLED (about 90%). On M4, the counterfactual 1 − q given an acceptable leader is about 0.3, so
+  D1 fires counterfactually.
+- **REACHABLE pairs:** raw pair-distinguish about 0.5–0.6. D3 about a 35% chance.
+- **BEYOND pairs:** probably UNFILLED. If filled, D3b likely.
 - **D0:** about a 15% chance.
 
 ## 10. Approvals and constraints
 
-- **Stages, each separately approved:** (1) this card; (2) the model-free build; (3) the measurement smoke and run
-  (a load of the deployed Hard; no games, teacher or training); (4) the analysis.
-- **Gates:** a new `HARD_DEFENCE_DIAG_*_AUTHORIZED` gate file, closed, is created in the build.
+- **Stages, each separately approved:**
+  1. this card;
+  2. the model-free build (generation, labelling, C1–C7, the analyser);
+  3. the measurement smoke and run (a load of the deployed Hard; no games, teacher or training);
+  4. the analysis.
+- **Gates:** a new `HARD_DEFENCE_DIAG_*_AUTHORIZED` gate file, closed, created in the build.
 - **No twixtbot use**, so no #52/#195 exception is needed.
-- **Not touched:** the benchmark evidence and analysis (entry 85, #232), the stale H-OP and H-MX tests, the
-  deployed product.
-- **Limitation:** fixtures from heuristic play show mechanisms, not how often each occurs in Hard's real losses.
-  Frequency would need game-derived positions, which this card excludes to keep the positions fresh.
+- **Not touched:** the benchmark evidence and analysis (entry 85, #232), the stale H-OP and H-MX tests, the deployed
+  product.
+- **Limitation:** fixtures from heuristic play show mechanisms on the tested tactics. They don't show how often each
+  arises in Hard's real losses, which would need game-derived positions; this card excludes those to keep the
+  fixtures fresh.
