@@ -6,5 +6,5 @@
  * file, `false` to `true`, and nothing else; the stage's wrapper refuses any other HEAD and restores the gate on every
  * exit. hard_teacher_bench.mjs and hard_bench_teacher.py refuse to run a stage whose gate is closed.
  */
-export const HARD_BENCH_SMOKE_AUTHORIZED = true;
+export const HARD_BENCH_SMOKE_AUTHORIZED = false;
 export const HARD_BENCH_MATCH_AUTHORIZED = false;
