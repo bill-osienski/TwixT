@@ -1,0 +1,21 @@
+{
+ "schema": "hard-teacher-bench-timing/1",
+ "rule": "P = startup + 1200 x (33.31 s x r + 1.32 s), r = smoke mean Hard-move ms / 1346; LAUNCH_OK iff 1.5 P <= 86400 s and the two versions' mean Hard-move times are within 10% of each other",
+ "startup_seconds": 6.781384916,
+ "hard_move_ms": {
+  "new": 1290.5630548157897,
+  "prev": 1279.6854334999991,
+  "pooled": 1285.5904279285712,
+  "moves": {
+   "new": 38,
+   "prev": 32
+  }
+ },
+ "r": 0.9551191886542134,
+ "projection_s": 39768.805593802215,
+ "launch_estimate_s": 59653.20839070332,
+ "version_ratio": 1.0085002306278035,
+ "match_cap_s": 86400,
+ "verdict": "LAUNCH_OK",
+ "reasons": []
+}
