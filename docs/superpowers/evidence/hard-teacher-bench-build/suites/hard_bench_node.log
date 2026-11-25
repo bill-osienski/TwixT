@@ -1,0 +1,28 @@
+✔ both gates are closed, and the card is the frozen revision 3 (0.630833ms)
+✔ REFUSAL: a closed gate refuses before anything else (preconditions and the CLI, which writes nothing) (51.356542ms)
+✔ REFUSAL with the gate open (a test double, nothing launched): a wrong ceiling, a missing option, and a match without committed smoke evidence (193.65125ms)
+✔ ACCEPT: the committed schedule is pinned and re-derives (rule, keys, distinctness, exclusions, counts) (58.335583ms)
+✔ REFUSAL: a tampered schedule is caught (another move, an excluded opening, a duplicate, a lost index, a lying skip) (351.437166ms)
+✔ positions are keyed up to the four goal-preserving symmetries and move order, and only those (1.610916ms)
+✔ Node position keys equal Python's, byte for byte (scheduled, excluded, non-central and bridged positions) (117.648625ms)
+✔ seeds: the version is not an input (common random numbers), they follow the rule, and they are distinct (87.724916ms)
+✔ both versions play through protocolMove exactly, with the SAME seeds at the same opening, colour and ply (150.649917ms)
+✔ REFUSAL: a non-finite Hard evaluation stops before any move is returned (entry 65 Repair 2, both versions) (1.171917ms)
+✔ THE RULE: an early wealth crossing with a final mean of ZERO or BELOW is NOT SHOWN (0.442459ms)
+✔ THE RULE: a positive mean without a crossing is NOT SHOWN; the mirror crossing reports LOWER; n is fixed at 300 (0.259875ms)
+✔ THE RULE equals the planning reference (power4.py plugV, plus the positive-mean condition) on 400 vectors (87.552292ms)
+✔ approximate evidence: the t statistic and the 95% t interval, reported only (0.148334ms)
+✔ timing: LAUNCH_OK at the cap boundary, REVIEW just over it, and REVIEW when the versions differ by more than 10% (0.146917ms)
+✔ ACCEPT: a complete smoke stage admits, and its timing derives without reading any outcome field (2118.259041ms)
+✔ REFUSAL: every admission failure is caught against the clean smoke control (6417.217125ms)
+✔ REFUSAL: the CLI computes no number for a stage that does not admit (exit 3) (103.455958ms)
+✔ analysis: paired differences per opening, the verdict, the approximate evidence and the context are all reported (0.993375ms)
+✔ the published bound is 5.02% with its assumptions, everywhere it is printed (0.116083ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9792.313375

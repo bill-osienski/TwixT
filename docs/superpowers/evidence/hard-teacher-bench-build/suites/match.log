@@ -1,0 +1,130 @@
+▶ determinism
+  ✔ regenerating reproduces the committed pool byte for byte (45.900958ms)
+  ✔ would actually notice a formatting-only change (46.469125ms)
+  ✔ uses the frozen seed and PRNG the specification names (0.053125ms)
+✔ determinism (92.790625ms)
+▶ legality — re-derived, not trusted
+  ✔ every move was legal at the moment it was played (29.717958ms)
+  ✔ every opening is exactly four plies, two moves per side (0.429375ms)
+  ✔ moves are well-formed coordinates inside the board (0.19925ms)
+  ✔ recorded side to move, legal count and terminal status all re-derive (8.239334ms)
+✔ legality — re-derived, not trusted (38.723542ms)
+▶ non-terminal, with real choices remaining
+  ✔ no opening is terminal (4.949083ms)
+  ✔ every opening leaves at least two legal continuations (3.908792ms)
+  ✔ the continuations are genuinely playable, not merely counted (0.249041ms)
+✔ non-terminal, with real choices remaining (9.206416ms)
+▶ uniqueness
+  ✔ all 210 openings are distinct under the canonical position key (0.601333ms)
+  ✔ move sequences are themselves distinct (0.071291ms)
+  ✔ the key distinguishes bridge layout, not only pegs (0.03825ms)
+✔ uniqueness (0.751208ms)
+▶ pool shape and the match/timing split
+  ✔ holds exactly 210 openings with ids 0…209 in order (0.039708ms)
+  ✔ reserves 0…199 for the match and 200…209 for timing (0.063625ms)
+  ✔ the two sets are disjoint, so timing can never leak into the match (0.042792ms)
+  ✔ any P selects a PREFIX of the match set, never a chosen subset (0.049917ms)
+✔ pool shape and the match/timing split (0.235125ms)
+▶ seed and rejection accounting
+  ✔ every drawn seed is accounted for, with none unexplained (0.068459ms)
+  ✔ seeds are handed out in opening order, one per attempt (0.031584ms)
+  ✔ records zero rejections, and says why rather than hiding it (0.0515ms)
+✔ seed and rejection accounting (0.180709ms)
+▶ the rejection rule actually works
+  ✔ accepts a qualifying position (0.084ms)
+  ✔ rejects a game that ended before the target ply (0.025833ms)
+  ✔ rejects a terminal position (0.022667ms)
+  ✔ rejects a position with a single forced continuation (0.024ms)
+  ✔ rejects a duplicate position and names what it duplicates (0.068083ms)
+  ✔ playOpening reports an unreachable depth rather than silently truncating (0.159083ms)
+✔ the rejection rule actually works (0.428833ms)
+▶ the pool feeds its consumers in the shape they expect
+  ✔ yields bare four-move arrays from the committed pool (0.0925ms)
+  ✔ is idempotent, so a caller cannot be wrong about which shape it holds (0.034291ms)
+  ✔ refuses a pool that is not openings at all (0.1475ms)
+  ✔ the extracted moves replay exactly as the recorded openings do (0.24ms)
+✔ the pool feeds its consumers in the shape they expect (0.547167ms)
+▶ scope: no model, no game
+  ✔ the generator imports nothing that could load a model or play a game (3.561209ms)
+  ✔ carries no model-derived quantity (0.225ms)
+✔ scope: no model, no game (3.840583ms)
+▶ P is derived mechanically, never chosen
+  ✔ applies the frozen rule at, above and below the threshold (0.348042ms)
+  ✔ permits no third outcome (0.125375ms)
+  ✔ refuses a throughput that is not a number (0.237ms)
+✔ P is derived mechanically, never chosen (1.332416ms)
+▶ throughput is one wall-clock span
+  ✔ uses the exact formula from the specification (0.108167ms)
+  ✔ refuses a non-positive span rather than dividing by it (0.077542ms)
+✔ throughput is one wall-clock span (0.288625ms)
+▶ the timing schedule is frozen and outcome-blind
+  ✔ is ten games, five per self-play arm, in the specified order (0.466041ms)
+  ✔ touches only the reserved openings, never a match opening (0.07925ms)
+  ✔ the frozen mapping cannot be mutated in place (0.063375ms)
+✔ the timing schedule is frozen and outcome-blind (0.728625ms)
+▶ runTimingSmoke, with the clock and games injected
+  ✔ writes exactly ten timing sidecars, in its own namespace (0.461541ms)
+  ✔ marks every sidecar as timing, self-play, on a reserved opening (1.072375ms)
+  ✔ opens the span at the pre-search seam and closes it at the last rename (0.071125ms)
+  ✔ derives the decision from that span alone (0.036542ms)
+  ✔ records the pool and surface digests it was given, not ones read later (0.026875ms)
+  ✔ hashes the evidence as written to disk (1.036291ms)
+  ✔ produces a decision that validates (0.254208ms)
+✔ runTimingSmoke, with the clock and games injected (11.65325ms)
+▶ the decision validator re-derives rather than trusting
+  ✔ accepts a well-formed decision (control) (0.216833ms)
+  ✔ rejects a P that its own throughput does not imply (0.110542ms)
+  ✔ rejects a throughput that its own wall time does not imply (0.061292ms)
+  ✔ rejects a restated threshold (0.0535ms)
+  ✔ rejects a P outside the two permitted values (0.049875ms)
+  ✔ rejects an altered opening mapping (0.049541ms)
+  ✔ rejects the wrong number of timing games (0.056666ms)
+  ✔ requires exactly the schedule-derived filenames, not ten arbitrary ones (0.084167ms)
+  ✔ rejects two different files carrying the SAME digest (0.048583ms)
+  ✔ rejects malformed digests (0.042459ms)
+  ✔ rejects missing required fields before comparing anything (0.048666ms)
+  ✔ rejects a decision bound to a different pool, surface or settings (0.083875ms)
+  ✔ rejects a non-object (0.0295ms)
+✔ the decision validator re-derives rather than trusting (1.077666ms)
+▶ committed means committed, not merely tracked
+  ✔ accepts a committed, fully bound decision (216.502625ms)
+fatal: path 'tests/product_match/p_decision.json' exists on disk, but not in 'HEAD'
+  ✔ REFUSES a decision that is staged but never committed (124.790333ms)
+fatal: path 'tests/product_match/p_decision.json' exists on disk, but not in 'HEAD'
+  ✔ REFUSES a decision that exists only in the working tree (116.790667ms)
+  ✔ reads the COMMITTED bytes when the working tree was edited afterwards (199.564375ms)
+  ✔ refuses committed content that is unparseable (137.020375ms)
+  ✔ refuses a committed decision whose P its own throughput does not imply (199.47425ms)
+  ✔ refuses a decision bound to a different execution surface (200.126084ms)
+  ✔ notices when an execution-surface file changes AFTER the decision (217.98225ms)
+  ✔ refuses a decision bound to a different pool (198.891292ms)
+  ✔ refuses a decision bound to different search settings (199.113458ms)
+✔ committed means committed, not merely tracked (1839.0425ms)
+▶ nothing may run a match without the committed decision
+  ✔ the decision IS committed in this repository, and reads as a blob (8.484542ms)
+  ✔ the committed decision loads and validates as P = 100 at the MATCH commit (136.291209ms)
+  ✔ at HEAD the completed decision REFUSES — it cannot authorize another match (194.073416ms)
+  ✔ the working-tree decision is byte-identical to the committed blob (6.868958ms)
+  ✔ the production analyser refuses an empty run even with a decision committed (203.581625ms)
+  ✔ the production analyser refuses a run with no commit in its fingerprint (0.753541ms)
+  ✔ the evidence pipeline rejects a P that disagrees with the decision (0.6945ms)
+  ✔ neither production API accepts a caller-supplied pool or standard (0.242125ms)
+  ✔ the frozen standard cannot be mutated in memory (0.145875ms)
+  ✔ a mutated standard cannot change a computed interval (4.17825ms)
+  ✔ other exported constants are frozen too (0.064792ms)
+  ✔ the analysis implementation is itself inside the execution surface (0.022333ms)
+  ✔ the production analyser has no opt-out and no run.json fallback (0.574167ms)
+  ✔ the unchecked core is named so its nature is visible at every call site (0.201583ms)
+✔ nothing may run a match without the committed decision (557.381041ms)
+▶ scope: this test file runs no timing game
+  ✔ imports no way to run a real timing game (0.3645ms)
+  ✔ the suite creates no match output in the repository (0.11875ms)
+✔ scope: this test file runs no timing game (0.528916ms)
+ℹ tests 86
+ℹ suites 17
+ℹ pass 86
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2732.074625

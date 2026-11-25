@@ -1,0 +1,137 @@
+{
+ "schema": "hard-teacher-bench-build/1",
+ "written_by": "Claude, model-free build under the user's approval of 2026-11-24 (from afcfd503, card revision 3)",
+ "build_commit": "12f1c513605e908fefd779057b69224bc1e13221",
+ "from": "afcfd503",
+ "branch": "hard-teacher-bench",
+ "card": {
+  "path": "docs/superpowers/2026-11-24-hard-teacher-benchmark-card.md",
+  "sha256": "2c809eb4cf6ae375a1f0626cf77f8ce0188aff434bb62e71d5669eb98df777f6",
+  "revision": 3,
+  "frozen": true
+ },
+ "files_sha256": {
+  "scripts/GPU/alphazero/hard_bench_schedule.py": "ae61be7f65dbce25b2bad8a160c5ad29cbeb425dacea654170f1b1210afa7353",
+  "scripts/GPU/alphazero/hard_bench_teacher.py": "dd71f2217d6fd524ffd4d6097a1bec761dd055a04d0d09da51c51823e4db6e40",
+  "tests/htb_integration/hard_teacher_bench.mjs": "121ac56fa29c34a5f26443996f5bbe71dd6b36c760b9a294993e8c9b832307da",
+  "tests/htb_integration/hard_teacher_bench_analyse.mjs": "a37ff2d6ed9d22310b1d8c2432e67bc2d8855d8af2ed1e3fc5ba5dc837a36d27",
+  "tests/htb_integration/hard_teacher_bench_authorization.mjs": "086a4a45408a3b2d22bdd8192739cd3975f984fc36aa5b5afea7ffb45709df05",
+  "tests/htb_integration/test_hard_teacher_bench.mjs": "339956cccc53ede5d42e336fa08e05c3d00cfd8c5b6ca1c0a3cb46fc1eaa79c6",
+  "tests/test_hard_bench_schedule.py": "bc2e35b267894f4de256ff0d40b285cf7fb1e76e8aed774748dc4e7f24cbf574",
+  "tests/test_hard_teacher_bench_wrappers.py": "aa3e2a34b815dd4e27b188c383558e5527d17ff0e85470e59df97362f11610de",
+  "tests/hard_teacher_bench_wrapper_spec.py": "a4c77bde16b818c059844ba0dfab5d71c367cb101ac3c337e26586fb057823a2",
+  "docs/superpowers/evidence/hard-teacher-bench-schedule/schedule.json": "81d0e1ac3678839712b253b1c72b64524d83631346910c0ec2b848c00b5c5c01",
+  "docs/superpowers/evidence/hard-teacher-bench-schedule/exclusion_keys.txt": "8812f5a996384af40a94342bd5a979509b7354dfe4e1b3981ba40b2a9d7dbc35",
+  "docs/superpowers/evidence/hard-teacher-bench-smoke-run/01_wrapper.sh": "b52eb845ebd83ad3d12caef580ba44046fe98bc0e18e8199ce65bff9dc13b5c2",
+  "docs/superpowers/evidence/hard-teacher-bench-match-run/01_wrapper.sh": "fe03f61235d11104a0ba0c5f81f96fb29879451c99e54b4f532c158073a50e07"
+ },
+ "frozen_analyser": {
+  "path": "tests/htb_integration/hard_teacher_bench_analyse.mjs",
+  "sha256": "a37ff2d6ed9d22310b1d8c2432e67bc2d8855d8af2ed1e3fc5ba5dc837a36d27",
+  "pinned_in": [
+   "docs/superpowers/evidence/hard-teacher-bench-smoke-run/01_wrapper.sh",
+   "docs/superpowers/evidence/hard-teacher-bench-match-run/01_wrapper.sh"
+  ]
+ },
+ "gates": {
+  "HARD_BENCH_SMOKE_AUTHORIZED": false,
+  "HARD_BENCH_MATCH_AUTHORIZED": false
+ },
+ "schedule": {
+  "smoke_openings": 1,
+  "match_openings": 300,
+  "skips": {
+   "excluded": 0,
+   "equivalent": 0
+  },
+  "exclusions": {
+   "evaluation": {
+    "openings": 1317
+   },
+   "evaluation-prefix": {
+    "openings": 324
+   },
+   "training": {
+    "openings": 6546
+   }
+  },
+  "exclusion_distinct_positions": 8096,
+  "h3_pilot_digest": "4027efe39c78ceca8e2b6ea808940e940ca795c269e5d0c8a807cfc974f01cc6 (re-derived; the build stops otherwise)",
+  "seeds": {
+   "reachable": 341936,
+   "distinct_search": 341936,
+   "distinct_readout": 341936,
+   "below_2_48": true
+  }
+ },
+ "ceilings": {
+  "smoke": {
+   "term_s": 3590,
+   "kill_s": 3600
+  },
+  "match": {
+   "term_s": 86390,
+   "kill_s": 86400
+  }
+ },
+ "decision_rule": "CLOSER iff the plug-in betting wealth on X = (D + 1)/2 in schedule order reaches 20 at some opening AND the full-sample mean D > 0; t statistic and 95% t interval reported only",
+ "bound": {
+  "false_closer_at_most": 0.050172,
+  "percent": "5.02%",
+  "assumptions": "hash draws as independent uniform draws; exclusions as rejection sampling fixed before the draws; independence in play (per-opening seeds, deterministic teacher, fixed models); fixed schedule, n = 300, no outcome-dependent stopping"
+ },
+ "suites": {
+  "dir": "suites/",
+  "summary": "suites/summary.txt",
+  "new": {
+   "node test_hard_teacher_bench.mjs": "20/20",
+   "python test_hard_bench_schedule.py + test_hard_teacher_bench_wrappers.py": "22/22",
+   "schedule verify": "REPRODUCED"
+  },
+  "existing": {
+   "server": "160/160",
+   "parity": "39/39",
+   "match": "86/86",
+   "golden": "140/140",
+   "smoke": "1/1",
+   "lint": "clean",
+   "python test_htb_bench_teacher.py + test_hmx_integration_wrapper.py": "21/21",
+   "integration (7 files)": "122/127"
+  },
+  "integration_failures": [
+   {
+    "test": "test_mix_match.mjs:558 the wrappers: derivation...",
+    "cause": "linked worktree has no .venv: spawnSync(<tree>/.venv/bin/python) status null",
+    "known": true
+   },
+   {
+    "test": "test_teacher_bench.mjs:115 canonical state Node vs Python",
+    "cause": "same: spawnSync status null, no .venv",
+    "known": true
+   },
+   {
+    "test": "test_teacher_bench.mjs:332 end to end through the real serve loop",
+    "cause": "spawn <tree>/.venv/bin/python ENOENT",
+    "known": true
+   },
+   {
+    "test": "test_hmx_integration.mjs:45 the driver refuses while the gate is closed ... writing nothing",
+    "cause": "STALE since entry 80: it asserts docs/superpowers/evidence/hmx-integration-check does not exist; that evidence was committed at d1f709f8. Fails identically on the main checkout at afcfd503 (pre-existing, not caused by this build)",
+    "known": false
+   },
+   {
+    "test": "test_hmx_integration.mjs:329 B2: every changed path is on the allowlist",
+    "cause": "the H-MX build's scope guard diffs abaf20be..HEAD against the H-MX allowlist, so ANY later non-doc file fails it; here exactly this build's 9 new code files. Passes on the main checkout at afcfd503. Not edited: H-MX's tests are spent evidence; a fix (pin the guard's end commit) needs its own approval",
+    "known": false
+   }
+  ]
+ },
+ "not_done": [
+  "no model loaded",
+  "no teacher started",
+  "no gate opened",
+  "no game played",
+  "local product server left running",
+  "nothing pushed"
+ ]
+}

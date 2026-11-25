@@ -1,0 +1,67 @@
+
+> twixt_game@1.0.0 test:parity
+> node --test tests/parity/test_corpus.mjs tests/parity/test_compare.mjs
+
+▶ comparator evidence validation
+  ✔ control: the committed evidence passes and reproduces the tracked verdict (165.662958ms)
+  ✔ the control really does carry the full evidence it claims (0.135583ms)
+  ✔ rejects 1 of the required 10 MLX measurements (198.98025ms)
+  ✔ rejects an empty MLX permuted-logit array (191.357ms)
+  ✔ rejects a truncated MLX payload (192.320167ms)
+  ✔ rejects a truncated permutation (190.29325ms)
+  ✔ rejects a permutation that repeats an index (189.194ms)
+  ✔ rejects a permutation index outside the legal-move range (186.76025ms)
+  ✔ rejects duplicated positions padding the count (188.894458ms)
+  ✔ rejects a missing equivariance array entirely (189.085042ms)
+  ✔ rejects surfaces measured on different position sets (186.620208ms)
+  ✔ rejects surfaces measured under different permutations (187.94675ms)
+  ✔ still catches a genuine equivariance violation (182.344208ms)
+✔ comparator evidence validation (2272.060167ms)
+▶ determinism
+  ✔ regenerating reproduces the committed corpus byte for byte (638.45325ms)
+  ✔ the byte comparison would actually notice a formatting change (629.272292ms)
+  ✔ the seed allocation is fully accounted for (0.111625ms)
+  ✔ spread is total and evenly distributed (0.059125ms)
+✔ determinism (1268.310292ms)
+▶ legality — re-derived, not trusted
+  ✔ every move was legal at the moment it was played (542.004792ms)
+  ✔ recorded ply, side to move, legal count and terminal status all re-derive (77.328ms)
+  ✔ no position is terminal and every position has a legal move (0.119ms)
+  ✔ side to move follows ply parity, so the colour split is structural (0.070209ms)
+✔ legality — re-derived, not trusted (619.679167ms)
+▶ uniqueness
+  ✔ all 126 positions are distinct under the canonical key (74.785208ms)
+  ✔ the key distinguishes bridge layout, not just pegs (0.102708ms)
+  ✔ move sequences are themselves distinct (0.3365ms)
+✔ uniqueness (75.3165ms)
+▶ strata and balance
+  ✔ 120 primary positions, exactly 30 per stratum (0.072291ms)
+  ✔ every primary position sits inside its stratum and hit its target ply (0.071541ms)
+  ✔ each side to move is at least 40% of the primary 120 (0.148ms)
+  ✔ the aggregate gates are scoped to the primary set only (0.037291ms)
+✔ strata and balance (0.382125ms)
+▶ edge coverage
+  ✔ has exactly the six required, separately labelled cases (0.052291ms)
+  ✔ empty board is ply 0 with the maximum legal-move count (0.03275ms)
+  ✔ one-move case is ply 1 (0.01575ms)
+  ✔ fewest-legal case has the minimum legal-move count in the corpus (0.026792ms)
+  ✔ the >512 case exceeds 512 and is NOT the empty board (0.02275ms)
+  ✔ the two side-to-move cases are what they claim (0.018875ms)
+✔ edge coverage (0.219625ms)
+▶ the retry rule actually works
+  ✔ detects a target ply the game cannot reach (95.073ms)
+  ✔ does not report ending early when the target is reached (2.060833ms)
+  ✔ records zero rejections, and says why rather than hiding it (0.089083ms)
+✔ the retry rule actually works (97.275833ms)
+▶ no model-derived quantities
+  ✔ the corpus declares and contains only game-derived facts (0.121ms)
+  ✔ no serialized tensor, logit, value or policy appears anywhere (0.299125ms)
+✔ no model-derived quantities (0.446458ms)
+ℹ tests 39
+ℹ suites 8
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2306.154042

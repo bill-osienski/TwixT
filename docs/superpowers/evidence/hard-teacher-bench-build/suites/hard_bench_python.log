@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.10, pytest-9.0.2, pluggy-1.6.0
+rootdir: /Users/bill/projects/TwixT_Game-htbench-build
+configfile: pytest.ini
+collected 22 items
+
+tests/test_hard_bench_schedule.py ..........                             [ 45%]
+tests/test_hard_teacher_bench_wrappers.py ............                   [100%]
+
+============================== 22 passed in 6.63s ==============================

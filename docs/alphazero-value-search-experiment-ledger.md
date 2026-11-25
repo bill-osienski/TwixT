@@ -330,6 +330,7 @@ knob) is not a new hypothesis.
 > **Hard-vs-teacher benchmark card REVISION 1 (`69dc1940…`): the pass rule now answers whether the mean paired score improved; returned for approval; nothing built, loaded or played (proposal note revision, 2026-11-24, the user's review).** CLOSER iff the one-sided paired t-test on mean D exceeds t(0.95, 299) = 1.6499: an approximate 5% error rate, with false-CLOSER rates 0.042–0.059 in planning, including two asymmetric zero-mean cases. The finite-sample betting test is reported alongside and does not decide (power at +5 0.55–0.81). Hoeffding and empirical Bernstein have no power at 300 openings. The sign-flip test is dropped: it tests exchangeability, not the mean. t-test power: +3 (my prediction) 0.50–0.67, +5 (planning target) 0.84–0.96. CLOSER establishes μ_D > 0 only, no size. Kept: openings, colours, teacher, 11.8% context, training exclusions (smoke too), 24 h cap. See #227.
 > **Hard-vs-teacher benchmark card REVISION 2 (`aac2942c…`): CLOSER now requires the finite-sample betting test; 300 openings and the 24 h cap kept; the sample-size trade-off returned; nothing built, loaded or played (proposal note revision, 2026-11-24, the user's second review).** CLOSER iff the predictable plug-in betting wealth on X = (D + 1)/2 reaches 20 at any of the 300 openings in schedule order (Ville). False-CLOSER rate ≤ 0.05 + 0.0002 under the stated assumptions for the deduplicated, filtered schedule; planning sizes 0–0.028, including the sparse zero-mean cases. Mean paired gain and the 95% t interval reported as approximate evidence only. Power at 300: +3 0.33–0.46, +5 0.69–0.86. Options: 350 openings (+5 0.77–0.92, LAUNCH_OK needs r ≤ 1.20) or 400 (0.80–0.95, r ≤ 1.04); plan stays at 300 pending the user. See #228.
 > **Hard-vs-teacher benchmark: design APPROVED at 300 openings with the narrow #52/#195 exception; card FROZEN at revision 3 (`2c809eb4…`); returned for model-free build approval; nothing built, loaded or played (decision note, 2026-11-24).** Exception: the pinned teacher at entry 65's configuration, against `627c8d774df838a8` and `78c16a31c3dba37f` as shipped, 4 unscored smoke + 1,200 scored games, once. Revision 3: CLOSER requires the betting wealth to reach 20 **and** a positive full-sample mean D. The user's sparse case (D = +0.25 w.p. 0.02, −1 w.p. 0.005) is added: frozen rule 0.000, t-test 0.211. The collision bound conditioned on the exclusions is 1.72 × 10^-4, so the false-CLOSER bound is 5.02% under the stated assumptions. Power: +3 0.32–0.45, +5 0.69–0.87. Push and launch held. See #229.
+> **Hard-vs-teacher benchmark BUILT (model-free); returned for a separate smoke-launch decision; all gates closed; nothing loaded or played (Post-closure entry 83, 2026-11-24).** Build `12f1c513` on branch `hard-teacher-bench` from `afcfd503` under the frozen card (`2c809eb4…`). Pinned: schedule.json `81d0e1ac…` (smoke opening first, 300 match openings, 0 skips) and exclusion_keys.txt `8812f5a9…` (8,187 excluded openings = 8,096 distinct positions under the four symmetries and move order; the H3 pilot re-derived to digest `4027efe3…`). Seeds: 341,936, all distinct, and never a function of the version. Gated teacher (entry 65's loop behind `HARD_BENCH_*`), driver, frozen analyser `a37ff2d6…` (CLOSER = Ville wealth ≥ 20 AND mean D > 0; 5.02% bound) and wrappers (3,600 s / 86,400 s; refuse while the local product runs). New tests 20 + 22 pass, including the early crossing with a final mean ≤ 0 → NOT SHOWN. Existing suites pass except 5 integration tests: the 3 known `.venv` ones, plus two stale H-MX guards (one fails on main too; B2's allowlist is pinned to HEAD). See #230.
 
 ## Historical proposal check — programme now closed
 
@@ -2192,6 +2193,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 227. **Hard-vs-teacher card revision 1 (2026-11-24): paper only, awaiting approval.** Do **not**: decide CLOSER with the sign-flip test, the betting test or any rule other than revision 1's one-sided paired t-test at 1.6499; read CLOSER as an improvement of +5 points or any stated size (it establishes μ_D > 0 only), or NOT SHOWN as no change; drop the betting test's finite-sample report; cite revision 0's sign-flip power figures as `power.py`'s (they are `power2.py`'s); or build, generate openings, load a model, approve the #52/#195 exception by implication, or launch: each remains the user's separate decision.
 228. **Hard-vs-teacher card revision 2 (2026-11-24): paper only, awaiting approval.** Do **not**: decide CLOSER by the t-test, the mean gain or any rule other than revision 2's plug-in betting test with the Ville threshold 20 in schedule order; change the bets, the threshold, the processing order or the variant after any game (the variant was chosen on model-based planning only); stop the run early when the wealth reaches 20; drop the stated sampling assumptions or the 1.8 × 10^-4 deduplication bound from any reading; read CLOSER as a size, or NOT SHOWN as no change; change the 300-opening plan without the user's decision on §7.1; or push, build or launch (held by the user).
 229. **The Hard-vs-teacher card is frozen at revision 3 and the narrow #52/#195 exception is granted (2026-11-24).** The exception covers **only** twixtbot's pinned network at entry 65's teacher configuration, as the opponent of `627c8d774df838a8` and `78c16a31c3dba37f` each as shipped, on this card's openings and seeds, for one run of 4 unscored smoke games and 1,200 scored games. Do **not**: use it for any other subject, configuration, game count, re-run, top-up or extension; decide CLOSER without **both** the Ville crossing at 20 and a positive full-sample mean D; drop the 5.02% bound's assumptions from any reading; change the opening count (settled at 300), the bets, the threshold, the exclusions or the cap; or build, open a gate, load a model, push or launch before the user approves each step (build approval is pending; push and launch are held).
+230. **The Hard-vs-teacher build (2026-11-24, entry 83).** Do **not**: launch the smoke or the match, or open `HARD_BENCH_SMOKE_AUTHORIZED` / `HARD_BENCH_MATCH_AUTHORIZED`, without the user's separate approval of each (and the match only after a committed LAUNCH_OK smoke); edit the pinned schedule, exclusion keys, analyser (`a37ff2d6…`), wrappers, card or seed rule; stop the local product server for a run without the user; regenerate the schedule with another namespace or exclusion set; read, count or report the smoke games' outcomes; treat the two failing H-MX guards as passes or "fix" them inside this line (the gate-refusal test is stale since entry 80's evidence; B2's allowlist compares against HEAD) — each fix needs its own approval; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -13860,3 +13862,103 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   come a launch review, then the smoke and the match, each with its own approval. Push and launch are held. The
   local product server is left running. All gates are closed; nothing is built, loaded, generated or played. See
   #229.
+
+#### Post-closure entry 83 — Hard-vs-teacher benchmark: the model-free build under the frozen card; returned for a separate smoke-launch decision (2026-11-24)
+
+- **Test:** the model-free build that card revision 3 (§12) requires before any game. Pin the opening and seed
+  schedules, verify the H3 pilot's recorded digest, and build the driver, gated teacher process, analyser and
+  wrappers. Test the acceptance and refusal paths without loading a model.
+- **Hypothesis:** the frozen design can be built exactly as written. The schedules are reproducible and filtered as
+  §5.1 says, the decision rule is the frozen one, and every launch path refuses cleanly while its gate is closed.
+- **Why it was plausible:** every piece reuses a qualified one: entry 65's teacher process, game loop, lockstep and
+  non-finite guard; G3 / entry 65 / H-MX wrappers; the H-OP / H-MX opening rule. The rule was planned in `power4.py` /
+  `power5.py`.
+- **Prediction on record:** none stated in advance for the build.
+- **What ran:** the user's approval of 2026-11-24 of the model-free build from `afcfd503` under revision 3.
+  - **Tree.** A separate worktree `/Users/bill/projects/TwixT_Game-htbench-build` on the new branch
+    `hard-teacher-bench`, with `node_modules` APFS-cloned (onnxruntime-node 1.23.2 from the tree). The main checkout
+    and the running local product were not touched.
+  - **Build commit:** `12f1c513`.
+- **What was built:**
+  - **`scripts/GPU/alphazero/hard_bench_schedule.py`:** keys positions after ply 3, as the canonical pegs and bridges
+    by colour plus the side to move, minimised over the identity, left-right, top-bottom and 180° rotation. Move
+    order does not matter.
+    - Exclusions come from every §5.1 source, with the card's counts checked: 201 + 274 + 402 + 210 + 8 + 222
+      evaluation, 8 + 296 + 20 six-ply prefixes, 6,540 + 6 training. That is 8,187 openings and **8,096 distinct
+      positions** (G3's first 4 plies repeat, and two of the August pilot's eight openings are mirror images).
+    - **The H3 pilot's 20 openings re-derive to the recorded digest `4027efe3…`;** the build stops if they do not.
+    - The smoke opening is drawn first, then 300 match openings. **No skip was needed.**
+    - Seeds come from stage, slot, colour and ply, never the version: **341,936 reachable, all distinct, all below
+      2^48.**
+    - Committed: `docs/superpowers/evidence/hard-teacher-bench-schedule/schedule.json` (sha256 `81d0e1ac…`) and
+      `exclusion_keys.txt` (`8812f5a9…`). The script's `verify` reproduces both byte for byte.
+  - **`scripts/GPU/alphazero/hard_bench_teacher.py`:** entry 65's `BenchTeacher` and `serve` loop, unchanged in
+    behaviour, behind this card's gates in `tests/htb_integration/hard_teacher_bench_authorization.mjs`. Both gates
+    are **false**. It checks the runtime before the model loads.
+  - **`tests/htb_integration/hard_teacher_bench.mjs` (driver):**
+    - before anything loads, it re-verifies the card's sha256 and the whole schedule in Node;
+    - it uses entry 65's `playGame`, lockstep, canonical cross-check and `finiteGuard`;
+    - both Hards run as shipped, through explicit manifests, with their graph and data hashes pinned;
+    - per opening it plays new as Red, new as Black, previous as Red, previous as Black;
+    - it refuses with the gate closed, a wrong ceiling, a missing option, a non-one-shot run or uncommitted smoke
+      evidence.
+  - **`tests/htb_integration/hard_teacher_bench_analyse.mjs` (frozen analyser, sha256 `a37ff2d6…`):**
+    - admission is card §9's;
+    - the rule is §6.2's: Ville wealth ≥ 20 **and** mean D > 0;
+    - LOWER comes from the mirror test;
+    - the t statistic and 95% t interval are reported only;
+    - per-version Hoeffding ± 0.078; entry 65's 0.118 is context only;
+    - **the 5.02% bound (0.050172) is printed with its assumptions;**
+    - timing follows §8.
+  - **Wrappers:**
+    - `hard-teacher-bench-{smoke,match}-run/01_wrapper.sh` are derived by
+      `tests/hard_teacher_bench_wrapper_spec.py` from entry 65's reviewed wrappers, by exact-once substitutions.
+    - Ceilings: smoke TERM 3,590 s / KILL 3,600 s; match 86,390 s / 86,400 s. The card's and the analyser's sha256 are
+      pinned in them.
+    - One addition: they **refuse while the local product runs** (port 3001 or 5500 listening, or a product process)
+      and never stop it.
+- **Tests (model-free):**
+  - **Node `test_hard_teacher_bench.mjs`, 20/20:**
+    - **acceptance:** the pinned schedule re-derives; a complete smoke stage admits and times without reading an
+      outcome field; a positive-mean crossing is CLOSER; an analysis of synthetic admitted games reports every field;
+    - **refusal:**
+      - closed gates (and the CLI writes nothing);
+      - a wrong ceiling, a missing option, a match without smoke evidence;
+      - a tampered schedule (another move, a false key, a lost index, a lying skip, an excluded opening);
+      - a non-finite Hard evaluation;
+      - 24 admission failures, each against a clean control;
+      - the CLI's exit 3 on non-admitted stages;
+    - **the early crossing with a final mean of exactly 0, and below 0, returns NOT SHOWN;**
+    - **decision rule:** a positive mean without a crossing is NOT SHOWN; the rule equals `power4.py`'s plug-in
+      Ville bets on 400 vectors;
+    - **cross-checks:** Node keys equal Python's byte for byte; both versions play exactly `protocolMove` with the
+      **same** seeds.
+  - **Python:** `test_hard_bench_schedule.py` 10/10, including the H3 digest stop, the count stop, the card stop,
+    the skip reasons, and the teacher refusing with its gate closed or a wrong runtime before any load.
+    `test_hard_teacher_bench_wrappers.py` 12/12: the committed wrappers are their derivation, and the real wrappers in
+    throwaway repositories refuse on each miss, including **both local-product refusals**. With everything met, they
+    reach only the idle gate. Nothing is written, and the gate is restored every time.
+- **Existing suites, on the clean build tree:**
+  - **Passed:** server 160/160, parity 39/39, match 86/86, golden 140/140, smoke 1/1, lint clean, and the Python
+    teacher and H-MX wrapper tests 21/21.
+  - **Integration: 122/127.** Five failures, each traced to its cause:
+    - **Three known linked-worktree failures:** test_mix_match.mjs:558 and test_teacher_bench.mjs:115 get
+      `spawnSync` status null; test_teacher_bench.mjs:332 gets `spawn …/.venv/bin/python ENOENT`. The tree has no
+      `.venv`.
+    - **H-MX gate-refusal test (test_hmx_integration.mjs:45), stale since entry 80.** It asserts that
+      `docs/superpowers/evidence/hmx-integration-check` does not exist, but that evidence has been committed since
+      `d1f709f8`. It **fails identically on the main checkout at `afcfd503`**; this build did not cause it.
+    - **H-MX B2 scope guard (test_hmx_integration.mjs:329).** It diffs `abaf20be..HEAD` against the H-MX build's
+      allowlist, so any later non-doc file fails it. Here that is exactly this build's 9 new code files. It passes on
+      the main checkout.
+  - Neither H-MX test was edited: they belong to the spent H-MX line. Each fix needs its own approval.
+- **Evidence:** `docs/superpowers/evidence/hard-teacher-bench-build/` (`build.json`, `suites/`).
+- **Result: BUILT.** Every new test passes. No model was loaded, no teacher started, no gate opened and no game
+  played. The local product server is still running, and nothing was pushed.
+- **Did it match the prediction?** No prediction was stated. The build matched the frozen card with no design change.
+- **Conclusion / status:** the model-free build is complete.
+  - **Next: the user's separate smoke-launch decision.** The 4-game smoke needs a gate-open commit in a fresh launch
+    worktree (with `node_modules` APFS-cloned), the local product stopped (the user's call), BOINC quit and Unreal
+    Editor closed.
+  - The match needs its own approval after a committed LAUNCH_OK smoke.
+  - The branch `hard-teacher-bench` is not merged or pushed. See #230.

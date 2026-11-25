@@ -1,0 +1,260 @@
+✔ the gate is closed in the committed state (0.331625ms)
+✔ visitLeader: most visits, then higher prior, then (row, col) (0.1025ms)
+✔ studentStage reproduces protocolMove seed for seed and yields 10 Black positions (433.317792ms)
+✔ the 800 search uses the same seed: at the same budget it equals the 200 search exactly (294.445083ms)
+✔ a reproduction mismatch stops the stage (145.009792ms)
+✔ a game that is not the student as Black is refused (95.398833ms)
+✔ run refuses while the gate is closed, and creates nothing (31.224167ms)
+✔ the frozen groups: 110 Black games, 96 W / 12 L / 2 D, the replay table (0.206417ms)
+✔ aucLowerIsLoss, wilson and the bootstrap are correct and reproducible (1.059417ms)
+✔ signals: each fires only with all its conditions; priority readout > teacher > budget (0.242709ms)
+✔ analyse runs end to end on synthetic stage outputs, with draws kept separate (1844.467875ms)
+smoke pair 0 game 0: 25 plies, 2.5 s
+smoke pair 0 game 1: 26 plies, 2.6 s
+smoke pair 0 game 0: 25 plies, 2.5 s
+smoke pair 0 game 1: 26 plies, 2.6 s
+match pair 0 game 0: 25 plies, 2.5 s
+match pair 0 game 1: 26 plies, 2.6 s
+match pair 1 game 0: 25 plies, 2.5 s
+match pair 1 game 1: 25 plies, 2.5 s
+match pair 2 game 0: 25 plies, 2.5 s
+match pair 2 game 1: 26 plies, 2.6 s
+match pair 3 game 0: 25 plies, 2.5 s
+match pair 3 game 1: 26 plies, 2.6 s
+smoke pair 0 game 0: 25 plies, 2.5 s
+smoke pair 0 game 1: 26 plies, 2.6 s
+✔ both launch gates are closed in the committed state (0.532042ms)
+✔ preflight refuses a closed gate before reading anything else (the real state) (0.197542ms)
+✔ driver and analyser transcribe the same card constants (0.495125ms)
+✔ seeds: deterministic, 48-bit, re-derived identically by the analyser, and all distinct across both stages (57.839125ms)
+✔ the new-hard adapter is protocolMove with the given seeds (plies 0 and 23), reproducibly (510.071042ms)
+✔ the legacy adapter is computeBestMove's plain branch under HARD_MODE=legacy, and deterministic (608.662834ms)
+✔ playGame: colours, seeds for the new side only, the product end rule, and the score (7.367875ms)
+✔ playGame stops on the abort signal with no partial result (0.241292ms)
+✔ runStage stops VOID on a failed background-compute check, after that game's sidecar (4.732583ms)
+✔ timing: a valid smoke validates, and the card §5 formula gives the hand-computed ceiling (9.260417ms)
+✔ the analyser refuses tampered evidence (each against an untampered control) (77.378333ms)
+✔ the verdict rule: mean - sqrt(ln 20 / 220) > 0.5; 135.5 / 220 fails, 136 / 220 passes (0.236917ms)
+✔ a synthetic match validates under its timing and is scored (tiny spec, both outcomes) (50.751125ms)
+✔ the binding covers the driver's and analyser's whole import closure, minus the gate, deterministically (0.831584ms)
+✔ the committed binding is intact, and the H-MX swap moved exactly one bound file, to the expected hash (D3) (230.667083ms)
+✔ the analyser judges the wrapper's outer record with the inner one (each failure against a clean control) (72.7255ms)
+✔ the driver's outer check agrees with the analyser's on every case (0.200042ms)
+✔ match admission requires committed, successful smoke evidence (each failure against a clean control) (0.405333ms)
+✔ match admission refuses in the real state: no smoke evidence is committed (53.176375ms)
+✔ the binding hashes the Node executable and every file of the two runtime packages (191.945625ms)
+✔ both gates are closed, and the card is the frozen revision 3 (1.002583ms)
+✔ REFUSAL: a closed gate refuses before anything else (preconditions and the CLI, which writes nothing) (64.347625ms)
+✔ REFUSAL with the gate open (a test double, nothing launched): a wrong ceiling, a missing option, and a match without committed smoke evidence (249.624125ms)
+✔ ACCEPT: the committed schedule is pinned and re-derives (rule, keys, distinctness, exclusions, counts) (65.966917ms)
+✔ REFUSAL: a tampered schedule is caught (another move, an excluded opening, a duplicate, a lost index, a lying skip) (403.016875ms)
+✔ positions are keyed up to the four goal-preserving symmetries and move order, and only those (1.788666ms)
+✔ Node position keys equal Python's, byte for byte (scheduled, excluded, non-central and bridged positions) (143.187333ms)
+✔ seeds: the version is not an input (common random numbers), they follow the rule, and they are distinct (111.248459ms)
+✔ both versions play through protocolMove exactly, with the SAME seeds at the same opening, colour and ply (176.651ms)
+✔ REFUSAL: a non-finite Hard evaluation stops before any move is returned (entry 65 Repair 2, both versions) (1.313875ms)
+✔ THE RULE: an early wealth crossing with a final mean of ZERO or BELOW is NOT SHOWN (0.509459ms)
+✔ THE RULE: a positive mean without a crossing is NOT SHOWN; the mirror crossing reports LOWER; n is fixed at 300 (0.307667ms)
+✔ THE RULE equals the planning reference (power4.py plugV, plus the positive-mean condition) on 400 vectors (108.144084ms)
+✔ approximate evidence: the t statistic and the 95% t interval, reported only (0.168166ms)
+✔ timing: LAUNCH_OK at the cap boundary, REVIEW just over it, and REVIEW when the versions differ by more than 10% (0.185167ms)
+✔ ACCEPT: a complete smoke stage admits, and its timing derives without reading any outcome field (2344.329416ms)
+✔ REFUSAL: every admission failure is caught against the clean smoke control (7020.422875ms)
+✔ REFUSAL: the CLI computes no number for a stage that does not admit (exit 3) (123.050959ms)
+✔ analysis: paired differences per opening, the verdict, the approximate evidence and the context are all reported (1.091542ms)
+✔ the published bound is 5.02% with its assumptions, everywhere it is printed (0.15125ms)
+✔ the check gate is a closed JavaScript gate, alone in its file (0.93225ms)
+✖ the driver refuses while the gate is closed, and on bad usage, writing nothing (110.953541ms)
+✔ B5: the preload serves the queue in order to an ESM named import, logs each value, and passes other calls through (60.887375ms)
+✔ B5: the preload fails closed: an exhausted queue throws, and it refuses to load without a valid queue (197.2415ms)
+✔ B5: under the preload the real protocolMove, unseeded, plays exactly what explicit seeds play (fake evaluator) (411.175666ms)
+✔ B5: no product file imports the preload or reads its queue variable (13.128708ms)
+✔ the replay sample is fixed: 41 games, 845 challenger rows, 844 current rows; 142 capture positions (9523.5025ms)
+✔ capture seeds are the namespaced sha256 prefixes, queued search then readout (0.170292ms)
+✔ the seed log check: a clean consumption passes; a missing, extra or reordered value fails (0.100625ms)
+✔ compareCaptures: exact and served rules pass their clean controls and fail each tamper (3.899875ms)
+✔ compareReplay: exact moves and budget; REST may omit nSimulations; each tamper fails (0.197625ms)
+✔ suiteVerdict: exit 0 passes; the revert tree accepts exactly the linked-worktree set and nothing else (0.456875ms)
+✔ recordProblems: a consistent record admits; a missing check or an unfounded verdict does not (0.143459ms)
+✔ B2: production server code differs from REF_COMMIT by exactly the planned hunk, or not at all (21.029708ms)
+✖ B2: every changed path is on the allowlist; server/test_hard_model.js is the one server test allowed to change (14.5095ms)
+✔ B2: the served constants are unchanged by value (0.07875ms)
+✔ the gates are closed in the committed state, and the file holds only the two declarations (0.698083ms)
+✔ openings: the pinned file, its sizes, and the analyser re-derives every listed opening (44.078583ms)
+✔ openings: Node re-derives all 402 Python-built openings, excluding the benchmark, G3 and every H-OP opening (71.529917ms)
+✔ schedule: 800 match games and 4 smoke games; pair p plays opening p, challenger Red in game 0 (0.358084ms)
+✔ seeds: the formula, the analyser re-derives them, all distinct and below 2^48 (422.472667ms)
+✔ a player is protocolMove with the derived seeds, move for move, and records 200 budgeted and 200 spent (512.44375ms)
+✔ the non-finite guard (H-OP's, imported) stops either side before a move is returned (0.625ms)
+✔ export attempt 1 (the committed VOID record, entry 75) can never admit a match: only attempt 2 is read (915.211416ms)
+✔ end to end: one real game at 200 simulations, both sides fake networks through protocolMove, validates (34872.990958ms)
+✔ smoke admission binds the evidence to its run; timing reads wall times only over 800 games; each binding failure refuses (6043.197166ms)
+✔ per-move evidence: a 64-sim or 199-visit row, a missing, duplicate or extra row, or wrong seeds are INVALID (1517.149125ms)
+✔ the exact sign test: critical values, exact tails, and the 5% boundary decided in integers (1245.044791ms)
+✔ the verdict: PASS at the critical W, NON_PASS one below, and the reading says what each establishes (6.722583ms)
+✔ the mean guard turns a sign-test rejection into NON_PASS (0.75 pairs against 0 pairs) (2.405209ms)
+✔ the search-seconds guard: above 1.10x the current hard is INVALID and nothing is scored (349.967583ms)
+✔ export-record admission: missing, uncommitted, wrong kind or verdict, wrong sha, wrong dir, current id are refused (3.80825ms)
+✔ committed smoke evidence is checked before the match, through git (0.171917ms)
+✔ run refuses while each gate is closed, and creates nothing new (90.050958ms)
+✔ exit codes are set through process.exitCode, never process.exit() (0.278291ms)
+✔ both stages check the export wrapper before any model loads (source order in run) (0.126291ms)
+✖ the wrappers: their derivation, ceilings, gate names, driver and the pinned analyser sha (0.942ms)
+✔ the gates are closed in the committed state (0.386ms)
+✔ openings: the pinned file, its sizes, and the analyser re-derives every listed opening (37.57275ms)
+✔ openings: Node re-derives the whole Python-built file, exclusions included (benchmark, G3, generation, smokes) (418.873791ms)
+✔ openings (amendment 1): Node re-derives the generation extension -- the gen sequence continued past the frozen 4,000, distinct from every list (254.478542ms)
+✔ schedule: 544 match games and 4 smoke games; pair p plays opening p, challenger Red in game 0 (0.3855ms)
+✔ seeds: the formula, the analyser re-derives them, all distinct and below 2^48 (286.945ms)
+✔ a player is protocolMove with the derived seeds, move for move, and records 200 budgeted and 200 spent (493.264542ms)
+✔ the non-finite guard stops either side before a move is returned (0.775125ms)
+✔ end to end: one real game at 200 simulations, both sides fake networks through protocolMove, validates (92313.412333ms)
+✔ smoke admission binds the evidence to its run; timing reads wall times only; each binding failure refuses (5389.032875ms)
+✔ per-move evidence: a 64-sim or 199-visit row, a missing, duplicate or extra row, or wrong seeds are INVALID (872.979375ms)
+✔ the pass rule: 625/1088 passes and 624/1088 does not; analyse scores pairs and reads the verdict precisely (2.757875ms)
+✔ the search-seconds guard: above 1.10x the current hard is INVALID and nothing is scored (0.956292ms)
+✔ export-record admission: missing, uncommitted, wrong sha, wrong dir, same model id as current are refused (2.166584ms)
+✔ committed smoke evidence is checked before the match, through git (0.151375ms)
+✔ run refuses while the gate is closed, and creates nothing (86.161792ms)
+✔ exit codes are set through process.exitCode, never process.exit() (0.26175ms)
+✔ the wrappers: ceilings, gate names, driver and the pinned analyser sha (4.6265ms)
+✔ REGRESSION (handoff repair): an export that completed inside but timed out outside is refused before any model loads (5.135208ms)
+✔ both stages check the export wrapper before any model loads (source order in run) (0.119083ms)
+✔ the gates are closed in the committed state (0.373959ms)
+✔ openings: the analyser re-derives the driver's; distinct up to reflection; central; legal (94.626042ms)
+✔ schedule: 620 match games and 4 smoke games, colour-reversed pairs, arm P on arm N's openings (21.332708ms)
+✔ seeds: the analyser re-derives them; every reachable arm-P seed is distinct and below 2^48 (108.853958ms)
+✖ canonical state: Node and our Python TwixtState give the same digest at every ply (G3 draw and a decisive game) (1.971792ms)
+✔ canonical state: a bridge, winner or legal-set difference changes the digest (0.531709ms)
+✔ arm N: the mirror-averaged policy argmax, ties to the lower (row, col) (1.500375ms)
+✔ arm P: the student is protocolMove with the derived seeds, move for move (244.456291ms)
+✔ one game: product end rule, the tb draw flag recorded but never ending play, and the analyser admits it (865.982375ms)
+✔ a canonical mismatch or an illegal teacher move stops the game (3.299375ms)
+✔ classification: Hoeffding half-widths, the boundaries and sweeps (0.108792ms)
+✔ analyse: per-arm scores, draws and colours; the reading follows arm N only (1.2595ms)
+✔ smoke admission binds the evidence to its run; the timing estimate reads wall times only (59058.350417ms)
+✔ per-move evidence: one row per played ply, and exactly 200 simulations spent on every arm P student move (67989.743625ms)
+✔ runtime pins and committed smoke evidence: checked before any model loads (1.256708ms)
+✔ run refuses while the gate is closed, and creates nothing (51.785667ms)
+✖ end to end through the real serve loop: TeacherClient, Python lockstep on twixtbot's Game, a fake network (1.876125ms)
+✔ non-finite student output: finite priors with a NaN value stop both arms before a move is returned (1.073125ms)
+✔ non-finite student output: a NaN or missing prior also stops, and a finite evaluation passes through unchanged (0.322958ms)
+ℹ tests 127
+ℹ suites 0
+ℹ pass 122
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128503.348833
+
+✖ failing tests:
+
+test at tests/htb_integration/test_hmx_integration.mjs:45:1
+✖ the driver refuses while the gate is closed, and on bad usage, writing nothing (110.953541ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!existsSync(join(ROOT, D.RUN_REL)))
+  
+      at TestContext.<anonymous> (file:///Users/bill/projects/TwixT_Game-htbench-build/tests/htb_integration/test_hmx_integration.mjs:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/htb_integration/test_hmx_integration.mjs:329:1
+✖ B2: every changed path is on the allowlist; server/test_hard_model.js is the one server test allowed to change (14.5095ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'scripts/GPU/alphazero/hard_bench_schedule.py',
+  +   'scripts/GPU/alphazero/hard_bench_teacher.py',
+  +   'tests/hard_teacher_bench_wrapper_spec.py',
+  +   'tests/htb_integration/hard_teacher_bench.mjs',
+  +   'tests/htb_integration/hard_teacher_bench_analyse.mjs',
+  +   'tests/htb_integration/hard_teacher_bench_authorization.mjs',
+  +   'tests/htb_integration/test_hard_teacher_bench.mjs',
+  +   'tests/test_hard_bench_schedule.py',
+  +   'tests/test_hard_teacher_bench_wrappers.py'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/bill/projects/TwixT_Game-htbench-build/tests/htb_integration/test_hmx_integration.mjs:332:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'scripts/GPU/alphazero/hard_bench_schedule.py', 'scripts/GPU/alphazero/hard_bench_teacher.py', 'tests/hard_teacher_bench_wrapper_spec.py', 'tests/htb_integration/hard_teacher_bench.mjs', 'tests/htb_integration/hard_teacher_bench_analyse.mjs', 'tests/htb_integration/hard_teacher_bench_authorization.mjs', 'tests/htb_integration/test_hard_teacher_bench.mjs', 'tests/test_hard_bench_schedule.py', 'tests/test_hard_teacher_bench_wrappers.py' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/htb_integration/test_mix_match.mjs:558:1
+✖ the wrappers: their derivation, ceilings, gate names, driver and the pinned analyser sha (0.942ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (file:///Users/bill/projects/TwixT_Game-htbench-build/tests/htb_integration/test_mix_match.mjs:561:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/htb_integration/test_teacher_bench.mjs:115:1
+✖ canonical state: Node and our Python TwixtState give the same digest at every ply (G3 draw and a decisive game) (1.971792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (file:///Users/bill/projects/TwixT_Game-htbench-build/tests/htb_integration/test_teacher_bench.mjs:121:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/htb_integration/test_teacher_bench.mjs:332:1
+✖ end to end through the real serve loop: TeacherClient, Python lockstep on twixtbot's Game, a fake network (1.876125ms)
+  Error: spawn /Users/bill/projects/TwixT_Game-htbench-build/.venv/bin/python ENOENT
+      at ChildProcess._handle.onexit (node:internal/child_process:316:19)
+      at onErrorNT (node:internal/child_process:554:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'spawn /Users/bill/projects/TwixT_Game-htbench-build/.venv/bin/python',
+    path: '/Users/bill/projects/TwixT_Game-htbench-build/.venv/bin/python',
+    spawnargs: [ '-B', '-c', `import sys; sys.path.insert(0, "tests")\nfrom test_htb_bench_teacher import FakeTeacher, _twixt\nfrom scripts.GPU.alphazero import htb_bench_teacher as T\nsys.stdout.write('{"ok": true, "ready": true}\\n'); sys.stdout.flush()\nsys.exit(T.serve(T.BenchTeacher(FakeTeacher(), _twixt()[0]), sys.stdin, sys.stdout))` ]
+  }
