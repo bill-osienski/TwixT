@@ -73,6 +73,25 @@ card.
    - the selection order;
    - the pair search budget.
 
+*Revision 2 addendum (measured on trial games at indices ≥ 1,000,000, outside the production range; recorded
+before generation).*
+
+8. **Pair prefilter and budget.**
+   - The prefilter now compares, for every peg within 7 cells of A(P), its component's goal contact in P and in
+     P′. This is the card's rule; the first implementation also counted changes in how those pegs were grouped.
+   - The 12 labelled edits are spread across moved pegs, at most 2 per peg, still in record-index-then-cell order.
+   - On 48 trial fixtures, none of 448 labelled edits gave a disjoint A(P′): 380 left A overlapping and 66 removed
+     the threat. **Distant pairs are therefore expected to be UNFILLED**, which would leave D3 and D3b unanswered
+     at this size.
+9. **Wall deadline.** A game whose pair search is cut short by the 8 h deadline ends the prefix. That game and all
+   later ones are excluded, so the deadline can never alter a recorded game.
+10. **Solver speed.** These are exact reductions, all tested against the reference rules
+    (`tests/test_hdd_solver.py`):
+    - A new winning move must lie on, or link to, a component touching each goal its own component lacks.
+    - Components are cached per colour.
+    - When L3 is already taken in a game, the 12-move search is skipped for later positions; this leaves the first
+      L1 and L2 positions unchanged.
+
 ---
 
 ## 1. Why
@@ -252,7 +271,8 @@ cannot create a DEFEND_* or UNDEFENDABLE position. Skipping these moves therefor
   - Pairs are sought in every admitted L2 or L3 fixture P, in game order.
   - Every edit meeting the distance rule is replayed. An edit passes the prefilter only if it changes the goal
     contact of some component, of either colour, that has a peg within 7 cells of A(P).
-  - At most 12 passing edits per P are fully labelled, in a fixed order: record index, then (row, col). The first
+  - At most 12 passing edits per P are fully labelled (at most 2 per moved peg, addendum item 8), in a fixed order:
+    record index, then (row, col). The first
     P′ that is admitted as L2 or L3 (under its own class) with A(P) ∩ A(P′) = ∅ forms P's pair.
   - At most one pair per P. The prefilter only chooses which candidates to label; every label is exact as in §3.2.
 - **Reach**, computed model-free in each orientation's network input frame (the original and the left–right
