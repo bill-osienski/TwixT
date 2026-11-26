@@ -1,0 +1,7 @@
+{
+ "black_fixtures": 98,
+ "check": "C4-twin-encoding",
+ "failures": [],
+ "n": 194,
+ "status": "PASS"
+}

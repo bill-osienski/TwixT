@@ -1,0 +1,38 @@
+{
+ "beyond_bit_identical_failures": [],
+ "check": "C3-receptive-field-and-reach",
+ "failures": [],
+ "field": {
+  "distance_13_changes_probe": [
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "distance_14_changes_probe": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ "n": 1,
+ "reach": [
+  {
+   "agree": true,
+   "id": "black/game 5254/L3/pair",
+   "mirror": {
+    "connectivity_only": false,
+    "r": 1
+   },
+   "original": {
+    "connectivity_only": false,
+    "r": 1
+   },
+   "reach": "REACHABLE"
+  }
+ ],
+ "status": "PASS"
+}

@@ -1,0 +1,9 @@
+{
+ "check": "C2-lemma-regression-and-property",
+ "detail": [],
+ "failures": [],
+ "n": 194,
+ "property_creating_moves": 1157,
+ "sampled_L2_replies": 6644,
+ "status": "PASS"
+}

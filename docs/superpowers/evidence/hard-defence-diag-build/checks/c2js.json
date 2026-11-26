@@ -1,0 +1,2221 @@
+{
+ "cap_s": 14400,
+ "check": "C2-js-partition-certificates-and-C1-js-replay",
+ "elapsed_s": 14400.0,
+ "exit_codes": [
+  0,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  0,
+  null,
+  0,
+  0,
+  0,
+  0,
+  null,
+  0,
+  0
+ ],
+ "failures": [],
+ "missing": [
+  "black/game 244/L3",
+  "black/game 28/L3",
+  "black/game 4/L1",
+  "black/game 43/L1",
+  "black/game 462/L3",
+  "black/game 465/L3",
+  "black/game 52/L1",
+  "black/game 55/L2",
+  "black/game 62/L1",
+  "black/game 62/L3",
+  "black/game 71/L1",
+  "black/game 80/L2",
+  "black/game 85/L3",
+  "black/game 87/L2",
+  "black/game 88/L2",
+  "black/game 92/L2",
+  "black/game 95/L1",
+  "black/game 99/L1",
+  "red/game 0/L2",
+  "red/game 10/L1",
+  "red/game 109/L1",
+  "red/game 13/L2",
+  "red/game 14/L1",
+  "red/game 140/L3",
+  "red/game 144/L1",
+  "red/game 15/L1",
+  "red/game 169/L3",
+  "red/game 230/L3",
+  "red/game 283/L3",
+  "red/game 29/L2",
+  "red/game 295/L3",
+  "red/game 3/L2",
+  "red/game 32/L1",
+  "red/game 350/L3",
+  "red/game 39/L1",
+  "red/game 39/L2",
+  "red/game 40/L1",
+  "red/game 40/L2",
+  "red/game 445/L3",
+  "red/game 49/L2",
+  "red/game 515/L3",
+  "red/game 52/L2",
+  "red/game 53/L2",
+  "red/game 559/L3",
+  "red/game 570/L3",
+  "red/game 601/L3",
+  "red/game 7/L2",
+  "red/game 721/L3",
+  "red/game 75/L1",
+  "red/game 76/L1",
+  "red/game 77/L1",
+  "red/game 77/L3",
+  "red/game 798/L3",
+  "red/game 81/L1",
+  "red/game 87/L2",
+  "red/game 99/L3"
+ ],
+ "n": 194,
+ "nodes_js_total": 329689,
+ "results": [
+  {
+   "A_js": [
+    "1,7",
+    "1,8",
+    "1,9",
+    "2,6",
+    "2,7",
+    "2,9",
+    "6,8"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 100/L2",
+   "nodes_js": 420,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 59.33
+  },
+  {
+   "A_js": [
+    "7,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 101/L1",
+   "nodes_js": 407,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.466
+  },
+  {
+   "A_js": [
+    "13,10",
+    "14,10",
+    "14,11",
+    "15,10",
+    "16,10",
+    "16,11",
+    "17,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 103/L2",
+   "nodes_js": 435,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 78.708
+  },
+  {
+   "A_js": [
+    "10,11",
+    "10,9",
+    "11,10",
+    "12,12",
+    "8,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 106/L2",
+   "nodes_js": 429,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 75.696
+  },
+  {
+   "A_js": [
+    "10,15"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 11/L1",
+   "nodes_js": 385,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.455
+  },
+  {
+   "A_js": [
+    "10,15",
+    "6,18",
+    "7,16",
+    "8,18",
+    "9,16"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 11/L2",
+   "nodes_js": 393,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 89.882
+  },
+  {
+   "A_js": [
+    "10,17",
+    "11,17",
+    "12,17",
+    "7,19",
+    "8,16",
+    "9,18"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 110/L3",
+   "nodes_js": 5597,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 610.094
+  },
+  {
+   "A_js": [
+    "7,10",
+    "8,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 12/L1",
+   "nodes_js": 354,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.552
+  },
+  {
+   "A_js": [
+    "19,16",
+    "20,14",
+    "20,17",
+    "21,15",
+    "21,17",
+    "22,16"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 129/L3",
+   "nodes_js": 3529,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 887.649
+  },
+  {
+   "A_js": [
+    "4,10",
+    "5,10",
+    "6,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 13/L1",
+   "nodes_js": 431,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.305
+  },
+  {
+   "A_js": [
+    "4,12",
+    "5,12",
+    "6,12"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 14/L2",
+   "nodes_js": 394,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 74.503
+  },
+  {
+   "A_js": [
+    "10,18",
+    "19,17"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 140/L3",
+   "nodes_js": 1253,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 347.337
+  },
+  {
+   "A_js": [
+    "1,11",
+    "14,12"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 146/L3",
+   "nodes_js": 5605,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 525.229
+  },
+  {
+   "A_js": [
+    "6,7",
+    "7,7"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 15/L1",
+   "nodes_js": 363,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.393
+  },
+  {
+   "A_js": [
+    "6,9",
+    "7,7",
+    "8,8",
+    "8,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 15/L2",
+   "nodes_js": 388,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 83.609
+  },
+  {
+   "A_js": [
+    "10,14",
+    "12,14"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 16/L1",
+   "nodes_js": 416,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.358
+  },
+  {
+   "A_js": [
+    "10,14",
+    "12,14"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 16/L2",
+   "nodes_js": 417,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 69.003
+  },
+  {
+   "A_js": [
+    "10,18",
+    "11,17",
+    "11,18",
+    "11,20",
+    "12,17",
+    "12,18",
+    "12,19",
+    "13,17"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 169/L3",
+   "nodes_js": 8545,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 2585.291
+  },
+  {
+   "A_js": [
+    "10,13",
+    "10,15",
+    "11,13",
+    "11,15",
+    "12,13",
+    "12,14",
+    "12,15",
+    "9,15"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 170/L3",
+   "nodes_js": 13735,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1779.092
+  },
+  {
+   "A_js": [
+    "1,13",
+    "7,13"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 189/L3",
+   "nodes_js": 16359,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 3380.49
+  },
+  {
+   "A_js": [
+    "10,17",
+    "10,19",
+    "10,20",
+    "11,17",
+    "12,19",
+    "8,17",
+    "9,19"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 217/L3",
+   "nodes_js": 36229,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 5560.386
+  },
+  {
+   "A_js": [
+    "4,13",
+    "7,15",
+    "7,16"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 233/L3",
+   "nodes_js": 5087,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1089.859
+  },
+  {
+   "A_js": [
+    "1,10",
+    "1,8",
+    "2,7",
+    "2,9",
+    "3,6",
+    "3,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 238/L3",
+   "nodes_js": 5472,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1719.587
+  },
+  {
+   "A_js": [
+    "10,5",
+    "10,7",
+    "11,5",
+    "12,4",
+    "12,7",
+    "9,6"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 240/L3",
+   "nodes_js": 4484,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1083.572
+  },
+  {
+   "A_js": [
+    "2,6"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 26/L1",
+   "nodes_js": 391,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.275
+  },
+  {
+   "A_js": [
+    "2,6"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 26/L2",
+   "nodes_js": 392,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 73.083
+  },
+  {
+   "A_js": [
+    "10,13",
+    "8,13"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 28/L1",
+   "nodes_js": 400,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.371
+  },
+  {
+   "A_js": [
+    "10,9",
+    "12,8"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 28/L2",
+   "nodes_js": 408,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 90.754
+  },
+  {
+   "A_js": [
+    "4,15",
+    "5,12",
+    "6,12",
+    "6,14",
+    "7,12",
+    "7,13",
+    "7,14",
+    "8,13"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 286/L3",
+   "nodes_js": 11376,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 4342.657
+  },
+  {
+   "A_js": [
+    "8,19",
+    "8,20",
+    "9,21"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 294/L3",
+   "nodes_js": 2868,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 619.123
+  },
+  {
+   "A_js": [
+    "8,13"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 31/L1",
+   "nodes_js": 397,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.329
+  },
+  {
+   "A_js": [
+    "19,10",
+    "19,11",
+    "19,9",
+    "20,11",
+    "20,8",
+    "20,9",
+    "21,11",
+    "21,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 315/L3",
+   "nodes_js": 2195,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 518.803
+  },
+  {
+   "A_js": [
+    "18,10",
+    "18,11"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 34/L1",
+   "nodes_js": 415,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.272
+  },
+  {
+   "A_js": [
+    "17,9",
+    "18,10",
+    "18,11"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 34/L3",
+   "nodes_js": 1344,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 237.605
+  },
+  {
+   "A_js": [
+    "17,5"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 37/L1",
+   "nodes_js": 392,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.359
+  },
+  {
+   "A_js": [
+    "11,8",
+    "15,4",
+    "16,4",
+    "17,4"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 381/L3",
+   "nodes_js": 1263,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 260.654
+  },
+  {
+   "A_js": [
+    "13,17"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 39/L1",
+   "nodes_js": 420,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.234
+  },
+  {
+   "A_js": [
+    "13,17",
+    "6,15",
+    "7,16",
+    "9,14",
+    "9,15"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 39/L2",
+   "nodes_js": 422,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 90.078
+  },
+  {
+   "A_js": [
+    "10,13",
+    "8,12",
+    "8,13",
+    "9,13",
+    "9,14"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 4/L2",
+   "nodes_js": 368,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 119.15
+  },
+  {
+   "A_js": [
+    "10,11",
+    "12,12"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 40/L2",
+   "nodes_js": 395,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 114.761
+  },
+  {
+   "A_js": [
+    "5,6",
+    "6,5",
+    "6,7",
+    "7,7",
+    "8,6"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 413/L3",
+   "nodes_js": 2053,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 399.718
+  },
+  {
+   "A_js": [
+    "1,5",
+    "2,6",
+    "3,5",
+    "4,6"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 424/L3",
+   "nodes_js": 5679,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 2177.781
+  },
+  {
+   "A_js": [
+    "11,7",
+    "12,6",
+    "13,6",
+    "14,6",
+    "14,7",
+    "15,5",
+    "15,7"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 43/L2",
+   "nodes_js": 390,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 85.277
+  },
+  {
+   "A_js": [
+    "10,5",
+    "11,4",
+    "11,7",
+    "12,5",
+    "12,6"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 43/L3",
+   "nodes_js": 5467,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1185.132
+  },
+  {
+   "A_js": [
+    "5,7",
+    "6,7",
+    "7,7",
+    "7,8",
+    "8,5",
+    "8,6",
+    "8,8",
+    "9,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 439/L3",
+   "nodes_js": 2994,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 561.635
+  },
+  {
+   "A_js": [
+    "15,7",
+    "15,9",
+    "16,6",
+    "16,7",
+    "16,8",
+    "17,7",
+    "17,8",
+    "17,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 452/L3",
+   "nodes_js": 12383,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1730.897
+  },
+  {
+   "A_js": [
+    "14,13",
+    "20,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 459/L3",
+   "nodes_js": 13471,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1755.734
+  },
+  {
+   "A_js": [
+    "14,12",
+    "14,13",
+    "15,13",
+    "16,14"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 49/L1",
+   "nodes_js": 392,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.345
+  },
+  {
+   "A_js": [
+    "12,12",
+    "14,12",
+    "14,13",
+    "15,13",
+    "16,13"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 49/L3",
+   "nodes_js": 6329,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1903.67
+  },
+  {
+   "A_js": [
+    "5,2",
+    "5,3",
+    "5,4",
+    "6,2",
+    "6,4",
+    "7,2",
+    "7,3",
+    "7,4"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 50/L2",
+   "nodes_js": 422,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 71.208
+  },
+  {
+   "A_js": [
+    "19,3",
+    "20,1",
+    "20,2",
+    "20,3",
+    "21,0",
+    "21,3",
+    "22,1",
+    "22,2"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 5254/L3",
+   "nodes_js": 767,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 156.065
+  },
+  {
+   "A_js": [
+    "20,23",
+    "22,21",
+    "22,22",
+    "22,23"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 5254/L3/edited",
+   "nodes_js": 369,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 83.299
+  },
+  {
+   "A_js": [
+    "11,2",
+    "9,3"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 54/L2",
+   "nodes_js": 436,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 72.607
+  },
+  {
+   "A_js": [
+    "18,13"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 55/L1",
+   "nodes_js": 372,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.38
+  },
+  {
+   "A_js": [
+    "14,18",
+    "16,17"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 56/L1",
+   "nodes_js": 390,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.431
+  },
+  {
+   "A_js": [
+    "3,15",
+    "4,14",
+    "4,15",
+    "5,16",
+    "5,17"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 58/L3",
+   "nodes_js": 3223,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1154.146
+  },
+  {
+   "A_js": [
+    "22,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 6/L1",
+   "nodes_js": 455,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.167
+  },
+  {
+   "A_js": [
+    "10,10",
+    "11,11",
+    "22,9",
+    "9,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 6/L3",
+   "nodes_js": 929,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 81.672
+  },
+  {
+   "A_js": [
+    "3,15"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 61/L1",
+   "nodes_js": 389,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.334
+  },
+  {
+   "A_js": [
+    "14,9",
+    "15,10",
+    "15,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 63/L2",
+   "nodes_js": 415,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 90.803
+  },
+  {
+   "A_js": [
+    "21,6",
+    "21,7",
+    "22,8"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 64/L2",
+   "nodes_js": 422,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 58.419
+  },
+  {
+   "A_js": [
+    "12,11",
+    "14,12",
+    "14,13"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 69/L2",
+   "nodes_js": 410,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 86.052
+  },
+  {
+   "A_js": [
+    "8,7",
+    "8,9",
+    "9,7"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 71/L2",
+   "nodes_js": 324,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 91.963
+  },
+  {
+   "A_js": [
+    "13,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 75/L1",
+   "nodes_js": 372,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.431
+  },
+  {
+   "A_js": [
+    "7,18"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 76/L1",
+   "nodes_js": 425,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.302
+  },
+  {
+   "A_js": [
+    "5,19"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 76/L2",
+   "nodes_js": 449,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 68.41
+  },
+  {
+   "A_js": [
+    "17,10",
+    "17,9",
+    "18,11",
+    "18,8",
+    "19,11",
+    "21,11"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 82/L2",
+   "nodes_js": 412,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 80.398
+  },
+  {
+   "A_js": [
+    "17,10",
+    "18,8"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 82/L3",
+   "nodes_js": 5593,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 695.069
+  },
+  {
+   "A_js": [
+    "15,14"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 85/L1",
+   "nodes_js": 402,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.338
+  },
+  {
+   "A_js": [
+    "14,7",
+    "15,8"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 87/L1",
+   "nodes_js": 416,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.332
+  },
+  {
+   "A_js": [
+    "10,17",
+    "9,16"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 89/L1",
+   "nodes_js": 427,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.211
+  },
+  {
+   "A_js": [
+    "9,16"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 89/L2",
+   "nodes_js": 437,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 51.539
+  },
+  {
+   "A_js": [
+    "10,19",
+    "8,18"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 91/L2",
+   "nodes_js": 456,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 51.236
+  },
+  {
+   "A_js": [
+    "14,13",
+    "15,14",
+    "17,13",
+    "17,14"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 93/L1",
+   "nodes_js": 379,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.382
+  },
+  {
+   "A_js": [
+    "16,18"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 93/L2",
+   "nodes_js": 385,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 113.169
+  },
+  {
+   "A_js": [
+    "13,12"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 94/L1",
+   "nodes_js": 424,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.244
+  },
+  {
+   "A_js": [
+    "13,12"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 94/L2",
+   "nodes_js": 425,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 60.511
+  },
+  {
+   "A_js": [
+    "11,10",
+    "12,9",
+    "13,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "black/game 96/L1",
+   "nodes_js": 390,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.304
+  },
+  {
+   "A_js": [
+    "10,5",
+    "8,4"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 96/L2",
+   "nodes_js": 405,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 87.69
+  },
+  {
+   "A_js": [
+    "7,2",
+    "8,1",
+    "8,4",
+    "8,5",
+    "9,2",
+    "9,3"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "black/game 98/L2",
+   "nodes_js": 373,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 104.225
+  },
+  {
+   "A_js": [
+    "10,14",
+    "11,15"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 0/L1",
+   "nodes_js": 377,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.372
+  },
+  {
+   "A_js": [
+    "16,20"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 10/L2",
+   "nodes_js": 415,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 79.612
+  },
+  {
+   "A_js": [
+    "16,17",
+    "17,15"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 105/L2",
+   "nodes_js": 440,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 75.203
+  },
+  {
+   "A_js": [
+    "15,15",
+    "15,16",
+    "15,17",
+    "16,14",
+    "16,16"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 106/L1",
+   "nodes_js": 379,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.395
+  },
+  {
+   "A_js": [
+    "16,12",
+    "17,11"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 112/L2",
+   "nodes_js": 405,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 93.45
+  },
+  {
+   "A_js": [
+    "16,21",
+    "17,21"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 118/L1",
+   "nodes_js": 402,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.248
+  },
+  {
+   "A_js": [
+    "14,21"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 123/L1",
+   "nodes_js": 406,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.353
+  },
+  {
+   "A_js": [
+    "9,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 124/L1",
+   "nodes_js": 395,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.333
+  },
+  {
+   "A_js": [
+    "19,21"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 137/L1",
+   "nodes_js": 411,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.439
+  },
+  {
+   "A_js": [
+    "15,12",
+    "15,14"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 138/L2",
+   "nodes_js": 414,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 84.032
+  },
+  {
+   "A_js": [
+    "10,17",
+    "11,18",
+    "9,17"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 139/L2",
+   "nodes_js": 439,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 64.331
+  },
+  {
+   "A_js": [
+    "11,7",
+    "12,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 15/L2",
+   "nodes_js": 430,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 73.188
+  },
+  {
+   "A_js": [
+    "16,6",
+    "16,7",
+    "16,8"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 151/L1",
+   "nodes_js": 410,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.262
+  },
+  {
+   "A_js": [
+    "16,21",
+    "17,20",
+    "17,22",
+    "18,20",
+    "18,22",
+    "19,19",
+    "19,20",
+    "19,21"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 168/L3",
+   "nodes_js": 829,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 172.087
+  },
+  {
+   "A_js": [
+    "13,16",
+    "14,16",
+    "16,1",
+    "16,2",
+    "18,1",
+    "18,2"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 17/L2",
+   "nodes_js": 462,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 41.332
+  },
+  {
+   "A_js": [
+    "10,20",
+    "10,21",
+    "7,21",
+    "8,22",
+    "9,20",
+    "9,22"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 190/L3",
+   "nodes_js": 1839,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 638.366
+  },
+  {
+   "A_js": [
+    "11,18",
+    "9,19"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 2/L2",
+   "nodes_js": 404,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 93.449
+  },
+  {
+   "A_js": [
+    "16,4",
+    "21,17"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 223/L3",
+   "nodes_js": 1676,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 374.515
+  },
+  {
+   "A_js": [
+    "14,12"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 24/L1",
+   "nodes_js": 430,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.228
+  },
+  {
+   "A_js": [
+    "12,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 26/L1",
+   "nodes_js": 372,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.863
+  },
+  {
+   "A_js": [
+    "10,5",
+    "10,7",
+    "11,4",
+    "11,5",
+    "8,6",
+    "9,5",
+    "9,7"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 261/L3",
+   "nodes_js": 5944,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1958.977
+  },
+  {
+   "A_js": [
+    "6,1",
+    "6,3"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 30/L2",
+   "nodes_js": 412,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 65.622
+  },
+  {
+   "A_js": [
+    "4,12",
+    "4,13"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 31/L2",
+   "nodes_js": 453,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 53.391
+  },
+  {
+   "A_js": [
+    "10,16",
+    "7,16",
+    "8,15",
+    "9,15",
+    "9,16",
+    "9,17"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 310/L3",
+   "nodes_js": 2573,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 987.069
+  },
+  {
+   "A_js": [
+    "13,8",
+    "18,1"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 327/L3",
+   "nodes_js": 6834,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 2171.816
+  },
+  {
+   "A_js": [
+    "14,10",
+    "14,11",
+    "16,11",
+    "17,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 33/L1",
+   "nodes_js": 446,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.155
+  },
+  {
+   "A_js": [
+    "13,10",
+    "13,8",
+    "14,10",
+    "14,7"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 33/L2",
+   "nodes_js": 450,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 51.926
+  },
+  {
+   "A_js": [
+    "12,16",
+    "14,17"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 333/L3",
+   "nodes_js": 903,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 177.099
+  },
+  {
+   "A_js": [
+    "14,1",
+    "15,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 364/L3",
+   "nodes_js": 2212,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 787.437
+  },
+  {
+   "A_js": [
+    "10,21",
+    "11,20",
+    "12,19",
+    "12,20",
+    "13,21",
+    "13,22"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 365/L3",
+   "nodes_js": 53463,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 10277.98
+  },
+  {
+   "A_js": [
+    "2,21",
+    "3,18"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 385/L3",
+   "nodes_js": 1788,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 444.004
+  },
+  {
+   "A_js": [
+    "10,16",
+    "6,14",
+    "7,14",
+    "7,15",
+    "8,15"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 414/L3",
+   "nodes_js": 8103,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 3788.258
+  },
+  {
+   "A_js": [
+    "17,4"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 43/L1",
+   "nodes_js": 376,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.482
+  },
+  {
+   "A_js": [
+    "10,9",
+    "11,10",
+    "11,9",
+    "12,10",
+    "12,11",
+    "12,9",
+    "13,11",
+    "13,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 44/L2",
+   "nodes_js": 386,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 96.16
+  },
+  {
+   "A_js": [
+    "9,18",
+    "9,20"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 45/L2",
+   "nodes_js": 426,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 93.503
+  },
+  {
+   "A_js": [
+    "10,5",
+    "11,4",
+    "9,3",
+    "9,4",
+    "9,5"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 457/L3",
+   "nodes_js": 1350,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 295.876
+  },
+  {
+   "A_js": [
+    "4,21",
+    "5,18",
+    "5,21",
+    "5,22",
+    "6,19",
+    "6,20",
+    "6,22",
+    "7,21"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 46/L2",
+   "nodes_js": 427,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 58.646
+  },
+  {
+   "A_js": [
+    "16,10",
+    "16,12",
+    "17,10",
+    "18,11",
+    "18,12",
+    "19,11",
+    "20,12"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 480/L3",
+   "nodes_js": 7878,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1105.268
+  },
+  {
+   "A_js": [
+    "10,6",
+    "11,8",
+    "12,7",
+    "12,9",
+    "14,7",
+    "15,13",
+    "9,6",
+    "9,7"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 508/L3",
+   "nodes_js": 3640,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 666.003
+  },
+  {
+   "A_js": [
+    "11,2"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 51/L1",
+   "nodes_js": 390,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.388
+  },
+  {
+   "A_js": [
+    "10,3"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 51/L2",
+   "nodes_js": 406,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 82.537
+  },
+  {
+   "A_js": [
+    "18,2"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 59/L1",
+   "nodes_js": 445,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.172
+  },
+  {
+   "A_js": [
+    "20,1",
+    "20,2",
+    "20,3",
+    "20,4",
+    "21,1",
+    "21,3",
+    "21,5",
+    "22,2"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 597/L3",
+   "nodes_js": 848,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 137.773
+  },
+  {
+   "A_js": [
+    "13,2",
+    "13,4",
+    "14,1",
+    "14,3"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 646/L3",
+   "nodes_js": 5632,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 1249.742
+  },
+  {
+   "A_js": [
+    "12,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 65/L1",
+   "nodes_js": 380,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.362
+  },
+  {
+   "A_js": [
+    "10,3",
+    "11,4"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 67/L1",
+   "nodes_js": 388,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.349
+  },
+  {
+   "A_js": [
+    "10,3",
+    "10,8",
+    "10,9",
+    "11,4",
+    "11,7",
+    "12,10",
+    "13,8",
+    "13,9"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 67/L2",
+   "nodes_js": 398,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 98.687
+  },
+  {
+   "A_js": [
+    "10,5",
+    "11,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 7/L3",
+   "nodes_js": 2327,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 543.607
+  },
+  {
+   "A_js": [
+    "15,7",
+    "16,5",
+    "16,6",
+    "16,7"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 71/L1",
+   "nodes_js": 382,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.301
+  },
+  {
+   "A_js": [
+    "14,9",
+    "15,7",
+    "16,10",
+    "16,5",
+    "16,6",
+    "16,7"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 71/L2",
+   "nodes_js": 386,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 96.095
+  },
+  {
+   "A_js": [
+    "16,15"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 80/L1",
+   "nodes_js": 407,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.374
+  },
+  {
+   "A_js": [
+    "7,13"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 82/L1",
+   "nodes_js": 389,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.263
+  },
+  {
+   "A_js": [
+    "6,12",
+    "7,13",
+    "8,11",
+    "8,13"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 82/L2",
+   "nodes_js": 391,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 101.89
+  },
+  {
+   "A_js": [
+    "10,5",
+    "10,6",
+    "11,4",
+    "11,5",
+    "12,5",
+    "12,7",
+    "9,6"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 84/L2",
+   "nodes_js": 371,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 100.662
+  },
+  {
+   "A_js": [
+    "19,18",
+    "20,19"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 86/L2",
+   "nodes_js": 412,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 98.61
+  },
+  {
+   "A_js": [
+    "14,16",
+    "16,15",
+    "17,15"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L2",
+   "id": "red/game 90/L2",
+   "nodes_js": 375,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 105.861
+  },
+  {
+   "A_js": [
+    "8,6"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 94/L1",
+   "nodes_js": 412,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.271
+  },
+  {
+   "A_js": [
+    "11,11",
+    "12,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L1",
+   "id": "red/game 99/L1",
+   "nodes_js": 327,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 0.807
+  }
+ ],
+ "seconds_max": 10277.98,
+ "status": "CAPPED"
+}

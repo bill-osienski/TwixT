@@ -1,0 +1,13 @@
+{
+ "check": "C5-freshness",
+ "exclusion_keys": 82384,
+ "exclusion_sources": {
+  "h5-tactics-corpus": 63,
+  "hard-teacher-bench-match": 1200,
+  "hard-teacher-bench-smoke": 4,
+  "tactical-corpus": 100
+ },
+ "failures": [],
+ "n": 194,
+ "status": "PASS"
+}

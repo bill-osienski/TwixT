@@ -1,0 +1,130 @@
+{
+ "card": "docs/superpowers/2026-11-25-hard-defence-diagnostic-card.md",
+ "card_sha256": "af259cc5011989ca150ff68910dfdce10110c23fcb7c17cf365e4269ccaa6703",
+ "certificates_sha256": "d761c08b534d6a03eec10babc763e205077b9e69dd40f1f15b9750b8377bd1ef",
+ "code_head": "4d5e92ed773a31036558d4cd80b270e1e9783583",
+ "elapsed_s": 28800.2,
+ "exclusions": {
+  "keys": 82384,
+  "sources": {
+   "h5-tactics-corpus": 63,
+   "hard-teacher-bench-match": 1200,
+   "hard-teacher-bench-smoke": 4,
+   "tactical-corpus": 100
+  }
+ },
+ "fixtures_sha256": "c54ace24d63acb562f696c1cbd0033c1ff0968ee4e76caf93ba336dce544fb29",
+ "game_seconds_sum": 349180.7,
+ "games_in_prefix": 20655,
+ "parameters": {
+  "bands": [
+   [
+    21,
+    39
+   ],
+   [
+    40,
+    59
+   ],
+   [
+    60,
+    560
+   ]
+  ],
+  "epsilon": 0.25,
+  "floor": 12,
+  "game_ply_cap": 400,
+  "horizons": {
+   "L1": 0,
+   "L2": 1,
+   "L3": 12
+  },
+  "max_A": 8,
+  "max_ply": 560,
+  "namespace": "hard-defence-diag/20261125",
+  "node_cap": 200000,
+  "pair_edit_budget": 12,
+  "pair_min_dist": 8,
+  "pair_near": 7,
+  "pair_quota": 32,
+  "quota": {
+   "L1": 32,
+   "L2": 32,
+   "L3": 32
+  },
+  "temperature": 50.0
+ },
+ "pool_fixtures": {
+  "black": {
+   "L1": 2661,
+   "L2": 3524,
+   "L3": 566
+  },
+  "red": {
+   "L1": 2737,
+   "L2": 3482,
+   "L3": 550
+  }
+ },
+ "pool_pairs": {
+  "black": 1,
+  "red": 0
+ },
+ "pool_path": "/Users/bill/twixt-cache/hard-defence-diag/pool-4d5e92ed.jsonl.gz",
+ "pool_sha256": "ad23e8b60782449fea2db47659b98e9e9b31a72e33ad0928d1dd022179388bf2",
+ "red_match_shortfall_ids": [],
+ "scan_classes": {
+  "CAP": 1,
+  "L1": 94002,
+  "L2": 120810,
+  "L3": 13278,
+  "NOT_WANTED": 7904,
+  "OWN_WIN": 98882,
+  "QUIET": 1335149,
+  "TERMINAL": 10022
+ },
+ "selection_rejected": {
+  "band": 0,
+  "duplicate": 0,
+  "stale": 0
+ },
+ "started_utc": "2026-11-25T20:19:41Z",
+ "status": "COMPLETED",
+ "stop": "WALL_CAP",
+ "strata": {
+  "L1 ply>=20": {
+   "black": 32,
+   "black_filled": true,
+   "red": 32,
+   "red_filled": true
+  },
+  "L2 ply>=20": {
+   "black": 32,
+   "black_filled": true,
+   "red": 32,
+   "red_filled": true
+  },
+  "L3 opening band (ply<=19)": {
+   "black": 0,
+   "black_filled": false,
+   "note": "UNFILLED by construction (card revision 2 item 5)",
+   "red": 0,
+   "red_filled": false
+  },
+  "L3 ply>=20": {
+   "black": 32,
+   "black_filled": true,
+   "red": 32,
+   "red_filled": true
+  },
+  "distant pairs (LEGAL)": {
+   "black": 1,
+   "black_filled": false,
+   "red": 0,
+   "red_filled": false
+  },
+  "red_match_shortfall": 0
+ },
+ "wall_cap_s": 28800,
+ "workers": 16
+}
