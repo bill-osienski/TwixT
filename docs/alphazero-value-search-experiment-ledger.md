@@ -337,6 +337,7 @@ knob) is not a new hypothesis.
 > **Hard defence diagnostic card REVISION 1 (`8fe3fcd5…`) after the user's review; returned for model-free build review; nothing built, generated, loaded or run (proposal note revision, 2026-11-25).** Raw logits (both orientations, one evaluation each) separated from shipped priors (float32 mean of two softmaxes, not local); the BEYOND-pair guarantee withdrawn; pairs replay-checked from the empty board (LEGAL) or labelled SYNTHETIC and reported separately. Attribution on the actual path: from ply 20 the actual first halving round (CUT) and drop-out round (ELIM-k); before ply 20 and in M4 (COUNTERFACTUAL) the visit leader and the sampler's exact probability (LEADER / SAMPLER). L2 pruning proved (Lemma 1); every accepted fixture's full reply partition re-derived by an independent JS implementation; 25% unpruned check kept as a regression check; surviving L3 replies = not refuted by forcing family F12. Pairs kept together in the cluster bootstrap. Conclusions narrowed (earliest completed Red win ply 24, forcing can start earlier; D5 = disparity on these fixtures; D4 does not isolate training data; D0 clears only the tactics tested). Deployed Hard left running; generation, loads, games, training and push held. See #234.
 > **Hard defence diagnostic: MODEL-FREE BUILD APPROVED from `80748ed9`; card REVISION 2 (`888ef012…`) records the user's clarifications before any generation (decision note, 2026-11-25).** C4's synthetic Red twin uses the shipped 90° clockwise rotation (r, c) -> (c, 23 - r) with colours swapped, Red to move, ply kept; the solver checks terminal states and immediate attacker wins before Lemma 1; JS re-derivation of every partition kept; D3b hits-both uses the same eight seed pairs on both members; PUCT LEADER misses split VISITED / UNVISITED; an empty set of filled strata is UNFILLED, never a D0 or D5' clearance. Corrections: card fact 2 said 'transposed' (the code rotates 90° CW); the opening band is UNFILLED by construction (an F12 threat needs 12 attacker pegs, so Black-to-move fixtures start at ply 21, Red-to-move at 22), so D1 can be read only on M4 (COUNTERFACTUAL); admission ply <= 560 (600-ply draw). Build parameters fixed. Caps unchanged (8 h generation and labelling, 4 h JS verification). Trained-model loads, games, training and push held. See #235.
 > **Hard defence diagnostic MODEL-FREE BUILD: generation COMPLETED, C2-JS verification CAPPED at 4 h (138 of 194 records verified, 0 disagreements, 56 unverified); the build is NOT complete and no load may be requested; returned for the user's decision (Post-closure entry 86, 2026-11-26).** Code `4d5e92ed` + `12bab583`, card `af259cc5…`. 20,655 heuristic games in the 8 h prefix (stop WALL_CAP, exit 0). Filled in both colours: L1, L2, L3 at ply >= 20, 32 Black + 32 matched Red each (Red shortfall 0). UNFILLED: opening band (0, by construction) and distant LEGAL pairs (1 Black REACHABLE, 0 Red). C1 (Python engines; its JS replay is inside C2-JS), C5, C6, C2 lemma (6,644 replies; 1,157 property moves), C3 and C4 PASS. Answerable once verified: Q1 from ply 20 (D0, D2, D2c, D4), Q2 (D5, D5'); Q3 not (D3/D3b UNFILLED); Q4 only on M4 (COUNTERFACTUAL). Deployed Hard left running; loads, games, training and push held. See #236.
+> **Hard defence diagnostic: ONE C2-JS CONTINUATION APPROVED from `3e7d4fcb`, scheduling only (decision note, 2026-11-26).** Exactly the 56 ids listed missing in the committed CAPPED record, under a separate fixed 4 h cap, with the unchanged verifier from a shared queue (interrupted L3 first, then L3, L2, L1); the fixtures, labels, certificates and the first 138 results untouched; separate evidence; both runs must cover all 194 ids exactly once with no disagreement. A cap or a disagreement stops it without retry. Loads and measurement still need separate approval. See #236.
 
 ## Historical proposal check — programme now closed
 
@@ -14334,3 +14335,40 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   answerable** (D3 and D3b UNFILLED; the local raw controls are still measured); **Q4** only on M4, labelled
   COUNTERFACTUAL (D1). Returned to the user to decide how, or whether, the 56 records are verified. Deployed Hard
   `627c8d774df838a8` left running; trained-model loads, games, training and push held. See #236.
+
+#### Decision note — Hard defence diagnostic: one continuation of C2-JS from `3e7d4fcb`, scheduling only (2026-11-26, the user's decision)
+
+- **Decision (the user):** a scheduling-only change and one continuation of C2-JS from `3e7d4fcb`.
+  - Verify exactly the 56 ids listed as `missing` in the committed CAPPED record (`checks/c2js.json`, sha256
+    `7d83644b…432e6`), under a separate fixed 4 h cap.
+  - Leave the verifier's solving logic, the fixtures, labels, certificates and the original 138 results intact.
+  - Use a shared queue: the interrupted L3 records first, then the remaining L3, L2 and L1 records. Test the queue
+    with uneven stub jobs before launch.
+  - Write separate evidence, and verify that the two runs together cover all 194 record ids exactly once, with no
+    disagreements.
+  - If the continuation caps or finds a disagreement, preserve the evidence and stop without retrying.
+  - Update the ledger and report which questions the verified fixtures can answer. Leave the deployed Hard running.
+    Model loading and measurement still need separate approval.
+- **Built (before launch):** `scripts/GPU/alphazero/hdd_c2js_continue.py`.
+  - Each record runs as its own Node process of the unchanged `tests/hdd/hdd_verify.mjs` on a one-record items
+    file (shard 0 of 1); at most 16 at once; a free slot takes the next record at once.
+  - Order: the records the first run's killed shards were working on at its cap, then L3, L2, L1, each by id.
+    Derived from the committed record, these are **8** L3 records, not the 9 listed at 02:24 in entry 86's status
+    checks: shard 15 finished `red/game 365/L3` (10,278 s) and its remaining records before the cap (exit 0). So
+    the queue is 8 interrupted L3, 13 L3, 16 L2, 19 L1.
+  - Refuses unless the first record, fixtures and certificates match their committed sha256s, the first record is
+    CAPPED with no failure, and its results and missing ids partition the 194 ids. Create-only evidence:
+    `checks/c2js_continuation.json` and `checks/c2js_combined.json`.
+  - A cap, a disagreement or a non-zero verifier exit kills the running jobs and starts nothing new.
+- **Tests (`tests/test_hdd_c2js_continue.py`, 9 pass):** uneven stub jobs (one 3 s and eleven 0.1-0.5 s jobs on 3
+  slots) each launch once, in queue order, never more than 3 at once, and the short ones finish while the long one
+  runs; the cap kills running stubs and starts nothing new; a stub disagreement and a stub crash each stop the run;
+  the order rule; the coverage check (duplicate, absent, unknown and disagreeing ids); the real queue is the 56
+  committed ids with the 8 interrupted L3 first; the verifier is byte-identical to `3e7d4fcb`'s; and the real
+  launch command, run through the queue on two already-verified L1 records into a temporary directory, reproduces
+  their committed results exactly (seconds aside).
+- **Hypothesis / why plausible / prediction on record:** None stated in advance for the continuation's running time
+  or outcome.
+- **What ran:** nothing yet (the launch follows this commit).
+- **Conclusion / status:** continuation approved and built; launch next. Deployed Hard left running; loads,
+  measurement, games, training and push held.
