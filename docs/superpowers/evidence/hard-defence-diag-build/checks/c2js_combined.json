@@ -1,0 +1,20 @@
+{
+ "check": "C2-js-combined-coverage",
+ "continuation": 50,
+ "continuation_status": "CAPPED",
+ "failures": [],
+ "first_run": 138,
+ "n": 194,
+ "nodes_js_total": 630602,
+ "status": "INCOMPLETE",
+ "unknown_ids": [],
+ "unverified": [
+  "black/game 244/L3",
+  "black/game 28/L3",
+  "black/game 462/L3",
+  "black/game 85/L3",
+  "red/game 570/L3",
+  "red/game 77/L3"
+ ],
+ "verified_more_than_once": []
+}
