@@ -1,0 +1,13 @@
+{
+ "check": "C2-js-combined-coverage-final",
+ "continuation": 50,
+ "failures": [],
+ "final": 6,
+ "first_run": 138,
+ "n": 194,
+ "prior": 188,
+ "status": "PASS",
+ "unknown_ids": [],
+ "unverified": [],
+ "verified_more_than_once": []
+}

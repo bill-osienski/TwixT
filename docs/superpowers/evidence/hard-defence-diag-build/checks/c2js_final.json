@@ -1,0 +1,1122 @@
+{
+ "check": "C2-js-final",
+ "checkpoint_sha256": {
+  "black/game 244/L3": "3b670b531acd6b3cc57247356583f0c884050b5102b62507b396c6af080f9306",
+  "black/game 28/L3": "5447a283be9db122af7bb4cecb2595b0b5f2c077fb41b27198356babbd15b312",
+  "black/game 462/L3": "4a4b0d2f5d78a64b6b2a345a34371da9e416d4407c114c09b0397c356dc745c3",
+  "black/game 85/L3": "04eb0c75c246edf749e3e41a829e185a4861a07f4e470ef58addd7f3c94da732",
+  "red/game 570/L3": "860d241dc7505b5b0e866ace9142a1a0a9e1e496456c7242d386c4d8fe28385b",
+  "red/game 77/L3": "aff75f9a92dd7409011da9d08dcde5a21e0d747a312bacbf9b967527daa387ee"
+ },
+ "driver_sha256": "66a6f0f35a7ffaef2536b0feb049b5bf921265e398e258eadadc3115cc5084ec",
+ "failures": [],
+ "heap_mb": 4096,
+ "ids": [
+  "black/game 244/L3",
+  "black/game 28/L3",
+  "black/game 462/L3",
+  "black/game 85/L3",
+  "red/game 570/L3",
+  "red/game 77/L3"
+ ],
+ "log": [
+  {
+   "end_s": 12.4,
+   "exit_code": 0,
+   "id": "red/game 570/L3",
+   "job": "meta",
+   "seq": 4,
+   "start_s": 0.0
+  },
+  {
+   "end_s": 41.2,
+   "exit_code": 0,
+   "id": "black/game 244/L3",
+   "job": "meta",
+   "seq": 0,
+   "start_s": 0.0
+  },
+  {
+   "end_s": 282.4,
+   "exit_code": 0,
+   "id": "black/game 85/L3",
+   "job": "meta",
+   "seq": 3,
+   "start_s": 0.0
+  },
+  {
+   "end_s": 505.4,
+   "exit_code": 0,
+   "id": "black/game 28/L3",
+   "job": "meta",
+   "seq": 1,
+   "start_s": 0.0
+  },
+  {
+   "end_s": 1592.7,
+   "exit_code": 0,
+   "id": "red/game 77/L3",
+   "job": "meta",
+   "seq": 5,
+   "start_s": 0.0
+  },
+  {
+   "end_s": 1683.5,
+   "exit_code": 0,
+   "id": "black/game 462/L3",
+   "job": "meta",
+   "seq": 2,
+   "start_s": 0.0
+  },
+  {
+   "end_s": 4392.9,
+   "exit_code": 0,
+   "id": "black/game 244/L3",
+   "job": "work",
+   "seq": 12,
+   "start_s": 12.4,
+   "worker": 1
+  },
+  {
+   "end_s": 4395.0,
+   "exit_code": 0,
+   "id": "black/game 244/L3",
+   "job": "work",
+   "seq": 6,
+   "start_s": 0.0,
+   "worker": 0
+  },
+  {
+   "end_s": 4395.0,
+   "exit_code": 0,
+   "id": "black/game 244/L3",
+   "job": "work",
+   "seq": 18,
+   "start_s": 4393.0,
+   "worker": 2
+  },
+  {
+   "end_s": 7578.8,
+   "exit_code": 0,
+   "id": "black/game 28/L3",
+   "job": "work",
+   "seq": 7,
+   "start_s": 0.0,
+   "worker": 0
+  },
+  {
+   "end_s": 7578.8,
+   "exit_code": 0,
+   "id": "black/game 28/L3",
+   "job": "work",
+   "seq": 19,
+   "start_s": 4395.0,
+   "worker": 2
+  },
+  {
+   "end_s": 7651.1,
+   "exit_code": 0,
+   "id": "red/game 570/L3",
+   "job": "work",
+   "seq": 22,
+   "start_s": 7578.8,
+   "worker": 2
+  },
+  {
+   "end_s": 9346.5,
+   "exit_code": 0,
+   "id": "black/game 28/L3",
+   "job": "work",
+   "seq": 13,
+   "start_s": 41.3,
+   "worker": 1
+  },
+  {
+   "end_s": 9348.6,
+   "exit_code": 0,
+   "id": "black/game 244/L3",
+   "job": "work",
+   "seq": 24,
+   "start_s": 9346.6,
+   "worker": 3
+  },
+  {
+   "end_s": 9350.7,
+   "exit_code": 0,
+   "id": "black/game 28/L3",
+   "job": "work",
+   "seq": 25,
+   "start_s": 9348.6,
+   "worker": 3
+  },
+  {
+   "end_s": 12184.6,
+   "exit_code": 0,
+   "id": "black/game 462/L3",
+   "job": "work",
+   "seq": 26,
+   "start_s": 9350.7,
+   "worker": 3
+  },
+  {
+   "end_s": 12847.7,
+   "exit_code": 0,
+   "id": "black/game 462/L3",
+   "job": "work",
+   "seq": 14,
+   "start_s": 282.5,
+   "worker": 1
+  },
+  {
+   "end_s": 12849.8,
+   "exit_code": 0,
+   "id": "red/game 570/L3",
+   "job": "work",
+   "seq": 28,
+   "start_s": 12847.8,
+   "worker": 3
+  },
+  {
+   "end_s": 15159.4,
+   "exit_code": 0,
+   "id": "black/game 462/L3",
+   "job": "work",
+   "seq": 20,
+   "start_s": 4395.0,
+   "worker": 2
+  },
+  {
+   "end_s": 15161.5,
+   "exit_code": 0,
+   "id": "black/game 244/L3",
+   "job": "work",
+   "seq": 30,
+   "start_s": 15159.5,
+   "worker": 4
+  },
+  {
+   "end_s": 15163.5,
+   "exit_code": 0,
+   "id": "black/game 28/L3",
+   "job": "work",
+   "seq": 31,
+   "start_s": 15161.5,
+   "worker": 4
+  },
+  {
+   "end_s": 15165.6,
+   "exit_code": 0,
+   "id": "black/game 462/L3",
+   "job": "work",
+   "seq": 32,
+   "start_s": 15163.6,
+   "worker": 4
+  },
+  {
+   "end_s": 15235.9,
+   "exit_code": 0,
+   "id": "red/game 570/L3",
+   "job": "work",
+   "seq": 16,
+   "start_s": 1592.8,
+   "worker": 1
+  },
+  {
+   "end_s": 15238.0,
+   "exit_code": 0,
+   "id": "red/game 570/L3",
+   "job": "work",
+   "seq": 34,
+   "start_s": 15235.9,
+   "worker": 4
+  },
+  {
+   "end_s": 15711.0,
+   "exit_code": 0,
+   "id": "black/game 462/L3",
+   "job": "work",
+   "seq": 8,
+   "start_s": 0.0,
+   "worker": 0
+  },
+  {
+   "end_s": 15713.1,
+   "exit_code": 0,
+   "id": "black/game 244/L3",
+   "job": "work",
+   "seq": 36,
+   "start_s": 15711.1,
+   "worker": 5
+  },
+  {
+   "end_s": 15715.2,
+   "exit_code": 0,
+   "id": "black/game 28/L3",
+   "job": "work",
+   "seq": 37,
+   "start_s": 15713.2,
+   "worker": 5
+  },
+  {
+   "end_s": 15717.2,
+   "exit_code": 0,
+   "id": "black/game 462/L3",
+   "job": "work",
+   "seq": 38,
+   "start_s": 15715.2,
+   "worker": 5
+  },
+  {
+   "end_s": 16674.0,
+   "exit_code": 0,
+   "id": "black/game 85/L3",
+   "job": "work",
+   "seq": 9,
+   "start_s": 0.0,
+   "worker": 0
+  },
+  {
+   "end_s": 16674.0,
+   "exit_code": 0,
+   "id": "black/game 85/L3",
+   "job": "work",
+   "seq": 21,
+   "start_s": 7578.8,
+   "worker": 2
+  },
+  {
+   "end_s": 16676.1,
+   "exit_code": 0,
+   "id": "red/game 570/L3",
+   "job": "work",
+   "seq": 40,
+   "start_s": 16674.1,
+   "worker": 5
+  },
+  {
+   "end_s": 16678.2,
+   "exit_code": 0,
+   "id": "black/game 244/L3",
+   "job": "work",
+   "seq": 42,
+   "start_s": 16676.1,
+   "worker": 6
+  },
+  {
+   "end_s": 16680.2,
+   "exit_code": 0,
+   "id": "black/game 28/L3",
+   "job": "work",
+   "seq": 43,
+   "start_s": 16678.2,
+   "worker": 6
+  },
+  {
+   "end_s": 16682.3,
+   "exit_code": 0,
+   "id": "black/game 462/L3",
+   "job": "work",
+   "seq": 44,
+   "start_s": 16680.3,
+   "worker": 6
+  },
+  {
+   "end_s": 16684.4,
+   "exit_code": 0,
+   "id": "black/game 85/L3",
+   "job": "work",
+   "seq": 45,
+   "start_s": 16682.4,
+   "worker": 6
+  },
+  {
+   "end_s": 16686.4,
+   "exit_code": 0,
+   "id": "black/game 85/L3",
+   "job": "work",
+   "seq": 15,
+   "start_s": 505.4,
+   "worker": 1
+  },
+  {
+   "end_s": 16686.4,
+   "exit_code": 0,
+   "id": "red/game 570/L3",
+   "job": "work",
+   "seq": 46,
+   "start_s": 16684.4,
+   "worker": 6
+  },
+  {
+   "end_s": 16688.5,
+   "exit_code": 0,
+   "id": "black/game 244/L3",
+   "job": "work",
+   "seq": 48,
+   "start_s": 16686.5,
+   "worker": 7
+  },
+  {
+   "end_s": 16690.6,
+   "exit_code": 0,
+   "id": "black/game 28/L3",
+   "job": "work",
+   "seq": 49,
+   "start_s": 16688.6,
+   "worker": 7
+  },
+  {
+   "end_s": 16692.6,
+   "exit_code": 0,
+   "id": "black/game 462/L3",
+   "job": "work",
+   "seq": 50,
+   "start_s": 16690.6,
+   "worker": 7
+  },
+  {
+   "end_s": 16694.7,
+   "exit_code": 0,
+   "id": "black/game 85/L3",
+   "job": "work",
+   "seq": 51,
+   "start_s": 16692.7,
+   "worker": 7
+  },
+  {
+   "end_s": 16696.8,
+   "exit_code": 0,
+   "id": "red/game 570/L3",
+   "job": "work",
+   "seq": 52,
+   "start_s": 16694.8,
+   "worker": 7
+  },
+  {
+   "end_s": 16715.4,
+   "exit_code": 0,
+   "id": "black/game 85/L3",
+   "job": "work",
+   "seq": 39,
+   "start_s": 15717.3,
+   "worker": 5
+  },
+  {
+   "end_s": 16975.9,
+   "exit_code": 0,
+   "id": "black/game 85/L3",
+   "job": "work",
+   "seq": 33,
+   "start_s": 15165.7,
+   "worker": 4
+  },
+  {
+   "end_s": 16978.0,
+   "exit_code": 0,
+   "id": "black/game 85/L3",
+   "job": "work",
+   "seq": 27,
+   "start_s": 12184.6,
+   "worker": 3
+  },
+  {
+   "end_s": 17933.2,
+   "exit_code": 0,
+   "id": "red/game 77/L3",
+   "job": "work",
+   "seq": 17,
+   "start_s": 1683.6,
+   "worker": 1
+  },
+  {
+   "end_s": 17935.3,
+   "exit_code": 0,
+   "id": "red/game 77/L3",
+   "job": "work",
+   "seq": 35,
+   "start_s": 15238.1,
+   "worker": 4
+  },
+  {
+   "end_s": 18217.8,
+   "exit_code": 0,
+   "id": "red/game 77/L3",
+   "job": "work",
+   "seq": 47,
+   "start_s": 16686.5,
+   "worker": 6
+  },
+  {
+   "end_s": 18252.5,
+   "exit_code": 0,
+   "id": "red/game 77/L3",
+   "job": "work",
+   "seq": 41,
+   "start_s": 16674.1,
+   "worker": 5
+  },
+  {
+   "end_s": 18252.5,
+   "exit_code": 0,
+   "id": "red/game 77/L3",
+   "job": "work",
+   "seq": 53,
+   "start_s": 16696.8,
+   "worker": 7
+  },
+  {
+   "end_s": 18528.9,
+   "exit_code": 0,
+   "id": "red/game 77/L3",
+   "job": "work",
+   "seq": 23,
+   "start_s": 7651.1,
+   "worker": 2
+  },
+  {
+   "end_s": 21900.2,
+   "exit_code": 0,
+   "id": "red/game 77/L3",
+   "job": "work",
+   "seq": 29,
+   "start_s": 12849.8,
+   "worker": 3
+  },
+  {
+   "end_s": 23560.2,
+   "exit_code": 0,
+   "id": "red/game 570/L3",
+   "job": "work",
+   "seq": 10,
+   "start_s": 0.0,
+   "worker": 0
+  },
+  {
+   "end_s": 30945.9,
+   "exit_code": 0,
+   "id": "red/game 77/L3",
+   "job": "work",
+   "seq": 11,
+   "start_s": 0.0,
+   "worker": 0
+  }
+ ],
+ "n": 6,
+ "pins": {
+  "certificates.json.gz": "d761c08b534d6a03eec10babc763e205077b9e69dd40f1f15b9750b8377bd1ef",
+  "checks/c2js.json": "7d83644b82e5531a8463a518deb697563fc507d360f8e505bd1732542018a00d",
+  "checks/c2js_combined.json": "8719e6feae396298e04cc79f9996474a18613e137c24407f480044bfa0e8ee63",
+  "checks/c2js_continuation.json": "2143f677d1438e20970008a37b49e5ecadfb19f2241a8852f001bf019eee1380",
+  "fixtures.json": "c54ace24d63acb562f696c1cbd0033c1ff0968ee4e76caf93ba336dce544fb29"
+ },
+ "replies": {
+  "black/game 244/L3": {
+   "lost": 412,
+   "n": 419,
+   "seconds_max": 1499.861,
+   "seconds_total": 8771.4,
+   "slowest": [
+    {
+     "cert": true,
+     "i": 72,
+     "id": "black/game 244/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      5,
+      2
+     ],
+     "nodes": 4170,
+     "seconds": 1499.861,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 0
+    },
+    {
+     "cert": true,
+     "i": 100,
+     "id": "black/game 244/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      6,
+      9
+     ],
+     "nodes": 2676,
+     "seconds": 579.972,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 1
+    },
+    {
+     "cert": true,
+     "i": 118,
+     "id": "black/game 244/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      7,
+      9
+     ],
+     "nodes": 4336,
+     "seconds": 566.507,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 0
+    },
+    {
+     "cert": true,
+     "i": 99,
+     "id": "black/game 244/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      6,
+      8
+     ],
+     "nodes": 1345,
+     "seconds": 387.182,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 1
+    },
+    {
+     "cert": true,
+     "i": 120,
+     "id": "black/game 244/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      7,
+      11
+     ],
+     "nodes": 1852,
+     "seconds": 361.551,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 1
+    }
+   ]
+  },
+  "black/game 28/L3": {
+   "lost": 413,
+   "n": 416,
+   "seconds_max": 4136.422,
+   "seconds_total": 20061.1,
+   "slowest": [
+    {
+     "cert": true,
+     "i": 222,
+     "id": "black/game 28/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      12,
+      6
+     ],
+     "nodes": 11676,
+     "seconds": 4136.422,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 1
+    },
+    {
+     "cert": null,
+     "i": 206,
+     "id": "black/game 28/L3",
+     "kind": "reply",
+     "lost": false,
+     "move": [
+      11,
+      8
+     ],
+     "nodes": 11346,
+     "seconds": 3973.807,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 0
+    },
+    {
+     "cert": true,
+     "i": 204,
+     "id": "black/game 28/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      11,
+      6
+     ],
+     "nodes": 9074,
+     "seconds": 3521.353,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 1
+    },
+    {
+     "cert": true,
+     "i": 223,
+     "id": "black/game 28/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      12,
+      7
+     ],
+     "nodes": 6092,
+     "seconds": 1964.618,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 2
+    },
+    {
+     "cert": true,
+     "i": 207,
+     "id": "black/game 28/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      11,
+      9
+     ],
+     "nodes": 3234,
+     "seconds": 1188.604,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 2
+    }
+   ]
+  },
+  "black/game 462/L3": {
+   "lost": 410,
+   "n": 412,
+   "seconds_max": 10762.589,
+   "seconds_total": 41867.1,
+   "slowest": [
+    {
+     "cert": true,
+     "i": 222,
+     "id": "black/game 462/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      13,
+      3
+     ],
+     "nodes": 37927,
+     "seconds": 10762.589,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 2
+    },
+    {
+     "cert": true,
+     "i": 249,
+     "id": "black/game 462/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      14,
+      7
+     ],
+     "nodes": 23230,
+     "seconds": 6391.116,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 0
+    },
+    {
+     "cert": true,
+     "i": 223,
+     "id": "black/game 462/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      13,
+      4
+     ],
+     "nodes": 14338,
+     "seconds": 4839.728,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 0
+    },
+    {
+     "cert": true,
+     "i": 248,
+     "id": "black/game 462/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      14,
+      6
+     ],
+     "nodes": 20168,
+     "seconds": 4628.297,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 1
+    },
+    {
+     "cert": true,
+     "i": 250,
+     "id": "black/game 462/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      14,
+      8
+     ],
+     "nodes": 8679,
+     "seconds": 2098.571,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 3
+    }
+   ]
+  },
+  "black/game 85/L3": {
+   "lost": 401,
+   "n": 404,
+   "seconds_max": 345.378,
+   "seconds_total": 49545.5,
+   "slowest": [
+    {
+     "cert": true,
+     "i": 314,
+     "id": "black/game 85/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      18,
+      7
+     ],
+     "nodes": 1009,
+     "seconds": 345.378,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 4
+    },
+    {
+     "cert": true,
+     "i": 182,
+     "id": "black/game 85/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      11,
+      12
+     ],
+     "nodes": 1129,
+     "seconds": 336.877,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 5
+    },
+    {
+     "cert": true,
+     "i": 356,
+     "id": "black/game 85/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      20,
+      7
+     ],
+     "nodes": 1023,
+     "seconds": 323.314,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 3
+    },
+    {
+     "cert": true,
+     "i": 181,
+     "id": "black/game 85/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      11,
+      10
+     ],
+     "nodes": 1117,
+     "seconds": 321.56,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 3
+    },
+    {
+     "cert": true,
+     "i": 0,
+     "id": "black/game 85/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      1,
+      0
+     ],
+     "nodes": 963,
+     "seconds": 295.939,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 0
+    }
+   ]
+  },
+  "red/game 570/L3": {
+   "lost": 443,
+   "n": 445,
+   "seconds_max": 23414.125,
+   "seconds_total": 37270.1,
+   "slowest": [
+    {
+     "cert": true,
+     "i": 291,
+     "id": "red/game 570/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      15,
+      11
+     ],
+     "nodes": 105605,
+     "seconds": 23414.125,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 0
+    },
+    {
+     "cert": true,
+     "i": 328,
+     "id": "red/game 570/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      17,
+      12
+     ],
+     "nodes": 57822,
+     "seconds": 13357.583,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 1
+    },
+    {
+     "cert": true,
+     "i": 292,
+     "id": "red/game 570/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      15,
+      12
+     ],
+     "nodes": 1275,
+     "seconds": 254.713,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 1
+    },
+    {
+     "cert": true,
+     "i": 0,
+     "id": "red/game 570/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      0,
+      1
+     ],
+     "nodes": 128,
+     "seconds": 10.854,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 0
+    },
+    {
+     "cert": true,
+     "i": 330,
+     "id": "red/game 570/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      17,
+      14
+     ],
+     "nodes": 128,
+     "seconds": 10.612,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 2
+    }
+   ]
+  },
+  "red/game 77/L3": {
+   "lost": 404,
+   "n": 409,
+   "seconds_max": 15504.239,
+   "seconds_total": 74477.5,
+   "slowest": [
+    {
+     "cert": null,
+     "i": 263,
+     "id": "red/game 77/L3",
+     "kind": "reply",
+     "lost": false,
+     "move": [
+      15,
+      11
+     ],
+     "nodes": 55726,
+     "seconds": 15504.239,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 0
+    },
+    {
+     "cert": true,
+     "i": 213,
+     "id": "red/game 77/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      12,
+      12
+     ],
+     "nodes": 34331,
+     "seconds": 12175.253,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 0
+    },
+    {
+     "cert": true,
+     "i": 233,
+     "id": "red/game 77/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      13,
+      13
+     ],
+     "nodes": 33489,
+     "seconds": 10875.739,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 2
+    },
+    {
+     "cert": null,
+     "i": 232,
+     "id": "red/game 77/L3",
+     "kind": "reply",
+     "lost": false,
+     "move": [
+      13,
+      12
+     ],
+     "nodes": 28546,
+     "seconds": 8752.566,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 1
+    },
+    {
+     "cert": true,
+     "i": 265,
+     "id": "red/game 77/L3",
+     "kind": "reply",
+     "lost": true,
+     "move": [
+      15,
+      13
+     ],
+     "nodes": 19264,
+     "seconds": 6329.793,
+     "verifier_sha": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+     "worker": 3
+    }
+   ]
+  }
+ },
+ "reset_heap_mb": 1536,
+ "results": [
+  {
+   "A_js": [
+    "10,13",
+    "11,13",
+    "11,15",
+    "12,13",
+    "12,14",
+    "12,15",
+    "9,16"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 244/L3",
+   "nodes_js": 55724,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 8810.532999999996
+  },
+  {
+   "A_js": [
+    "10,8",
+    "11,7",
+    "11,8"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 28/L3",
+   "nodes_js": 59921,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 20565.13700000005
+  },
+  {
+   "A_js": [
+    "13,9",
+    "15,10"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 462/L3",
+   "nodes_js": 155301,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 43550.13199999996
+  },
+  {
+   "A_js": [
+    "10,13",
+    "12,13",
+    "15,14"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "black/game 85/L3",
+   "nodes_js": 163209,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 49826.68800000005
+  },
+  {
+   "A_js": [
+    "17,13",
+    "17,3"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 570/L3",
+   "nodes_js": 166920,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 37280.92300000008
+  },
+  {
+   "A_js": [
+    "13,11",
+    "13,12",
+    "14,13",
+    "15,11",
+    "15,12"
+   ],
+   "certs_bad": 0,
+   "certs_ok": true,
+   "class_js": "L3",
+   "id": "red/game 77/L3",
+   "nodes_js": 242436,
+   "partition_equal": true,
+   "replay_ok": true,
+   "seconds": 76068.84600000008
+  }
+ ],
+ "segments": [
+  {
+   "elapsed_s": 30945.9,
+   "killed": [],
+   "resume": false,
+   "status": "DONE",
+   "stop_detail": null
+  }
+ ],
+ "slots": 12,
+ "status": "PASS",
+ "verifier_sha256": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+ "workers": 8
+}
