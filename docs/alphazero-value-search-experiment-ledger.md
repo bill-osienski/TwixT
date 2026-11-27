@@ -339,6 +339,7 @@ knob) is not a new hypothesis.
 > **Hard defence diagnostic MODEL-FREE BUILD: generation COMPLETED, C2-JS verification CAPPED at 4 h (138 of 194 records verified, 0 disagreements, 56 unverified); the build is NOT complete and no load may be requested; returned for the user's decision (Post-closure entry 86, 2026-11-26).** Code `4d5e92ed` + `12bab583`, card `af259cc5…`. 20,655 heuristic games in the 8 h prefix (stop WALL_CAP, exit 0). Filled in both colours: L1, L2, L3 at ply >= 20, 32 Black + 32 matched Red each (Red shortfall 0). UNFILLED: opening band (0, by construction) and distant LEGAL pairs (1 Black REACHABLE, 0 Red). C1 (Python engines; its JS replay is inside C2-JS), C5, C6, C2 lemma (6,644 replies; 1,157 property moves), C3 and C4 PASS. Answerable once verified: Q1 from ply 20 (D0, D2, D2c, D4), Q2 (D5, D5'); Q3 not (D3/D3b UNFILLED); Q4 only on M4 (COUNTERFACTUAL). Deployed Hard left running; loads, games, training and push held. See #236.
 > **Hard defence diagnostic: ONE C2-JS CONTINUATION APPROVED from `3e7d4fcb`, scheduling only (decision note, 2026-11-26).** Exactly the 56 ids listed missing in the committed CAPPED record, under a separate fixed 4 h cap, with the unchanged verifier from a shared queue (interrupted L3 first, then L3, L2, L1); the fixtures, labels, certificates and the first 138 results untouched; separate evidence; both runs must cover all 194 ids exactly once with no disagreement. A cap or a disagreement stops it without retry. Loads and measurement still need separate approval. See #236.
 > **Hard defence diagnostic C2-JS CONTINUATION CAPPED at its 4 h cap: 50 of the 56 verified, 0 disagreements; both runs together 188 of 194 records verified exactly once, 6 L3 unverified; build still NOT complete; returned for the user's decision (Post-closure entry 87, 2026-11-26).** Code `ef53cd2d`, unchanged verifier. Fully verified: L1 and L2 in both colours (32 + 32 each), the pair's two members. L3: Black 28 of 32 (games 244, 28, 462, 85 unverified), Red 30 of 32 (77, 570); without the 6 and their matched partners, L3 would be 26 Black + 26 matched Red. Not retried; no load requested. Deployed Hard left running. See #237.
+> **Hard defence diagnostic: C2-JS COMPLETION APPROVED for exactly the six unverified L3 records, with no wall cap and resumable checkpoints at completed root replies; card REVISION 3 (`147f0416…`) (decision note, 2026-11-27).** The fixtures, labels, certificates and the 188 completed results are not touched; the solver's logic and acceptance criteria are unchanged (the verifier gains one export line). Stops on a disagreement, a crash, a stall (CPU time not advancing for 10 min) or free memory below 10%, without retry. All 194 ids must then be covered exactly once with no disagreement. Measurement still needs separate approval. Deployed Hard left running. See #238.
 
 ## Historical proposal check — programme now closed
 
@@ -2209,6 +2210,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 235. **The Hard defence diagnostic, model-free build (approved 2026-11-25, card revision 2).** In addition to #233-#234, do **not**: describe Black's canonical input as a transpose (it is a 90° clockwise rotation); seek, relax or substitute an opening-band stratum (it is empty by construction under L1-L3) or read D1 from anything but M4, labelled COUNTERFACTUAL; apply Lemma 1 at a node before its terminal and immediate-win checks; clear D0 or D5' over an empty set of filled strata; compute D3b with different seeds on the two members of a pair; change the generator, the ply bands, the selection order or the pair budget after generation starts; raise the 8 h or 4 h caps or retry a capped stage automatically; or request a measurement run before reporting which strata filled and which questions they can answer.
 236. **The Hard defence diagnostic build: C2-JS CAPPED (2026-11-26, entry 86).** In addition to #233-#235, do **not**: request a measurement load, or report a miss rate or rule, while any accepted fixture's partition is unverified by the independent JS (C2 requires every one); treat the 138 verified records as a sample that licenses the other 56; re-run C2-JS, raise its 4 h cap, change the JS checker's algorithm or its work scheduling, or drop the 56 unverified fixtures (or re-select replacements from the pool) without the user's approval; regenerate, top up or re-select the fixtures (the 8 h prefix is spent and the selection frozen); seek more distant pairs to fill Q3 from this pool; or push.
 237. **The Hard defence diagnostic C2-JS continuation is spent: CAPPED (2026-11-26, entry 87).** In addition to #233-#236, do **not**: run C2-JS again on the 6 unverified L3 records, raise either 4 h cap, or start another continuation without the user's approval; treat the 6 as verified because 188 others agreed, or because 3 of the 8 interrupted records finished; drop the 6 (and their matched partners), measure L3 on a reduced set, or treat L3 as UNFILLED without the user's approval and a card amendment that records the possible bias (the dropped records are the hardest to verify, and could be the hardest to defend); request a model load while any accepted fixture is unverified; or push.
+238. **The Hard defence diagnostic C2-JS completion (approved 2026-11-27, card revision 3).** In addition to #233-#237, do **not**: run it on any record but the six, or rerun any of the 188 verified records; change the verifier's logic (only the appended export line is allowed), the acceptance criteria, the fixtures, labels or certificates; assemble a record's result from incomplete checkpoints, or mix checkpoint lines from another verifier sha; resume automatically after a disagreement, crash, stall or memory stop (each needs the user's approval); treat a STALL as a slow reply without checking its CPU time; declare C2 complete unless all 194 ids are covered exactly once with no disagreement; request a measurement load before the user approves it; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -14420,3 +14422,57 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   - Q3: not answerable (one pair). Q4: M4 only (COUNTERFACTUAL).
   Returned to the user. Deployed Hard `627c8d774df838a8` left running; loads, measurement, games, training and push
   held. See #237.
+
+#### Decision note — Hard defence diagnostic: finish C2-JS on the six remaining L3 records, no wall cap, resumable checkpoints (2026-11-27, the user's decision)
+
+- **Decision (the user, 2026-11-27):** finish the independent JavaScript verification of exactly the six remaining
+  L3 fixtures (`black/game 244/L3`, `black/game 28/L3`, `black/game 462/L3`, `black/game 85/L3`,
+  `red/game 570/L3`, `red/game 77/L3`). Keep the frozen fixtures, labels, certificates and all 188 completed
+  results. Keep the solver's logic and acceptance criteria unchanged. Amend the card and ledger to replace the
+  4 h cap for these six. Add resumable checkpoints at completed root replies, and test that interrupting and
+  resuming gives the same full reply partition and certificate verdict as an uninterrupted run. Monitor progress
+  and resource use, and surface a genuine stall or failure. Run to completion, then verify that all 194 fixture
+  ids are covered exactly once with no disagreements. Keep the deployed Hard running; return for separate
+  measurement approval.
+- **Superseded instruction.** Earlier the same day the user asked for a card amendment restricting the formal
+  diagnostic to the verified L1 and L2 fixtures, with L3 reported descriptively as worst-case bounds. This decision
+  replaced it before anything for it was written; nothing of that amendment was built.
+- **Card revision 3** (`docs/superpowers/2026-11-25-hard-defence-diagnostic-card.md`, sha256
+  `147f0416ff4989dbe30934e8affdf4798ff6a76e13cab4c68c823dcc7e151dac`), items 11-14: the 4 h C2-JS cap is
+  replaced for the six by no wall cap. Checkpoints come at completed root replies. Monitoring and the four stops
+  are defined, and completion requires coverage of all 194 ids.
+- **Method** (code in this commit):
+  - `tests/hdd/hdd_verify.mjs`: its `3e7d4fcb` bytes plus one appended line exporting `Search`, `certOk`,
+    `HORIZON` and `OTHER`; no logic changed. The continuation test that pinned it byte for byte now pins exactly
+    those bytes plus that line.
+  - `tests/hdd/hdd_verify_resume.mjs`: per record, a `meta` unit (replay and class, as `verifyItem`) and workers
+    that claim root replies one at a time with exclusive claim files. Each reply is decided as `partition()`
+    decides it; a reply in the stored L has its certificate replayed as `verifyItem` does it. Each completed reply
+    gets one fsynced line. A torn last line is cut, stale claims are released before a resume, and lines from
+    another verifier sha are refused. `finish` assembles `verifyItem`'s fields only when every legal reply has a
+    verdict.
+  - Why resuming is exact: `Search`'s tables and killers affect order and node counts only, never a verdict.
+  - `scripts/GPU/alphazero/hdd_c2js_finish.py`: refuses unless the fixtures, certificates and the three C2-JS
+    records match their committed sha256s, the verifier is exactly base plus export line, and the combined record
+    lists exactly the six. It runs 12 Node processes (heap 4,096 MB; `Search` dropped between replies above
+    1,536 MB): meta units first, then 8 workers per record, round-robin.
+  - Status every 60 s: replies per record, slowest reply, per-process CPU and RSS, free memory.
+  - Stops: DISAGREEMENT, CRASH, STALL (CPU time still for 600 s) and MEMORY (free below 10%). No retry; a resume
+    (`--resume`, new worker numbers) needs the user's approval.
+  - Evidence, create-only: `checks/c2js_final.json` and `checks/c2js_combined_final.json` (all 194 exactly once,
+    no disagreement).
+- **Tests** (`tests/test_hdd_c2js_finish.py`, model-free, temporary directories only; real records the committed
+  runs already verified):
+  - An uninterrupted single worker reproduces the committed result, node count included (`red/game 17/L2`,
+    `black/game 6/L3`).
+  - Three workers SIGKILLed mid-run, with a torn line appended, released and resumed, give the same partition and
+    certificate verdict.
+  - Repeated stop-and-resume with a fresh `Search` before every reply gives the same result.
+  - `finish` refuses incomplete records and disagreeing duplicates; a line from another verifier is refused.
+  - Stop rules on stub jobs (crash, stall, busy-is-not-stall, memory), a tampered label stops as DISAGREEMENT, and
+    the real launch path reproduces a verified L2 record.
+- **Prediction on record (mine, before the run; low confidence):** all six agree with the Python labels, as all
+  188 did. Each record finishes within 24 h wall with 12 processes; the slowest single root reply takes several
+  hours.
+- **Status:** approved; code, tests, card revision 3 and this note committed before launch. Deployed Hard
+  `627c8d774df838a8` left running; trained-model loads, measurement, games, training and push held. See #238.

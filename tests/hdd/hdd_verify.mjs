@@ -325,3 +325,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   fs.closeSync(fd);
 }
+
+// C2-JS completion (card revision 3): exported for the checkpointing driver hdd_verify_resume.mjs; no logic changed.
+export { Search, certOk, HORIZON, OTHER };

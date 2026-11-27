@@ -136,7 +136,9 @@ def test_THE_REAL_QUEUE_IS_THE_56_COMMITTED_MISSING_IDS_INTERRUPTED_L3_FIRST():
 def test_THE_VERIFIER_IS_UNCHANGED_SINCE_THE_FIRST_RUN():
     blob = subprocess.run(["git", "show", "3e7d4fcb:tests/hdd/hdd_verify.mjs"], cwd=C.ROOT, capture_output=True,
                           check=True).stdout
-    assert hashlib.sha256(blob).digest() == hashlib.sha256(Q.VERIFIER.read_bytes()).digest()
+    # Card revision 3 (2026-11-27) appended one export line for the checkpointing driver; nothing else changed.
+    from scripts.GPU.alphazero import hdd_c2js_finish as FIN
+    assert Q.VERIFIER.read_bytes() == blob + FIN.EXPORT_SUFFIX
 
 
 def test_THE_REAL_COMMAND_PATH_ON_TWO_ALREADY_VERIFIED_L1_RECORDS(tmp_path):

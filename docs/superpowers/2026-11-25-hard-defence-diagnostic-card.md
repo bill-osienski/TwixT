@@ -1,4 +1,4 @@
-# HARD DEFENCE DIAGNOSTIC — WHERE DOES HARD LOSE VERIFIED DEFENSIVE REPLIES? — CARD (revision 2)
+# HARD DEFENCE DIAGNOSTIC — WHERE DOES HARD LOSE VERIFIED DEFENSIVE REPLIES? — CARD (revision 3)
 
 **Written 2026-11-25. Model-free build APPROVED from revision 1 (`80748ed9`), with the clarifications below.**
 Generation, labelling, C1–C7 and the analyser may run (CPU, no trained weights). No model load, search of Hard,
@@ -91,6 +91,52 @@ before generation).*
     - Components are cached per colour.
     - When L3 is already taken in a game, the 12-move search is skipped for later positions; this leaves the first
       L1 and L2 positions unchanged.
+
+**Revision 3 (the user's decision, 2026-11-27; recorded before the six are run).** Revision 2 was `af259cc5…`
+(commit `4d5e92ed`). Two C2-JS runs, each capped at 4 h (ledger entries 86 and 87), verified 188 of the 194 record
+ids with 0 disagreements. The six still unverified are all L3: `black/game 244/L3`, `black/game 28/L3`,
+`black/game 462/L3`, `black/game 85/L3`, `red/game 570/L3` and `red/game 77/L3`.
+
+11. **Finish C2 on exactly these six, with no wall cap.**
+    - For these six only, the 4 h C2-JS cap (§7, §10) is replaced: the run goes to completion.
+    - The frozen fixtures, labels and certificates, and the 188 completed results, are not touched.
+    - The solver's logic and the acceptance criteria are unchanged. A record is verified iff its JS replay matches
+      the stored pegs and links, the JS class equals the stored class, the JS partition (L, A) equals the stored
+      one, and every certificate in L replays (`hdd_verify.mjs` `verifyItem`).
+12. **Resumable checkpoints at completed root replies** (`tests/hdd/hdd_verify_resume.mjs`).
+    - The verifier `tests/hdd/hdd_verify.mjs` keeps its `3e7d4fcb` bytes plus one appended line exporting `Search`,
+      `certOk`, `HORIZON` and `OTHER`. The driver imports the verifier's own functions.
+    - Each record runs as one `meta` unit (replay and class, as `verifyItem`) and a set of workers that claim its
+      legal root replies one at a time (an exclusive claim file per reply). Each reply is decided exactly as
+      `partition()` decides it, and, if it is in the stored L, its certificate is replayed exactly as `verifyItem`
+      replays it. One fsynced checkpoint line is written per completed reply.
+    - `Search` is exact: its transposition tables and killer moves change only the move order and the node count,
+      never a reply's verdict. So a resumed worker, which starts a fresh `Search`, decides each reply the same way.
+      Only the reported node count and seconds can differ from an uninterrupted single-process run.
+    - A record's result is assembled only when every legal root reply has exactly one checkpointed verdict (or
+      agreeing duplicates) and the meta unit is done. A line from another verifier sha is refused.
+    - Tests (`tests/test_hdd_c2js_finish.py`), on records the committed runs already verified, into temporary
+      directories: an uninterrupted single worker reproduces the committed result, node count included; workers
+      SIGKILLed mid-run, with a torn line appended, then resumed, give the same partition and certificate verdict;
+      so do repeated stop-and-resume with a fresh `Search` before every reply.
+13. **Monitoring and stops.**
+    - Shared queue of 12 Node processes (heap limit 4,096 MB; a worker drops its `Search` between replies above
+      1,536 MB of heap). Meta units first, then eight workers per record, round-robin over the records. A worker
+      exits when its record has no unclaimed reply left, freeing its slot for another record.
+    - Progress (replies decided per record, the slowest reply) and resource use (per-process CPU time and RSS,
+      system free memory) are written every 60 s.
+    - The run stops on any of these, killing running jobs and starting nothing new, with the checkpoints kept:
+      - **DISAGREEMENT**: a checkpointed verdict differs from the stored label, or a certificate fails;
+      - **CRASH**: a job exits non-zero;
+      - **STALL**: a live job's CPU time does not advance for 10 minutes;
+      - **MEMORY**: system free memory below 10%.
+    - A stop is reported to the user and is not retried automatically. Resuming from the checkpoints after a stop
+      needs the user's approval. A disagreement stops the build (§4 C2).
+14. **Completion.**
+    - Create-only evidence: `checks/c2js_final.json` (this run) and `checks/c2js_combined_final.json`.
+    - The three runs together must cover all 194 record ids exactly once, with no disagreement. Only then is C2
+      complete.
+    - The measurement (§5) still needs its own approval. §6 is unchanged, and L3 stays a full stratum.
 
 ---
 
