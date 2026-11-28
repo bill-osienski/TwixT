@@ -1,0 +1,21 @@
+{
+ "schema": "hard-defence-diag-measure-timing/1",
+ "rule": "P = startup + load + (194 + 10) x t_M1 + (1552 + 80) x t_shipped + (1536 + 80) x t_M4, t the smoke means; LAUNCH_OK iff 1.5 P <= 14400 s",
+ "startup_seconds": 0.7945932920000001,
+ "load_seconds": 0.014689166999999998,
+ "mean_seconds": {
+  "m1": 0.023982283299996753,
+  "shipped": 1.2878988707875,
+  "m4": 1.4171289406125018
+ },
+ "counts": {
+  "m1": 204,
+  "shipped": 1632,
+  "m4": 1616
+ },
+ "projection_s": 4397.632993407203,
+ "launch_estimate_s": 6596.449490110805,
+ "run_cap_s": 14400,
+ "verdict": "LAUNCH_OK",
+ "reasons": []
+}
