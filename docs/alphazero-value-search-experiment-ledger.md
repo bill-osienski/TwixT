@@ -342,6 +342,7 @@ knob) is not a new hypothesis.
 > **Hard defence diagnostic: C2-JS COMPLETION APPROVED for exactly the six unverified L3 records, with no wall cap and resumable checkpoints at completed root replies; card REVISION 3 (`147f0416…`) (decision note, 2026-11-27).** The fixtures, labels, certificates and the 188 completed results are not touched; the solver's logic and acceptance criteria are unchanged (the verifier gains one export line). Stops on a disagreement, a crash, a stall (CPU time not advancing for 10 min) or free memory below 10%, without retry. All 194 ids must then be covered exactly once with no disagreement. Measurement still needs separate approval. Deployed Hard left running. See #238.
 > **Hard defence diagnostic C2-JS COMPLETED: the six remaining L3 records verified with 0 disagreements; all 194 record ids verified exactly once across the three runs; the model-free build is COMPLETE; returned for separate measurement approval (Post-closure entry 88, 2026-11-27).** Code `47a13ed9`, card revision 3; one segment, no stop, no resume; 8.60 h wall with 12 processes; slowest single root reply 23,414 s (`red/game 570/L3`). Every stratum (L1, L2, L3 at ply >= 20; 32 Black + 32 matched Red) is filled and verified. Answerable: Q1 from ply 20 (D0, D2, D2c, D4), Q2 (D5, D5'); Q3 not (D3/D3b UNFILLED, one pair); Q4 only on M4 (COUNTERFACTUAL). Deployed Hard left running; loads, measurement, games, training and push held. See #239.
 > **Hard defence diagnostic: MEASUREMENT TOOLING BUILT, NOT RUN; card REVISION 4 (`28a5c48f…`) (decision note, 2026-11-27).** From `f070417b`: driver `tests/hdd/hdd_measure.mjs`, its timing rule, and the smoke and run wrappers (derived from the benchmark's). Before any weights load, the driver verifies the gate, card, frozen analyser, fixtures, certificates, the three C2-JS records and the combined final record (coverage recomputed: 194 ids exactly once), every position's replay, and the deployed Hard pin `627c8d774df838a8` (manifest and both artifact hashes). The full run is priced from the actual 194 positions: M1 x 204, 1,632 shipped and 1,616 M4 searches (8 seeds; 10 determinism repeats included), plus startup and a second load; LAUNCH_OK iff 1.5 P <= 14,400 s. Pre-smoke estimate at 1.29 s per search is about 6,285 s. The 10-position smoke writes timing only. Tested on fake inference; no model loaded; both gates closed; the local product keeps running and the wrappers never stop it. Returned for smoke approval. See #240.
+> **Hard defence diagnostic MEASUREMENT SMOKE COMPLETED, timing only: LAUNCH_OK (Post-closure entry 89, 2026-11-28).** Launch `0cb47e39` from `bbe5679f` -> evidence `b2c5e60c` -> timing `f62a1ccc`: 10 stratum positions x (M1 + 8 shipped + 8 M4 COUNTERFACTUAL searches) in 218 s under KILL 3,600 s; inner and outer exit 0; gate restored; no survivors. Means: shipped search 1.288 s, M4 1.417 s, M1 0.024 s; startup 0.79 s. From the actual 194 positions, P = 4,397.6 s and 1.5 P = 6,596.4 s (1.83 h) <= 14,400 s. Matches the prediction. No measurement read. Deployed Hard kept running and healthy. Full run, analysis and push held. See #241.
 
 ## Historical proposal check — programme now closed
 
@@ -2216,6 +2217,8 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 239. **The Hard defence diagnostic model-free build is complete (2026-11-27, entry 88).** In addition to #233-#238, do **not**: re-run, extend or re-verify any part of C2-JS (all 194 ids are verified exactly once); edit, regenerate, re-select or top up the fixtures, labels, certificates or any C1-C7 evidence; change the card's §6 rules or thresholds, or the analyser, now that the fixtures are final and before measurement; drop or down-weight L3 (it is fully verified, so the earlier L1/L2-only amendment is moot); start the measurement smoke or run, or load any model, before the user approves it; or push.
 
 240. **The Hard defence diagnostic's measurement tooling is built and not run (2026-11-27, decision note).** In addition to #233-#239, do **not**: open either gate, launch the smoke or the run, or load the Hard model, before the user approves that stage; run any stage other than through its committed wrapper from a clean launch tree whose HEAD is the one-line gate opening; change the seeds, positions, M4 set, determinism or smoke draws, the pricing rule, the 1.5 factor or either ceiling (smoke 3,600 s, run 14,400 s) after seeing any smoke number; read, print or summarise any measurement row, move, visit count, q or logit before the analysis stage is approved, or write any of them from the smoke; treat M4 as observed opening play or pool it with the shipped arm; analyse a VOID, capped or partial run (the frozen analyser assumes every filled stratum was measured); stop or restart the local product for a measurement stage; or push.
+
+241. **The Hard defence diagnostic measurement smoke is complete and LAUNCH_OK (2026-11-28, entry 89).** In addition to #233-#240, do **not**: re-run, repeat or extend the smoke (its evidence is one-shot and committed); edit `record.json`, `progress.jsonl`, `timing.json` or the wrapper outputs, or re-derive the timing under any other rule, factor or cap; read anything from the smoke beyond its timing keys (it holds none); launch the full measurement before the user approves it, or from anything other than a clean launch tree whose HEAD is the one-line opening of `HARD_DEFENCE_DIAG_MEASURE_AUTHORIZED` on top of this committed smoke evidence; change the 14,400 s run ceiling after seeing the 6,596 s estimate; read per-position smoke timings as evidence about the positions; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -14662,3 +14665,61 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
 - **Status:** built and committed; not run. Both gates closed. No model session was created. Deployed Hard
   `627c8d774df838a8` (pids 16291/16299) left running. Returned for approval of the measurement smoke (stage 3,
   first part). The run, the analysis and push are held. See #240.
+
+#### Post-closure entry 89 — Hard defence diagnostic: measurement SMOKE COMPLETED, timing only; LAUNCH_OK at 1.5 P = 6,596 s against the 14,400 s cap; returned for full-run approval (2026-11-28)
+
+- **Test:** card revision 4 items 21-22 (the smoke and the timing rule). One 10-position timing smoke of the
+  measurement driver on the deployed Hard, run once through the frozen wrapper. Each position gets M1, 8 shipped
+  (halving) searches and 8 M4 COUNTERFACTUAL searches. The full run is then priced from the smoke means.
+- **Hypothesis:** the driver's verifications pass on the real artifacts and the deployed Hard loads. The smoke
+  completes well inside 3,600 s, and the priced full run fits the 14,400 s cap with the 1.5 factor.
+- **Why it was plausible:** the Hard-vs-teacher smoke (entry 84) measured a mean Hard move of about 1.29 s with the
+  same model, protocol and runtime. Both arms here are 200-simulation searches of the same network.
+- **Prediction on record** (decision note of 2026-11-27, before the smoke; low confidence):
+  - shipped and M4 searches each about 1.2-1.5 s;
+  - M1 under 0.1 s per position; startup under 30 s;
+  - P about 4,000-5,000 s, so 1.5 P about 6,000-7,500 s: LAUNCH_OK.
+- **What ran:**
+  - User approval 2026-11-28 for one smoke from `bbe5679f`.
+  - Launch worktree `/Users/bill/projects/TwixT_Game-hdef-smoke`, branch `hard-defence-diag-smoke-launch`, clean
+    from `bbe5679f`. `node_modules` was APFS-cloned from the main checkout; onnxruntime-node 1.23.2 resolved from
+    that copy (`node_modules/onnxruntime-node/dist/index.js` in the launch tree). Node v24.22.0.
+  - Gate opening `0cb47e39`: the one line `HARD_DEFENCE_DIAG_SMOKE_AUTHORIZED = true`. The measure gate stayed
+    false.
+  - The frozen wrapper `docs/superpowers/evidence/hard-defence-diag-measure-smoke-run/01_wrapper.sh`, once
+    (TERM 3,590 s, KILL 3,600 s). The idle gate held 60 s (load < 3.0, no process > 50% CPU). The BOINC check was
+    clear; the podman VM is exempt. Unreal Editor was closed.
+  - The driver's checks before any weights load passed: card, analyser, fixtures, certificates, the three C2-JS
+    records and the combined final record, coverage, replays, and the Hard pin `627c8d774df838a8` with its
+    manifest and artifact hashes. The deployed Hard was loaded from the launch tree's committed
+    `models/627c8d774df838a8`.
+  - Evidence commit `b2c5e60c`: the evidence as written, plus the gate closed again. Timing commit `f62a1ccc`:
+    `timing.json` from the driver's `timing` command, which re-derives byte-equal.
+- **Result:**
+  - **Exits:** inner exit 0 (COMPLETED) and outer exit 0.
+  - **Time:** wall 218 s inside the ceiling; the driver's own total was 217.4 s. With the idle wait, the wrapper
+    took 330 s.
+  - **Clean-up:** the gate was restored, byte-equal to `bbe5679f`. No survivors; process group 94175 was empty
+    afterwards. The record was written by the script.
+  - **Record contents:** timing only, that is seconds and position ids. It has no move, visit count, logit, prior,
+    q or choice, and nothing beyond its timing keys was read.
+  - **Means:**
+    - startup 0.79 s; load 0.015 s;
+    - M1 0.0240 s per position;
+    - shipped search 1.2879 s (individual searches 0.475-1.524 s);
+    - M4 search 1.4171 s (1.370-1.536 s).
+  - **Pricing from the actual 194 positions:** the counts are M1 204, shipped 1,632 and M4 1,616 searches,
+    including 8 seed pairs per position, M4 on the 192 stratum fixtures, and the 10 determinism repeats. That gives
+    P = 4,397.6 s (73.3 min) and 1.5 P = 6,596.4 s (1.83 h), within the 14,400 s cap: **LAUNCH_OK**. The full
+    run's 14,400 s ceiling is about 3.3 x P.
+  - **Product:** the local product's processes were the same before and after (16291 16299) and were never
+    stopped. Afterwards `/api/health` reported ok with the model loaded, and `/api/model-info` reported the default
+    model `c34b7ff3297c785a`, `hard_mode` protocol and `hard_model_id` `627c8d774df838a8`.
+- **Did it match the prediction:** yes, on every quantity. Both search means are inside 1.2-1.5 s, M1 and startup
+  are far under their bounds, and P and 1.5 P are inside the predicted bands. The shipped mean is close to entry
+  84's 1.29 s Hard move, as expected for the same model and search. The M4 mean is about 10% above the shipped mean. Shipped-search
+  times vary by position; the cause was not examined, because examining it would mean reading the positions.
+- **Conclusion / status:** the smoke is complete and the timing verdict is LAUNCH_OK. The tooling works end to end
+  on the real artifacts within the card's fixed ceilings. Both gates are closed. The deployed Hard is running and
+  healthy. Returned for separate approval of the full measurement (stage 3, second part). The analysis and push
+  are held. See #241.
