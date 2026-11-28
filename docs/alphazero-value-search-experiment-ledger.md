@@ -341,6 +341,7 @@ knob) is not a new hypothesis.
 > **Hard defence diagnostic C2-JS CONTINUATION CAPPED at its 4 h cap: 50 of the 56 verified, 0 disagreements; both runs together 188 of 194 records verified exactly once, 6 L3 unverified; build still NOT complete; returned for the user's decision (Post-closure entry 87, 2026-11-26).** Code `ef53cd2d`, unchanged verifier. Fully verified: L1 and L2 in both colours (32 + 32 each), the pair's two members. L3: Black 28 of 32 (games 244, 28, 462, 85 unverified), Red 30 of 32 (77, 570); without the 6 and their matched partners, L3 would be 26 Black + 26 matched Red. Not retried; no load requested. Deployed Hard left running. See #237.
 > **Hard defence diagnostic: C2-JS COMPLETION APPROVED for exactly the six unverified L3 records, with no wall cap and resumable checkpoints at completed root replies; card REVISION 3 (`147f0416…`) (decision note, 2026-11-27).** The fixtures, labels, certificates and the 188 completed results are not touched; the solver's logic and acceptance criteria are unchanged (the verifier gains one export line). Stops on a disagreement, a crash, a stall (CPU time not advancing for 10 min) or free memory below 10%, without retry. All 194 ids must then be covered exactly once with no disagreement. Measurement still needs separate approval. Deployed Hard left running. See #238.
 > **Hard defence diagnostic C2-JS COMPLETED: the six remaining L3 records verified with 0 disagreements; all 194 record ids verified exactly once across the three runs; the model-free build is COMPLETE; returned for separate measurement approval (Post-closure entry 88, 2026-11-27).** Code `47a13ed9`, card revision 3; one segment, no stop, no resume; 8.60 h wall with 12 processes; slowest single root reply 23,414 s (`red/game 570/L3`). Every stratum (L1, L2, L3 at ply >= 20; 32 Black + 32 matched Red) is filled and verified. Answerable: Q1 from ply 20 (D0, D2, D2c, D4), Q2 (D5, D5'); Q3 not (D3/D3b UNFILLED, one pair); Q4 only on M4 (COUNTERFACTUAL). Deployed Hard left running; loads, measurement, games, training and push held. See #239.
+> **Hard defence diagnostic: MEASUREMENT TOOLING BUILT, NOT RUN; card REVISION 4 (`28a5c48f…`) (decision note, 2026-11-27).** From `f070417b`: driver `tests/hdd/hdd_measure.mjs`, its timing rule, and the smoke and run wrappers (derived from the benchmark's). Before any weights load, the driver verifies the gate, card, frozen analyser, fixtures, certificates, the three C2-JS records and the combined final record (coverage recomputed: 194 ids exactly once), every position's replay, and the deployed Hard pin `627c8d774df838a8` (manifest and both artifact hashes). The full run is priced from the actual 194 positions: M1 x 204, 1,632 shipped and 1,616 M4 searches (8 seeds; 10 determinism repeats included), plus startup and a second load; LAUNCH_OK iff 1.5 P <= 14,400 s. Pre-smoke estimate at 1.29 s per search is about 6,285 s. The 10-position smoke writes timing only. Tested on fake inference; no model loaded; both gates closed; the local product keeps running and the wrappers never stop it. Returned for smoke approval. See #240.
 
 ## Historical proposal check — programme now closed
 
@@ -2213,6 +2214,8 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 237. **The Hard defence diagnostic C2-JS continuation is spent: CAPPED (2026-11-26, entry 87).** In addition to #233-#236, do **not**: run C2-JS again on the 6 unverified L3 records, raise either 4 h cap, or start another continuation without the user's approval; treat the 6 as verified because 188 others agreed, or because 3 of the 8 interrupted records finished; drop the 6 (and their matched partners), measure L3 on a reduced set, or treat L3 as UNFILLED without the user's approval and a card amendment that records the possible bias (the dropped records are the hardest to verify, and could be the hardest to defend); request a model load while any accepted fixture is unverified; or push.
 238. **The Hard defence diagnostic C2-JS completion (approved 2026-11-27, card revision 3).** In addition to #233-#237, do **not**: run it on any record but the six, or rerun any of the 188 verified records; change the verifier's logic (only the appended export line is allowed), the acceptance criteria, the fixtures, labels or certificates; assemble a record's result from incomplete checkpoints, or mix checkpoint lines from another verifier sha; resume automatically after a disagreement, crash, stall or memory stop (each needs the user's approval); treat a STALL as a slow reply without checking its CPU time; declare C2 complete unless all 194 ids are covered exactly once with no disagreement; request a measurement load before the user approves it; or push.
 239. **The Hard defence diagnostic model-free build is complete (2026-11-27, entry 88).** In addition to #233-#238, do **not**: re-run, extend or re-verify any part of C2-JS (all 194 ids are verified exactly once); edit, regenerate, re-select or top up the fixtures, labels, certificates or any C1-C7 evidence; change the card's §6 rules or thresholds, or the analyser, now that the fixtures are final and before measurement; drop or down-weight L3 (it is fully verified, so the earlier L1/L2-only amendment is moot); start the measurement smoke or run, or load any model, before the user approves it; or push.
+
+240. **The Hard defence diagnostic's measurement tooling is built and not run (2026-11-27, decision note).** In addition to #233-#239, do **not**: open either gate, launch the smoke or the run, or load the Hard model, before the user approves that stage; run any stage other than through its committed wrapper from a clean launch tree whose HEAD is the one-line gate opening; change the seeds, positions, M4 set, determinism or smoke draws, the pricing rule, the 1.5 factor or either ceiling (smoke 3,600 s, run 14,400 s) after seeing any smoke number; read, print or summarise any measurement row, move, visit count, q or logit before the analysis stage is approved, or write any of them from the smoke; treat M4 as observed opening play or pool it with the shipped arm; analyse a VOID, capped or partial run (the frozen analyser assumes every filled stratum was measured); stop or restart the local product for a measurement stage; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -14545,3 +14548,117 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   - Returned for separate approval of the measurement smoke and run (card §5, §7: about 368 positions at most;
     cap 4 h, never raised). Deployed Hard `627c8d774df838a8` left running; trained-model loads, measurement, games,
     training and push held. See #239.
+
+#### Decision note — Hard defence diagnostic: measurement driver, timing calculation and launch wrappers built from `f070417b`, not run (2026-11-27, the user's decision)
+
+- **The user's decision:** the completed fixture verification is accepted. Build the measurement driver, the timing
+  calculation and the launch wrappers from `f070417b`; test on fake inference; leave the frozen fixtures, labels,
+  analyser and decision rules intact. Before loading any weights, the driver verifies the committed final coverage
+  record, the fixture hashes and the deployed Hard model pin. Price the full run from the actual 194 positions,
+  including the eight seeds per position, the M4 counterfactual searches, startup and the determinism repeats. The
+  10-position smoke reports timing only. Keep both gates closed and the deployed Hard running. Keep the full L1-L3
+  diagnostic, with M4 explicitly counterfactual. Return for approval to run the smoke.
+- **Card revision 4** (`docs/superpowers/2026-11-25-hard-defence-diagnostic-card.md`, sha256
+  `28a5c48f06b27e44db02ada71880ff7f79af094f4868d85519c206e3ea9c2d4a`), items 15-24, recorded before any load.
+  Everything from §1 on is revision 3's text unchanged (tested); §6 and the analyser are untouched. It fixes:
+  - the pre-load checks;
+  - the positions: 194 = 192 stratum fixtures plus both members of the one pair;
+  - M4 on the 192;
+  - the seeds: eight pairs from `hard-defence-diag/measure/20261127`, the same at every position and in both
+    arms;
+  - M4's code path and the exact q;
+  - M1's checks;
+  - the determinism and smoke draws (10 each, by sha256 of the id, label-blind);
+  - the pricing rule;
+  - the smoke ceiling (TERM 3,590 s, KILL 3,600 s);
+  - the wrappers;
+  - the outputs.
+  Item 22 replaces §7's 368-position estimate.
+- **Method** (code in this commit):
+  - `tests/hdd/hdd_measure.mjs`, `run <smoke|run> --kill-s <s>`: exit 0 COMPLETED, 2 USAGE, 3 VOID, 4 REFUSED.
+  - **Checks before any weights load**, in this order:
+    1. the stage's gate is open, and `--kill-s` is the card's;
+    2. the card and the analyser match their sha256s;
+    3. the fixtures, certificates, `c2js.json`, `c2js_continuation.json`, `c2js_final.json` and
+       `c2js_combined_final.json` match their sha256s and are committed and unchanged at HEAD;
+    4. coverage is recomputed from the three run records: every one of the 194 fixture ids is verified exactly
+       once (replay, partition, certificates), and the combined record agrees;
+    5. every position replays to its stored pegs, links, side to move and ply;
+    6. the Hard pin: `HARD_MODEL_ID` is `627c8d774df838a8`; `resolveHardModel` validates the pinned path with no
+       override; the manifest (`abf3931d…`), graph (`3beaeed1…`) and weights (`cf78b17f…`) hashes match; the
+       model id follows from them; onnxruntime-node is 1.23.2;
+    7. for the run only: the smoke evidence is committed, and its `timing.json` re-derives byte-equal and says
+       LAUNCH_OK.
+  - **Then the load:** `AlphaZeroInference` with `assertSessionContract`, inside `MirrorAveragingInference`.
+    Every evaluation reaching search passes a finite-value guard.
+  - **Per position:**
+    - M1: `evaluateRaw` and `evaluate` in both orientations (the mirror's mapped back by index). The shipped prior
+      is checked equal to the float32 mean, and a failure is VOID.
+    - The shipped arm: `protocolMove` with each seed pair (halving: rounds, choice and visits recorded).
+    - M4 on the 192 stratum fixtures: `ProtocolMCTS` at 200 simulations, then `sampleByTemperature` T 1.0. q is
+      computed exactly from the readout's cumulative intervals, and the realised sample is recorded.
+  - **Determinism:** the 10 positions are re-run on a freshly loaded session. Every row must be byte-equal
+    (seconds excluded), or the run is VOID.
+  - **The smoke** keeps only seconds and ids; no move, round, visit count, logit, prior, q or choice leaves the
+    process. Progress lines carry counts and seconds only.
+  - **The timing rule** (`node tests/hdd/hdd_measure.mjs timing`):
+    - P = startup + load + 204 t_M1 + 1,632 t_shipped + 1,616 t_M4, with the counts derived from `fixtures.json`
+      (194 + 10 M1; 1,552 + 80 shipped; 1,536 + 80 M4);
+    - LAUNCH_OK iff 1.5 P <= 14,400 s.
+    - At entry 84's 1.29 s per Hard search: 3,248 searches, about 4,190 s; 1.5 x that is about 6,285 s (M1 and
+      startup excluded).
+  - **Wrappers:** `docs/superpowers/evidence/hard-defence-diag-measure-smoke-run/01_wrapper.sh` and
+    `hard-defence-diag-measure-run/01_wrapper.sh`.
+    - They are derived by `tests/hdd_measure_wrapper_spec.py` from the benchmark's smoke and match wrappers, with
+      exact-once substitutions.
+    - Kept: the one-line gate-open commit, the idle gate, the BOINC check, the Unreal refusal, the ONNX Runtime
+      shutdown test, the onnxruntime-node pin, the process-group supervisor, `outer.json` and gate restoration.
+    - Removed: the teacher.
+    - Changed: the local product is no longer a refusal; it keeps running (card §5), and its processes are
+      recorded in `outer.json` before the launch and after it, never stopped.
+    - The run wrapper also requires the committed smoke evidence and a LAUNCH_OK timing that re-derives
+      byte-equal.
+- **Tests:**
+  - **Node, `tests/hdd/test_hdd_measure.mjs` (16 pass),** on fake inference (`tests/hdd/hdd_measure_fake.mjs`;
+    no session, no weights) into temporary directories:
+    - the plan counts from the committed records;
+    - seeds that depend on the seed index only;
+    - the pricing rule at and just above the cap;
+    - coverage recomputation, refusing a duplicate, a failed record, a missing id and an unknown id;
+    - input verification and the run's smoke-evidence refusal;
+    - replay mismatch;
+    - the real Hard pin verified without a session, refusing a wrong `HARD_MODEL_ID`, tampered weights
+      (`DATA_HASH_MISMATCH`) and a non-pinned manifest;
+    - nothing loaded and nothing written on any refusal, with the order pin then load;
+    - readout probabilities equal to `sampleByTemperature`'s intervals, at the boundaries and empirically;
+    - M1's mirror mapping and checks (VOID on a broken mean or a NaN);
+    - the shipped arm equal to `protocolMove` (rounds 16-8-4-2, 200 visits);
+    - M4's visits, q and readout sample;
+    - a full run stage (rows in the analyser's format, determinism PASS on a second session, VOID when the second
+      session differs);
+    - the smoke record holding timing keys only;
+    - the CLI passing no test seams and refusing (exit 4) with the committed closed gate.
+  - **Python, `tests/test_hdd_measure.py` (2 pass):** the fixtures, certificates, analyser and build evidence are
+    unchanged since `3e7d4fcb` / `12bab583` / `f070417b`; the pins equal their hashes; both gates are closed;
+    §1-§10 are unchanged from revision 3; and fake-run rows go through the frozen analyser's per-row measures and
+    `analyse()`.
+  - **Python, `tests/test_hdd_measure_wrappers.py` (12 pass):**
+    - the committed wrappers equal their derivation;
+    - the gates and pins are current;
+    - the product is never a refusal or a kill target;
+    - the real wrappers refuse cleanly in a throwaway repository (gate not opened, bad card, bad analyser, old ORT,
+      the run without smoke evidence) and, with or without a simulated running product, reach the idle gate and
+      stop there. Nothing is launched or written, and the gate is restored.
+  - Whole hdd suite: Python 68 pass (10.6 min, including the 54 earlier hdd tests), Node 17 pass (`test_hdd_verify.mjs` 1 + this file 16).
+- **Found while testing (recorded, not changed):** the frozen analyser raises a `TypeError` in D5 when a filled
+  stratum has no measurement rows. A complete run measures every record, so this cannot arise. A VOID, capped or
+  partial run is never analysed (card §7; #240). The analyser stays frozen.
+- **`node_modules`:** this linked worktree had none, so the onnxruntime-node pin could not resolve. It was
+  APFS-cloned from the main checkout (untracked; ignored).
+- **Prediction on record (mine, before the smoke; low confidence):**
+  - Mean shipped (halving) search about 1.2-1.5 s and mean M4 search about the same (both are 200 simulations of
+    two network evaluations each); M1 under 0.1 s per position; startup under 30 s.
+  - Projection P about 4,000-5,000 s, so 1.5 P about 6,000-7,500 s: LAUNCH_OK.
+- **Status:** built and committed; not run. Both gates closed. No model session was created. Deployed Hard
+  `627c8d774df838a8` (pids 16291/16299) left running. Returned for approval of the measurement smoke (stage 3,
+  first part). The run, the analysis and push are held. See #240.

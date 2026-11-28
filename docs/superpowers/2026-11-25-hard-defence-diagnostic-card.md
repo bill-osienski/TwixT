@@ -1,4 +1,4 @@
-# HARD DEFENCE DIAGNOSTIC — WHERE DOES HARD LOSE VERIFIED DEFENSIVE REPLIES? — CARD (revision 3)
+# HARD DEFENCE DIAGNOSTIC — WHERE DOES HARD LOSE VERIFIED DEFENSIVE REPLIES? — CARD (revision 4)
 
 **Written 2026-11-25. Model-free build APPROVED from revision 1 (`80748ed9`), with the clarifications below.**
 Generation, labelling, C1–C7 and the analyser may run (CPU, no trained weights). No model load, search of Hard,
@@ -137,6 +137,80 @@ ids with 0 disagreements. The six still unverified are all L3: `black/game 244/L
     - The three runs together must cover all 194 record ids exactly once, with no disagreement. Only then is C2
       complete.
     - The measurement (§5) still needs its own approval. §6 is unchanged, and L3 stays a full stratum.
+
+**Revision 4 (the user's measurement-tooling approval, 2026-11-27; recorded before any load).** Revision 3 was
+`147f0416…` (commit `47a13ed9`). C2 is complete (ledger entry 88: 194 of 194 ids, each exactly once, no
+disagreement). The user approved building the measurement driver, its timing calculation and its launch wrappers from
+`f070417b`, tested on fake inference, with both gates kept closed. The fixtures, labels, certificates, analyser and
+§6 decision rules are unchanged; the full L1–L3 diagnostic stays; M4 stays COUNTERFACTUAL. The details below are fixed
+before any model is loaded (driver `tests/hdd/hdd_measure.mjs`).
+
+15. **Verified before any weights load** (any miss refuses, and nothing is loaded):
+    - the stage's gate is open, and `--kill-s` is this card's ceiling;
+    - this card (revision 4) and the frozen analyser `hdd_analyse.py`, by sha256;
+    - `fixtures.json`, `certificates.json.gz`, the three C2-JS run records and `c2js_combined_final.json`, by
+      sha256, each committed and unchanged at HEAD;
+    - coverage, **recomputed** from the three run records: every one of the 194 ids verified exactly once (replay,
+      partition and certificates), and that set equal to the fixtures' 194 ids;
+    - every position replays from the empty board to its stored pegs, links, side to move and ply;
+    - the deployed Hard pin: `HARD_MODEL_ID` is `627c8d774df838a8`; the product resolver validates its manifest and
+      both artifact files; the manifest, graph and weights hash to the values pinned in the driver (the graph and
+      weights hashes are entry 84's); onnxruntime-node is 1.23.2.
+    - Only then is the model loaded, as the product loads it: `AlphaZeroInference` with `assertSessionContract`,
+      wrapped in `MirrorAveragingInference`.
+16. **Positions and arms.**
+    - The 194 records: the 192 stratum fixtures, then both members of the one distant pair, in fixture order.
+    - M1 and the shipped arm (8 seed pairs) run on all 194: 1,552 searches. Every position is at ply ≥ 54, so the
+      shipped arm is always root halving.
+    - M4 runs on the 192 stratum fixtures (§5 M4; §7's 192 × 8): 1,536 searches. The pair's members are not stratum
+      fixtures.
+17. **Seeds.** Seed pair s (s = 0–7): search = the first 12 hex digits and readout = the next 12 of
+    sha256(`hard-defence-diag/measure/20261127/seed <s>`). The same eight pairs are used at every position and in
+    both arms, so they are not a function of a fixture's class, label or id, and D3b's same-seeds rule holds.
+18. **M4's code path.** `ProtocolMCTS` (200 simulations, c_puct 1.5, search stream), then `sampleByTemperature` at
+    T 1.0 on the readout stream: exactly `protocolMove`'s plies-0–19 branch, run at these ply ≥ 20 positions.
+    - q = the sum over A of P(i), where P(i) is the length of the interval of r ∈ [0, 1) that the readout's
+      cumulative loop assigns to move i, computed in doubles with the same logs, exps and `pySum`. The last move also
+      takes every r above the final cumulative sum.
+    - The realised readout sample is recorded as the choice (D3b's hit).
+19. **M1.**
+    - For each orientation, the base inference gives the raw logits (`evaluateRaw`) and the softmax (`evaluate`). The
+      mirror's values are mapped back to the original cells by index.
+    - The shipped prior comes from `MirrorAveragingInference.evaluate`. Each prior, and the value, must equal the
+      float32 mean of the two orientations' values.
+    - A failed check, or any non-finite logit, prior or value, makes the stage VOID.
+20. **Determinism (§5).**
+    - The 10 positions are the first 10 of the 192 stratum fixtures by sha256(`…/determinism/<id>`).
+    - After the main pass they are re-run on a freshly loaded session from the same verified artifact, with the same
+      seeds: M1 and all 8 seeds of both arms, which is 160 searches.
+    - Every repeated row must be byte-equal to the first, excluding its seconds. If not, the run is VOID.
+21. **Smoke (§7): 10 positions, timing only.**
+    - The positions are the first 10 of the 192 stratum fixtures by sha256(`…/smoke/<id>`).
+    - Each runs M1, 8 shipped searches and 8 M4 searches, 160 searches in all, exactly as in the run.
+    - Its record holds timing only (startup, load, and per-measurement seconds). No move, round, visit count, logit,
+      prior, q or choice is written or reported.
+    - Ceiling: TERM 3,590 s, KILL 3,600 s. A capped smoke is VOID and is not retried.
+22. **Pricing.**
+    - P = startup + load + (194 + 10) · t_M1 + (1,552 + 80) · t_shipped + (1,536 + 80) · t_M4. The t's are the
+      smoke's means, and the counts are derived from `fixtures.json`.
+    - LAUNCH_OK iff 1.5 · P ≤ 14,400 s. The run's cap is unchanged: TERM 14,390 s, KILL 14,400 s, never raised.
+    - Before the smoke, at entry 84's 1.29 s per Hard search: 3,248 searches is about 4,190 s, and 1.5 × that is about
+      6,285 s (M1 and startup excluded). This supersedes §7's 368-position estimate.
+23. **Launch wrappers.**
+    - Each is derived from the Hard-vs-teacher benchmark's reviewed wrapper (spec
+      `tests/hdd_measure_wrapper_spec.py`), with exact-once substitutions. The derivation keeps the one-line
+      gate-open commit, the idle gate, the BOINC check, the Unreal refusal, the ONNX Runtime shutdown test, the
+      onnxruntime-node pin, the process-group supervisor, `outer.json` and gate restoration.
+    - There is no teacher.
+    - **The local product keeps running** (§5). The wrappers do not refuse on it and never stop it. They record its
+      processes before the launch and after it.
+    - The run's wrapper also requires the committed smoke evidence, and `timing.json` must re-derive byte-equal and
+      say LAUNCH_OK.
+24. **Outputs.**
+    - The run writes `rows.jsonl` in the analyser's row format, plus `determinism.json` and `record.json`.
+      Progress lines carry counts and seconds only.
+    - Nothing is analysed or reported by outcome until stage 4 (the analysis) is approved.
+    - §6 is unchanged, L3 stays a full stratum, and M4 is COUNTERFACTUAL everywhere.
 
 ---
 
