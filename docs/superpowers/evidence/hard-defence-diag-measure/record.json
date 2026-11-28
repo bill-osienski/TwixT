@@ -1,0 +1,92 @@
+{
+ "schema": "hard-defence-diag-measure-run/1",
+ "written_by": "script",
+ "stage": "run",
+ "started": "2026-11-28T14:48:17.100Z",
+ "card_sha256": "28a5c48f06b27e44db02ada71880ff7f79af094f4868d85519c206e3ea9c2d4a",
+ "kill_s": 14400,
+ "head": "8a83ad330f953f33c63dd2bb1b01a2ffc77c1534",
+ "pid": 96989,
+ "runtime": {
+  "node": "v24.22.0",
+  "onnxruntime_node": "1.23.2"
+ },
+ "status": "COMPLETED",
+ "ended": "2026-11-28T15:58:09.247Z",
+ "positions": 194,
+ "rows": {
+  "M1": 194,
+  "shipped": 1552,
+  "M4": 1536
+ },
+ "rows_sha256": "8ea97b8096bfb6d3da765d45d991401f521a99a377bf939c28c20435751b225f",
+ "seconds_by_kind": {
+  "m1": 4.613417582993942,
+  "shipped": 1865.910052127009,
+  "m4": 2109.9754796289967
+ },
+ "determinism_ids": [
+  "black/game 43/L3",
+  "black/game 88/L2",
+  "red/game 445/L3",
+  "black/game 34/L3",
+  "black/game 98/L2",
+  "black/game 52/L1",
+  "black/game 106/L2",
+  "black/game 101/L1",
+  "black/game 6/L1",
+  "black/game 465/L3"
+ ],
+ "startup_seconds": 0.8380346659999999,
+ "load_seconds": 0.014900417000000062,
+ "total_seconds": 4192.961604666,
+ "hard": {
+  "model_id": "627c8d774df838a8",
+  "manifest": "models/627c8d774df838a8/manifest.json",
+  "onnx_sha256": "3beaeed15a97f28c69e639b6c5ab2466f961a1aa75f232755e581d592fcb55af",
+  "data_sha256": "cf78b17f7e9368e5be850ded8b41d3c13921f32bf54c3fab0273cfcb8489822f",
+  "inference": "MirrorAveragingInference(AlphaZeroInference)",
+  "policy": {
+   "difficulty": "hard",
+   "nSims": 200,
+   "moveTemp": 1,
+   "search": "protocol"
+  }
+ },
+ "seeds": [
+  {
+   "search": 163837185379665,
+   "readout": 101150624316313
+  },
+  {
+   "search": 39394873035005,
+   "readout": 61448005294935
+  },
+  {
+   "search": 158726494646120,
+   "readout": 156081751456227
+  },
+  {
+   "search": 243297894457531,
+   "readout": 153619942981977
+  },
+  {
+   "search": 239157869095459,
+   "readout": 71864503057839
+  },
+  {
+   "search": 24346485194482,
+   "readout": 36991915899307
+  },
+  {
+   "search": 231133647931755,
+   "readout": 59353073025746
+  },
+  {
+   "search": 127929471866199,
+   "readout": 162460088548794
+  }
+ ],
+ "namespace": "hard-defence-diag/measure/20261127",
+ "m4": "COUNTERFACTUAL: protocolMove plies-0-19 branch (ProtocolMCTS 200 simulations, T 1.0 readout) at ply >= 20 positions"
+}

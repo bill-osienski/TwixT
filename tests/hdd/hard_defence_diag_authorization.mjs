@@ -4,4 +4,4 @@
  * (a load of the deployed Hard, no games) needs the user's separate approval (card §10).
  */
 export const HARD_DEFENCE_DIAG_SMOKE_AUTHORIZED = false;
-export const HARD_DEFENCE_DIAG_MEASURE_AUTHORIZED = true;
+export const HARD_DEFENCE_DIAG_MEASURE_AUTHORIZED = false;

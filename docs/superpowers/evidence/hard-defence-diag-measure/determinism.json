@@ -1,0 +1,19 @@
+{
+ "schema": "hard-defence-diag-measure-determinism/1",
+ "ids": [
+  "black/game 43/L3",
+  "black/game 88/L2",
+  "red/game 445/L3",
+  "black/game 34/L3",
+  "black/game 98/L2",
+  "black/game 52/L1",
+  "black/game 106/L2",
+  "black/game 101/L1",
+  "black/game 6/L1",
+  "black/game 465/L3"
+ ],
+ "rows_compared": 170,
+ "mismatches": [],
+ "status": "PASS",
+ "seconds": 211.31997924999985
+}
