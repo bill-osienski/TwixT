@@ -3,5 +3,5 @@
  * measurement gates. CLOSED. Opening either is its own approved, single-purpose commit; the measurement stage
  * (a load of the deployed Hard, no games) needs the user's separate approval (card §10).
  */
-export const HARD_DEFENCE_DIAG_SMOKE_AUTHORIZED = true;
+export const HARD_DEFENCE_DIAG_SMOKE_AUTHORIZED = false;
 export const HARD_DEFENCE_DIAG_MEASURE_AUTHORIZED = false;
