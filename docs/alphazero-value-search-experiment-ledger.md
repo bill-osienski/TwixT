@@ -351,6 +351,7 @@ knob) is not a new hypothesis.
 > **Hard defence D2 trace: TIMING SMOKE COMPLETED, LAUNCH_OK (Post-closure entry 93, 2026-11-29).** One run from `cf80249a` (gate-open on `9dd95bf8`): inner and outer exit 0, 224 s against KILL 3,600 s, gate restored, process group empty, product 16291/16299 running before and after. 24 traced searches: means t200 1.394 s, t800 5.373 s, t3200 21.134 s; all 8 T200 smoke searches reproduced their committed rows; all 24 self-checks passed; peak RSS 925,744 KB. P = 12,606 s (3.50 h); 1.5 P = 18,909 s <= 21,600 s cap. Awaiting separate full-run approval. See #247.
 > **Hard defence D2 trace: FULL RUN COMPLETED, findings unread (Post-closure entry 94, 2026-11-29).** One run from `71225db0` (gate-open `8ddc56ce`): inner and outer exit 0, 12,168 s against KILL 21,600 s (P was 12,606 s), gate restored, process group empty, product 16291/16299 running and healthy. 1,344 traced rows, the full 56 × 8 × {200, 800, 3,200} grid (rows `a237037e…`); all 448 T200 searches reproduced their committed rows before 800 started; all 1,344 self-checks passed; determinism PASS (8 rows, 0 mismatches). Means 1.358 / 5.289 / 20.369 s; peak RSS 1,336,448 KB. No class, q or certificate finding read; the analyser has not run. Awaiting separate analysis approval. See #248.
 > **Hard defence D2 trace: ANALYSED, MIXED; no budget proposed (Post-closure entry 95, 2026-11-29).** Frozen analyser `b143412c…` run once (`f5b62407`, `analysis.json` `70d1ced0…`). Traces are seed-invariant at every position and budget, so the effective sample is 44 ELIM positions. Classes at 200: T0 (refutation not visited) 0.455 [0.318, 0.614], T1 (visited, never followed past its first move: D = 1 at all 16) 0.364 [0.227, 0.523], K 0.091, T2 (certified loss reached, b still ahead) 0.091: MIXED. R_800 0.159 [0.068, 0.273] BUDGET-INSENSITIVE; R_3200 0.273 [0.136, 0.409] PARTIAL, non-monotone, at ~15x the search cost; the same 2 controls broken at each budget, so no budget is ever proposed. OFFLINE re-rank keeps d at 2 / 4 of 44 and accounts for few observed recoveries. Recommended next (judgement, not a rule result): one model-only below-root allocation diagnostic on b's subtree at the 36 T0/T1 positions; its own card. Not pushed. See #249.
+> **Hard defence below-root trace: card DRAFTED, proposal only (decision note, 2026-11-29).** Card `docs/superpowers/2026-11-29-hard-defence-below-root-trace-card.md` (revision 0, `c3a0de6a…`). It extends the D2 tracer read-only with a `_selectChild` wrapper and logs selections at b, r and r's defender replies up to E. It covers the 36 T0 (20) / T1 (16) positions of entry 95, reported separately, at seed pair 0 and 200 simulations, and requires byte-equal replay of the committed measurement and D2 trace rows. Each losing selection gets a frozen category: EXPLORE / VALUE-FPU / VALUE-Q / TIE. The groups FIRST-PLAY / PRIOR / BREADTH are judged within each class. Stated in advance: every change it could point to is below the root, where #47, its FPU scope exception, #40-#45 and #57 have closed the lines. FIRST-PLAY or immediate-win PRIOR would justify only a request for one narrow exception; without the user's willingness to consider one, it leaves the next decision unchanged and should not be built. P about 110 s (from entry 94's 1.358 s per search); ceiling 1,800 s. Nothing built or loaded; awaiting review. See #250.
 
 ## Historical proposal check — programme now closed
 
@@ -2238,6 +2239,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 247. **The Hard defence D2 trace smoke is spent and priced LAUNCH_OK (2026-11-29, entry 93).** In addition to #233-#246, do **not**: re-run the smoke; edit its evidence (`hard-defence-d2trace-smoke/`, `hard-defence-d2trace-smoke-run/`) or `timing.json`; change the tracer, driver, analyser, wrappers or gates after this smoke (the run's pricing assumes this code); launch the full run, or open `HARD_DEFENCE_D2TRACE_RUN_AUTHORIZED`, without the user's separate approval; raise the 21,600 s ceiling; read anything from the smoke beyond timing, memory and the reproduction and self-check booleans (it recorded nothing else); or push.
 248. **The Hard defence D2 trace run is spent and its findings are unread (2026-11-29, entry 94).** In addition to #233-#247, do **not**: re-run or extend the run, at any budget, seed or position; edit its evidence (`hard-defence-d2trace/`, `hard-defence-d2trace-run/`); open any D2 trace gate again; read or report any class, q value, certificate trace, budget band, offline re-rank or change record before the user approves the analysis; run the analysis with anything but the built analyser (`b143412c…`) and its frozen rules, or change the tracer, driver, analyser, selection, classes or thresholds after this run; treat the run's completion or its checks as a finding about the defence; or push.
 249. **The Hard defence D2 trace is analysed: MIXED, no budget proposed (2026-11-29, entry 95).** In addition to #233-#248, do **not**: re-run the analysis with another analyser, rule, threshold, bootstrap seed or grouping, or re-analyse a subset; report the post-hoc T0-or-T1 grouping (36 / 44) as a dominant class or a rule result; propose 800 or 3,200 simulations (or any budget between or above) as a Hard setting on this evidence (2 broken controls at each budget; 800 BUDGET-INSENSITIVE; 3,200 PARTIAL and non-monotone at ~15x the cost); report the OFFLINE re-rank as what a higher budget did or as a cause; attribute any recovery to one §5.4 component; read T0 as a low prior, T1 as a lack of depth or T2 as a value-head error (the trace recorded none of those); propose a value-head test, a score-balance change, training or any search-setting change from this card alone; treat the 8 seeds as independent observations (the traces are seed-invariant at every budget); load a model or run a below-root diagnostic without its own card and the user's approval; or push.
+250. **The Hard defence below-root trace is drafted and not approved (2026-11-29, decision note).** In addition to #233-#249, do **not**: build, load, search or launch anything under it before the user approves that stage; edit the D2 tracer, driver, analyser or evidence to build it (the extension is a new file that imports the tracer); run any position outside the 36 T0/T1 positions, any seed but pair 0 or any budget but 200; accept a log from a search that does not reproduce its committed measurement row and re-derive its committed D2 trace row byte-equal; pool T0 and T1 into one rate; change the loss categories, sub-class order, mechanism groups, dominance thresholds, bootstrap seed or §5.3 table after any build, run or log is seen; read a loss category as a cause of the miss or VALUE-Q as a value-head finding; propose a first-play sweep, a general tactical search, a root allocation or budget change, or training from it; treat a FIRST-PLAY or PRIOR result as lifting #47, its FPU scope exception, #40-#45 or #57 (it can only support a request for one narrow exception, with its own card); attribute the root-level immediate-win check for the 5 L1 positions to this trace; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -15455,3 +15457,55 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   leading. 800 is BUDGET-INSENSITIVE and 3,200 PARTIAL, with 2 broken controls at each, so no budget is proposed.
   The offline re-rank accounts for few observed recoveries. No gates were opened, nothing was loaded or played, and
   the deployed Hard `627c8d774df838a8` is running. Not pushed. See #249.
+
+#### Decision note — Hard defence below-root trace: card drafted for review, proposal only (2026-11-29, the user's request)
+
+- **Card:** `docs/superpowers/2026-11-29-hard-defence-below-root-trace-card.md` (revision 0, `c3a0de6a…`). Proposal only: nothing built, loaded, searched or played. All gates
+  closed. The deployed Hard `627c8d774df838a8` is running. Model loads, games, training and push are held.
+- **What it proposes:**
+  - A test-only extension of the D2 tracer (`9dd95bf8`, unchanged): one more read-only instance wrapper, around
+    `_selectChild`. It logs selections at b, at the refuting reply r and at r's defender replies y, up to the
+    decisive elimination E.
+  - **Positions:** the 36 T0/T1 positions of entry 95 (T0 20, T1 16), reported separately.
+  - **Settings:** seed pair 0 only (the traces are seed-invariant); 200 simulations only.
+  - **Replay requirement:** each search must reproduce its committed measurement row and re-derive its committed
+    D2 trace row byte-equal, or the run is VOID.
+- **Logged:**
+  - **T0:** r's prior rank among b's children; the chances at b (visits at E minus 1); at each selection, the
+    chosen move's prior, visits, q, u and score against r's.
+  - **T1:** the defender replies visited, with their visits, prior ranks and certificate listing; the next
+    certified attacker move a2 at each, whether it was available and whether it was scored; where each line
+    stopped.
+  - **Every losing selection** gets a frozen category: TIE, EXPLORE (loses on u alone), VALUE-FPU (would win on
+    u, loses to the chosen move's value against first-play 0) or VALUE-Q (loses on its own backed-up value).
+- **Frozen interpretation (§5):**
+  - **Sub-classes:** T0-V / T0-A (prior rank > chances) / T0-X; T1-A (V = 1; 2 known) / T1-C-V / -A / -X / -U
+    (a2 scored, not chosen) / T1-B-V / -X (spread: every line stopped at a defender reply's expansion).
+  - **Groups:** FIRST-PLAY, PRIOR, BREADTH, VISITED-VALUE.
+  - **Dominance:** within T0 and within T1 separately, rate ≥ 0.50 with bootstrap lower bound ≥ 0.30 (seed
+    20261129).
+- **Stated in advance (card §0, §5.3):**
+  - **Every change this trace could point to is below the root**, where the ledger has closed the lines: #47
+    (tree-local heuristics), the #47 scope exception (FPU variants stay closed), #40-#45 and #57.
+  - **FIRST-PLAY dominant** justifies only asking for a narrow #57 exception to test one fixed below-root
+    first-play rule. Its card must address #43's `Q_parent` control flips.
+  - **PRIOR dominant, with mostly immediate-win targets,** justifies only asking for a narrow #47 exception to test
+    one fixed immediate-win-first ordering rule below the root.
+  - **PRIOR with deeper targets, BREADTH, or MIXED** justify nothing in search.
+  - **If the user would not consider such an exception, the trace leaves the next decision unchanged and should not
+    be built.**
+- **Already known, and not decided by this trace:**
+  - At all 5 L1 ELIM positions, b allows an immediate win. That points to a root-level check, which is not
+    tree-local, needs its own card and falls under #62.
+  - T1-A is 2 of 16.
+  - Root allocation and budget changes are weighed against by entry 95.
+- **Runtime:** from entry 94's measured 1.358 s per traced 200-simulation search: 36 × 1.358 = 49 s, about 98 s
+  with a 2× allowance for logging, plus about 11 s of determinism (4 positions, fresh session). P is about 110 s
+  and 1.5 P about 165 s. No separate smoke. Ceiling TERM 1,790 / KILL 1,800 s.
+- **Prediction on record** (card §7, low confidence):
+  - **T0:** PRIOR about 55%, FIRST-PLAY about 45%.
+  - **T1:** T1-B about 55% (mostly T1-B-V), T1-C about 30%.
+  - **Overall:** some group dominant in at least one class about 0.55; MIXED in both about 0.45; the PRIOR
+    immediate-win row about 0.10.
+- **Stages, each separately approved:** this card; the model-free build; the run; the analysis.
+- **Status:** drafted, returned for review. See #250.
