@@ -345,6 +345,7 @@ knob) is not a new hypothesis.
 > **Hard defence diagnostic MEASUREMENT SMOKE COMPLETED, timing only: LAUNCH_OK (Post-closure entry 89, 2026-11-28).** Launch `0cb47e39` from `bbe5679f` -> evidence `b2c5e60c` -> timing `f62a1ccc`: 10 stratum positions x (M1 + 8 shipped + 8 M4 COUNTERFACTUAL searches) in 218 s under KILL 3,600 s; inner and outer exit 0; gate restored; no survivors. Means: shipped search 1.288 s, M4 1.417 s, M1 0.024 s; startup 0.79 s. From the actual 194 positions, P = 4,397.6 s and 1.5 P = 6,596.4 s (1.83 h) <= 14,400 s. Matches the prediction. No measurement read. Deployed Hard kept running and healthy. Full run, analysis and push held. See #241.
 > **Hard defence diagnostic FULL MEASUREMENT COMPLETED, NOT ANALYSED (Post-closure entry 90, 2026-11-28).** Launch `8a83ad33` from `9d38fe63` -> evidence `5125bb3d`: all 194 verified positions with the frozen seeds in 4,193 s under KILL 14,400 s (smoke projection 4,397.6 s); inner and outer exit 0; gate restored; no survivors. Rows: M1 194, shipped 1,552, M4 COUNTERFACTUAL 1,536 on the 192 stratum fixtures; coverage recomputed from ids, arms and seeds (each exactly once). Determinism PASS (10 positions, 170 rows, 0 mismatches). The measurement rows are unread. Deployed Hard kept running and healthy. Returned for separate analysis approval; push held. See #242.
 > **Hard defence diagnostic ANALYSED: D2 SEARCH FIRES (Post-closure entry 91, 2026-11-29).** Frozen analyser `21cf14bd` under card revision 4, §6 unchanged; analysis `42a6ab31`. Black shipped-arm miss L1 0.188 [0.063, 0.344], L2 0.281 [0.125, 0.438], L3 0.250 [0.094, 0.406]; Red 0.156, 0.344, 0.375. Most misses are lost DURING halving after round 1 (ELIM: 18 of 23 Black, 26 of 28 Red miss positions), usually with the defence ranked 1-4 by the shipped prior and inside a raw top 16; CUT is 5 of 23 Black. Not firing: D0, D2c, D4 (local raw miss 0.070), D5, D5' (Q2 unresolved: intervals too wide). D3/D3b UNFILLED (one pair; Q3 unresolved). M4 COUNTERFACTUAL only: miss 0.58-0.81, D2-PUCT fires counterfactually, D1 does not. Recommended next: a D2 visit-allocation trace with a budget ladder on the ELIM-loss positions (proposal only). Push held. See #243.
+> **Hard defence D2 trace: card DRAFTED, proposal only (decision note, 2026-11-29).** Card `docs/superpowers/2026-11-29-hard-defence-d2-trace-card.md` (revision 0, `143585c5…`). On the 44 ELIM-loss positions plus 12 frozen matched hit controls (`selection.json`, `85710b4e…`), it replays the shipped 200-simulation halving with observation-only instrumentation, which must reproduce the committed rows byte for byte. At the decisive elimination it logs the defence and the move that beat it (visits, root-side q, log-prior term, weighted value term, margin) and traces the beating move's certificate refutation in the search tree. It classifies the cause at 200 as RANKING / REFUTATION MISSED / REFUTATION UNDERVALUED. 800 and 3,200 simulations on the same fixtures and seeds give budget sensitivity, reported separately, with an evidence-versus-reweighting check. Measured basis 1.202 s per 200-simulation search: P about 11,400 s, 1.5 P about 17,100 s against a 21,600 s cap, after a timing smoke. Nothing built or loaded; awaiting review. See #244.
 
 ## Historical proposal check — programme now closed
 
@@ -2225,6 +2226,8 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 242. **The Hard defence diagnostic measurement is complete and unanalysed (2026-11-28, entry 90).** In addition to #233-#241, do **not**: re-run, repeat, extend or top up the measurement (its evidence is one-shot and committed at `5125bb3d`); edit, filter, re-sort or regenerate `rows.jsonl`, `record.json`, `determinism.json`, `progress.jsonl` or the wrapper outputs; read, print, count or summarise any move, visit count, q, logit, prior, choice or rule outcome before the user approves the analysis; analyse with anything other than the frozen analyser (`21cf14bd…`) under card revision 4 and §6 unchanged; pool M4 with the shipped arm or report it as observed opening play; or push.
 
 243. **The Hard defence diagnostic is analysed (2026-11-29, entry 91).** In addition to #233-#242, do **not**: re-run the analysis with another analyser, rule, threshold, bootstrap seed, floor or reach table, or re-analyse a subset; treat the descriptive supplement (`supplement.json`) as a rule result; read D2 as showing the cause of the ELIM losses (budget, value misjudgment and the halving schedule are all still open); read D5 NO as "no disparity" (D5' also did not fire); report M4 as observed opening play or pool it with the shipped arm (Hard is not on the PUCT path at these plies); claim anything about distant threats from the one pair; propose training, architecture or setting changes from this result alone (§8: D2 justifies a visit-allocation investigation first); treat the 8 seeds per position as 8 independent observations (the shipped choice was seed-invariant at every position); or push.
+
+244. **The Hard defence D2 trace is drafted and not approved (2026-11-29, decision note).** In addition to #233-#243, do **not**: build, load, search or launch anything under it before the user approves that stage; change the 44 ELIM positions, the 12 controls, their selection rule or namespace, the eight seed pairs, the budgets (200, 800, 3,200), the cause classes or their order, the bootstrap, the dominance or budget thresholds, the broken-control rule, the pricing rule, the 1.5 factor or either ceiling after seeing any trace, smoke or run number; edit the shipped search code (`server/root_halving.js`, `server/protocol_mcts.js`, `server/mcts.js`, `server/protocol_move.js`) to instrument it (observation is through `onProgress` only); run the budget ladder if the T200 replay does not reproduce the committed rows; assign a cause from the budget ladder (cause is read at 200 only); propose a budget with 2 or more broken controls; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -14916,3 +14919,52 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
     training and no new fixtures. Its three outcomes lead to different next steps, while D0, D2c, D4 and D5
     all failed to fire and D3 cannot be answered with one pair.
 - **Not done:** no push; the deployed Hard `627c8d774df838a8` (pids 16291/16299) was left running. See #243.
+
+#### Decision note — Hard defence D2 trace: card drafted for review, proposal only (2026-11-29, the user's request)
+
+- **Request:** the user asked for a focused follow-up card on the 44 positions where an acceptable defence entered
+  halving and was eliminated later (entry 91). It should freeze a small set of matched hit controls and find out
+  whether Hard needs more visits before elimination, misses the opponent's refutation, or ranks a defence out
+  despite the evidence its search gathered. Proposal only; the deployed Hard keeps running; model loads, games,
+  training and push are held.
+- **Card:** `docs/superpowers/2026-11-29-hard-defence-d2-trace-card.md`, revision 0, sha256
+  `143585c52b394ae93c36976ff7af484ede120da9f284cf29cfb2b4c4b0d4926c`.
+- **Frozen now (model-free):** `docs/superpowers/evidence/hard-defence-d2trace-build/select.py` →
+  `selection.json` (sha256 `85710b4e…`, byte-equal over two runs). It reads the committed fixtures and measurement
+  rows through the frozen analyser's functions.
+  - **ELIM set:** 44 positions. By cell: Black L1 2, L2 8, L3 8; Red L1 3, L2 11, L3 12. By stage: ELIM-2 8,
+    ELIM-3 12, ELIM-4 10, ELIM-final 14. The best defence's shipped-prior rank was 1 at 13 positions.
+  - **Controls:** 12 hit positions, 2 per class × colour cell, matched inside the cell's ELIM prior-rank band
+    (all 12 in band) and ordered by sha256(`hard-defence-d2trace/20261129/control/<id>`).
+- **Method in brief:**
+  - **T200:** the shipped `protocolMove` at 200 simulations, observed through its existing `onProgress` callback
+    (snapshots of the root at each round boundary; nothing changed, no random stream consumed). It must reproduce
+    the committed choice, root visit map and round survivors for all 448 (position, seed) rows, or the run is
+    VOID.
+  - **At the decisive elimination:** the defence d and the move b that took the last place it needed. For both:
+    visits, root-side q, log-prior term, weighted value term (50 + maxN)(q + 1)/2, score and margin, plus the
+    value-only and prior-only orders. In b's subtree, using b's C2-verified certificate: whether the refuting
+    attacker move was visited, whether a terminal attacker win is present, and the certificate depth reached. The
+    network's own value of each position comes from one evaluation after the search.
+  - **Cause at 200, in this order:**
+    - K RANKING: q_d ≥ q_b;
+    - M REFUTATION MISSED: q_d < q_b and the refutation was not reached;
+    - U REFUTATION UNDERVALUED: q_d < q_b and the refutation was reached.
+    A class is dominant at ≥ 0.50 with a cluster-bootstrap lower bound ≥ 0.30; otherwise MIXED.
+  - **Budget, separately:** the same positions and seeds at 800 and 3,200.
+    - Recovery rate bands: BUDGET-SENSITIVE (R_3200 ≥ 0.50, lower bound ≥ 0.30), BUDGET-INSENSITIVE, or PARTIAL.
+    - Broken controls: a budget with ≥ 2 is never proposed.
+    - Evidence versus reweighting: the value weight grows with budget, so K recoveries get a reweight-only check.
+      M and U recoveries can only come from changed evidence.
+  - **§6** maps each outcome to a separately carded next step (halving-score test; budget test; below-root
+    exploration diagnostic; value-side diagnostic; or nothing for MIXED). None is training.
+- **Timing (measured basis):** entry 90's 1.202 s per 200-simulation search. At about 6.0 ms per simulation:
+  - T200 538 s, T800 2,154 s, T3200 8,617 s, determinism 96 s; P about 11,400 s (3.2 h); 1.5 P about 17,100 s.
+  - A timing smoke (4 positions × seeds 0-1 × three budgets, about 200 s, KILL 3,600 s) measures t800 and t3200
+    and peak RSS before any run. LAUNCH_OK iff 1.5 P ≤ 21,600 s (run TERM 21,590 / KILL 21,600).
+- **Prediction on record** (the card's §7a; low confidence):
+  - T200 reproduces 448 of 448.
+  - Causes about U 45%, M 30%, K 20%, so MIXED is most likely (about 60%).
+  - R_800 about 0.25, R_3200 about 0.40 (PARTIAL); 0-1 broken controls; t3200 19-23 s; LAUNCH_OK.
+- **Status:** drafted for the user's review. Nothing built, loaded, searched or played. Both diagnostic gates stay
+  closed. The deployed Hard `627c8d774df838a8` (pids 16291/16299) is running. Not pushed. See #244.

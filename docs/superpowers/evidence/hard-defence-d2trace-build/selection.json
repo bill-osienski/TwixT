@@ -1,0 +1,588 @@
+{
+ "controls": [
+  {
+   "A_size": 3,
+   "band": [
+    2,
+    6
+   ],
+   "class": "L1",
+   "colour": "black",
+   "defence_shipped_rank": 2,
+   "hit": true,
+   "id": "black/game 99/L1",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 3,
+   "band": [
+    2,
+    6
+   ],
+   "class": "L1",
+   "colour": "black",
+   "defence_shipped_rank": 2,
+   "hit": true,
+   "id": "black/game 13/L1",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 1,
+   "band": [
+    1,
+    5
+   ],
+   "class": "L1",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": true,
+   "id": "red/game 65/L1",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 2,
+   "band": [
+    1,
+    5
+   ],
+   "class": "L1",
+   "colour": "red",
+   "defence_shipped_rank": 5,
+   "hit": true,
+   "id": "red/game 67/L1",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 6,
+   "band": [
+    1,
+    6
+   ],
+   "class": "L2",
+   "colour": "black",
+   "defence_shipped_rank": 1,
+   "hit": true,
+   "id": "black/game 55/L2",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 2,
+   "band": [
+    1,
+    6
+   ],
+   "class": "L2",
+   "colour": "black",
+   "defence_shipped_rank": 1,
+   "hit": true,
+   "id": "black/game 80/L2",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 8,
+   "band": [
+    1,
+    14
+   ],
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": true,
+   "id": "red/game 46/L2",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 2,
+   "band": [
+    1,
+    14
+   ],
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": true,
+   "id": "red/game 31/L2",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 8,
+   "band": [
+    1,
+    5
+   ],
+   "class": "L3",
+   "colour": "black",
+   "defence_shipped_rank": 2,
+   "hit": true,
+   "id": "black/game 439/L3",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 8,
+   "band": [
+    1,
+    5
+   ],
+   "class": "L3",
+   "colour": "black",
+   "defence_shipped_rank": 2,
+   "hit": true,
+   "id": "black/game 286/L3",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 8,
+   "band": [
+    1,
+    11
+   ],
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": true,
+   "id": "red/game 168/L3",
+   "in_band": true,
+   "stage": null
+  },
+  {
+   "A_size": 8,
+   "band": [
+    1,
+    11
+   ],
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 2,
+   "hit": true,
+   "id": "red/game 597/L3",
+   "in_band": true,
+   "stage": null
+  }
+ ],
+ "counts": {
+  "controls": 12,
+  "elim": 44,
+  "elim_by_cell": {
+   "L1/black": 2,
+   "L1/red": 3,
+   "L2/black": 8,
+   "L2/red": 11,
+   "L3/black": 8,
+   "L3/red": 12
+  }
+ },
+ "elim": [
+  {
+   "A_size": 4,
+   "class": "L2",
+   "colour": "black",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "black/game 15/L2",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 3,
+   "class": "L3",
+   "colour": "black",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "black/game 233/L3",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 6,
+   "class": "L3",
+   "colour": "black",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "black/game 238/L3",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 7,
+   "class": "L3",
+   "colour": "black",
+   "defence_shipped_rank": 5,
+   "hit": false,
+   "id": "black/game 244/L3",
+   "stage": "ELIM-2"
+  },
+  {
+   "A_size": 1,
+   "class": "L2",
+   "colour": "black",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "black/game 26/L2",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 3,
+   "class": "L3",
+   "colour": "black",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "black/game 28/L3",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 2,
+   "class": "L1",
+   "colour": "black",
+   "defence_shipped_rank": 6,
+   "hit": false,
+   "id": "black/game 34/L1",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 4,
+   "class": "L3",
+   "colour": "black",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "black/game 381/L3",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 5,
+   "class": "L2",
+   "colour": "black",
+   "defence_shipped_rank": 3,
+   "hit": false,
+   "id": "black/game 39/L2",
+   "stage": "ELIM-4"
+  },
+  {
+   "A_size": 2,
+   "class": "L2",
+   "colour": "black",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "black/game 40/L2",
+   "stage": "ELIM-4"
+  },
+  {
+   "A_size": 2,
+   "class": "L3",
+   "colour": "black",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "black/game 462/L3",
+   "stage": "ELIM-4"
+  },
+  {
+   "A_size": 7,
+   "class": "L3",
+   "colour": "black",
+   "defence_shipped_rank": 5,
+   "hit": false,
+   "id": "black/game 465/L3",
+   "stage": "ELIM-4"
+  },
+  {
+   "A_size": 3,
+   "class": "L2",
+   "colour": "black",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "black/game 71/L2",
+   "stage": "ELIM-2"
+  },
+  {
+   "A_size": 2,
+   "class": "L3",
+   "colour": "black",
+   "defence_shipped_rank": 3,
+   "hit": false,
+   "id": "black/game 82/L3",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 1,
+   "class": "L2",
+   "colour": "black",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "black/game 89/L2",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 4,
+   "class": "L2",
+   "colour": "black",
+   "defence_shipped_rank": 4,
+   "hit": false,
+   "id": "black/game 92/L2",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 1,
+   "class": "L2",
+   "colour": "black",
+   "defence_shipped_rank": 6,
+   "hit": false,
+   "id": "black/game 93/L2",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 4,
+   "class": "L1",
+   "colour": "black",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "black/game 95/L1",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 2,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "red/game 105/L2",
+   "stage": "ELIM-2"
+  },
+  {
+   "A_size": 1,
+   "class": "L1",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "red/game 123/L1",
+   "stage": "ELIM-4"
+  },
+  {
+   "A_size": 1,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "red/game 13/L2",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 1,
+   "class": "L1",
+   "colour": "red",
+   "defence_shipped_rank": 3,
+   "hit": false,
+   "id": "red/game 137/L1",
+   "stage": "ELIM-2"
+  },
+  {
+   "A_size": 2,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 4,
+   "hit": false,
+   "id": "red/game 138/L2",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 2,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 14,
+   "hit": false,
+   "id": "red/game 15/L2",
+   "stage": "ELIM-2"
+  },
+  {
+   "A_size": 6,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "red/game 17/L2",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 2,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "red/game 223/L3",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 6,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 5,
+   "hit": false,
+   "id": "red/game 283/L3",
+   "stage": "ELIM-4"
+  },
+  {
+   "A_size": 8,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 14,
+   "hit": false,
+   "id": "red/game 29/L2",
+   "stage": "ELIM-2"
+  },
+  {
+   "A_size": 4,
+   "class": "L1",
+   "colour": "red",
+   "defence_shipped_rank": 5,
+   "hit": false,
+   "id": "red/game 33/L1",
+   "stage": "ELIM-4"
+  },
+  {
+   "A_size": 2,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 3,
+   "hit": false,
+   "id": "red/game 364/L3",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 6,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "red/game 39/L2",
+   "stage": "ELIM-4"
+  },
+  {
+   "A_size": 2,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "red/game 445/L3",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 7,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "red/game 480/L3",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 1,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "red/game 51/L2",
+   "stage": "ELIM-4"
+  },
+  {
+   "A_size": 3,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 6,
+   "hit": false,
+   "id": "red/game 52/L2",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 3,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 3,
+   "hit": false,
+   "id": "red/game 559/L3",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 2,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 11,
+   "hit": false,
+   "id": "red/game 570/L3",
+   "stage": "ELIM-2"
+  },
+  {
+   "A_size": 4,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "red/game 601/L3",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 4,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 2,
+   "hit": false,
+   "id": "red/game 646/L3",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 8,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 6,
+   "hit": false,
+   "id": "red/game 67/L2",
+   "stage": "ELIM-3"
+  },
+  {
+   "A_size": 2,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "red/game 7/L3",
+   "stage": "ELIM-4"
+  },
+  {
+   "A_size": 3,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 5,
+   "hit": false,
+   "id": "red/game 721/L3",
+   "stage": "ELIM-2"
+  },
+  {
+   "A_size": 5,
+   "class": "L3",
+   "colour": "red",
+   "defence_shipped_rank": 1,
+   "hit": false,
+   "id": "red/game 77/L3",
+   "stage": "ELIM-final"
+  },
+  {
+   "A_size": 2,
+   "class": "L2",
+   "colour": "red",
+   "defence_shipped_rank": 8,
+   "hit": false,
+   "id": "red/game 86/L2",
+   "stage": "ELIM-3"
+  }
+ ],
+ "namespace": "hard-defence-d2trace/20261129",
+ "schema": "hard-defence-d2trace-selection/1",
+ "source": {
+  "fixtures": "c54ace24d63acb562f696c1cbd0033c1ff0968ee4e76caf93ba336dce544fb29",
+  "rows": "8ea97b8096bfb6d3da765d45d991401f521a99a377bf939c28c20435751b225f"
+ }
+}
