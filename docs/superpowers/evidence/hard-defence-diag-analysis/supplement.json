@@ -1,0 +1,321 @@
+{
+ "note": "DESCRIPTIVE ONLY; decides nothing; the frozen analysis is the only rule source",
+ "strata": {
+  "L1/black": {
+   "m4_counterfactual_rows": 256,
+   "m4_counterfactual_rows_leader_in_A": 144,
+   "n": 32,
+   "shipped_distinct_choices_per_position": {
+    "1": 32
+   },
+   "shipped_miss_by_stage": {
+    "CUT": {
+     "best_raw_rank_max": 47,
+     "best_raw_rank_median": 22.5,
+     "positions": 4,
+     "rows": 32,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.005856432369910181,
+     "shipped_rank_max": 58,
+     "shipped_rank_median": 40.5
+    },
+    "ELIM-3": {
+     "best_raw_rank_max": 5,
+     "best_raw_rank_median": 4.0,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.015793394530192018,
+     "shipped_rank_max": 6,
+     "shipped_rank_median": 4.0
+    }
+   },
+   "shipped_miss_rows": 48,
+   "shipped_seed_consistency": {
+    "all_hit": 26,
+    "all_miss": 6,
+    "mixed": 0
+   }
+  },
+  "L1/red": {
+   "m4_counterfactual_rows": 256,
+   "m4_counterfactual_rows_leader_in_A": 168,
+   "n": 32,
+   "shipped_distinct_choices_per_position": {
+    "1": 32
+   },
+   "shipped_miss_by_stage": {
+    "CUT": {
+     "best_raw_rank_max": 124,
+     "best_raw_rank_median": 66.0,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 8,
+     "shipped_mass_A_median": 0.00492940959520638,
+     "shipped_rank_max": 143,
+     "shipped_rank_median": 99.0
+    },
+    "ELIM-2": {
+     "best_raw_rank_max": 3,
+     "best_raw_rank_median": 3.0,
+     "positions": 1,
+     "rows": 8,
+     "rows_with_a_defence_in_either_raw_top16": 8,
+     "shipped_mass_A_median": 0.007855286821722984,
+     "shipped_rank_max": 3,
+     "shipped_rank_median": 3.0
+    },
+    "ELIM-4": {
+     "best_raw_rank_max": 5,
+     "best_raw_rank_median": 3.0,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.10218793095555156,
+     "shipped_rank_max": 5,
+     "shipped_rank_median": 3.0
+    }
+   },
+   "shipped_miss_rows": 40,
+   "shipped_seed_consistency": {
+    "all_hit": 27,
+    "all_miss": 5,
+    "mixed": 0
+   }
+  },
+  "L2/black": {
+   "m4_counterfactual_rows": 256,
+   "m4_counterfactual_rows_leader_in_A": 168,
+   "n": 32,
+   "shipped_distinct_choices_per_position": {
+    "1": 32
+   },
+   "shipped_miss_by_stage": {
+    "CUT": {
+     "best_raw_rank_max": 24,
+     "best_raw_rank_median": 24.0,
+     "positions": 1,
+     "rows": 8,
+     "rows_with_a_defence_in_either_raw_top16": 0,
+     "shipped_mass_A_median": 0.003533412702381611,
+     "shipped_rank_max": 23,
+     "shipped_rank_median": 23.0
+    },
+    "ELIM-2": {
+     "best_raw_rank_max": 2,
+     "best_raw_rank_median": 2.0,
+     "positions": 1,
+     "rows": 8,
+     "rows_with_a_defence_in_either_raw_top16": 8,
+     "shipped_mass_A_median": 0.012774134054780006,
+     "shipped_rank_max": 2,
+     "shipped_rank_median": 2.0
+    },
+    "ELIM-3": {
+     "best_raw_rank_max": 3,
+     "best_raw_rank_median": 3.0,
+     "positions": 3,
+     "rows": 24,
+     "rows_with_a_defence_in_either_raw_top16": 24,
+     "shipped_mass_A_median": 0.05305639002472162,
+     "shipped_rank_max": 6,
+     "shipped_rank_median": 4.0
+    },
+    "ELIM-4": {
+     "best_raw_rank_max": 3,
+     "best_raw_rank_median": 2.0,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.08851503365440294,
+     "shipped_rank_max": 3,
+     "shipped_rank_median": 2.5
+    },
+    "ELIM-final": {
+     "best_raw_rank_max": 2,
+     "best_raw_rank_median": 2.0,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.10215367749333382,
+     "shipped_rank_max": 2,
+     "shipped_rank_median": 2.0
+    }
+   },
+   "shipped_miss_rows": 72,
+   "shipped_seed_consistency": {
+    "all_hit": 23,
+    "all_miss": 9,
+    "mixed": 0
+   }
+  },
+  "L2/red": {
+   "m4_counterfactual_rows": 256,
+   "m4_counterfactual_rows_leader_in_A": 168,
+   "n": 32,
+   "shipped_distinct_choices_per_position": {
+    "1": 32
+   },
+   "shipped_miss_by_stage": {
+    "ELIM-2": {
+     "best_raw_rank_max": 17,
+     "best_raw_rank_median": 9.0,
+     "positions": 3,
+     "rows": 24,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.021124069346114993,
+     "shipped_rank_max": 14,
+     "shipped_rank_median": 14.0
+    },
+    "ELIM-3": {
+     "best_raw_rank_max": 7,
+     "best_raw_rank_median": 4.5,
+     "positions": 4,
+     "rows": 32,
+     "rows_with_a_defence_in_either_raw_top16": 32,
+     "shipped_mass_A_median": 0.02304424886824563,
+     "shipped_rank_max": 8,
+     "shipped_rank_median": 6.0
+    },
+    "ELIM-4": {
+     "best_raw_rank_max": 1,
+     "best_raw_rank_median": 1.0,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.10450637596659362,
+     "shipped_rank_max": 2,
+     "shipped_rank_median": 1.5
+    },
+    "ELIM-final": {
+     "best_raw_rank_max": 2,
+     "best_raw_rank_median": 1.5,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.0896888091810979,
+     "shipped_rank_max": 2,
+     "shipped_rank_median": 2.0
+    }
+   },
+   "shipped_miss_rows": 88,
+   "shipped_seed_consistency": {
+    "all_hit": 21,
+    "all_miss": 11,
+    "mixed": 0
+   }
+  },
+  "L3/black": {
+   "m4_counterfactual_rows": 256,
+   "m4_counterfactual_rows_leader_in_A": 176,
+   "n": 32,
+   "shipped_distinct_choices_per_position": {
+    "1": 32
+   },
+   "shipped_miss_by_stage": {
+    "ELIM-2": {
+     "best_raw_rank_max": 4,
+     "best_raw_rank_median": 4.0,
+     "positions": 1,
+     "rows": 8,
+     "rows_with_a_defence_in_either_raw_top16": 8,
+     "shipped_mass_A_median": 0.045737808337435126,
+     "shipped_rank_max": 5,
+     "shipped_rank_median": 5.0
+    },
+    "ELIM-3": {
+     "best_raw_rank_max": 1,
+     "best_raw_rank_median": 1.0,
+     "positions": 1,
+     "rows": 8,
+     "rows_with_a_defence_in_either_raw_top16": 8,
+     "shipped_mass_A_median": 0.07742630410939455,
+     "shipped_rank_max": 1,
+     "shipped_rank_median": 1.0
+    },
+    "ELIM-4": {
+     "best_raw_rank_max": 4,
+     "best_raw_rank_median": 3.0,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.05398398428224027,
+     "shipped_rank_max": 5,
+     "shipped_rank_median": 3.5
+    },
+    "ELIM-final": {
+     "best_raw_rank_max": 2,
+     "best_raw_rank_median": 1.0,
+     "positions": 4,
+     "rows": 32,
+     "rows_with_a_defence_in_either_raw_top16": 32,
+     "shipped_mass_A_median": 0.14511664560995996,
+     "shipped_rank_max": 3,
+     "shipped_rank_median": 1.0
+    }
+   },
+   "shipped_miss_rows": 64,
+   "shipped_seed_consistency": {
+    "all_hit": 24,
+    "all_miss": 8,
+    "mixed": 0
+   }
+  },
+  "L3/red": {
+   "m4_counterfactual_rows": 256,
+   "m4_counterfactual_rows_leader_in_A": 176,
+   "n": 32,
+   "shipped_distinct_choices_per_position": {
+    "1": 32
+   },
+   "shipped_miss_by_stage": {
+    "ELIM-2": {
+     "best_raw_rank_max": 8,
+     "best_raw_rank_median": 6.5,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.017797316482756287,
+     "shipped_rank_max": 11,
+     "shipped_rank_median": 8.0
+    },
+    "ELIM-3": {
+     "best_raw_rank_max": 2,
+     "best_raw_rank_median": 1.5,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.33553713059518486,
+     "shipped_rank_max": 2,
+     "shipped_rank_median": 1.5
+    },
+    "ELIM-4": {
+     "best_raw_rank_max": 3,
+     "best_raw_rank_median": 2.0,
+     "positions": 2,
+     "rows": 16,
+     "rows_with_a_defence_in_either_raw_top16": 16,
+     "shipped_mass_A_median": 0.11688302573747933,
+     "shipped_rank_max": 5,
+     "shipped_rank_median": 3.0
+    },
+    "ELIM-final": {
+     "best_raw_rank_max": 2,
+     "best_raw_rank_median": 1.0,
+     "positions": 6,
+     "rows": 48,
+     "rows_with_a_defence_in_either_raw_top16": 48,
+     "shipped_mass_A_median": 0.12455218099057674,
+     "shipped_rank_max": 3,
+     "shipped_rank_median": 1.5
+    }
+   },
+   "shipped_miss_rows": 96,
+   "shipped_seed_consistency": {
+    "all_hit": 20,
+    "all_miss": 12,
+    "mixed": 0
+   }
+  }
+ }
+}
