@@ -1,0 +1,75 @@
+# D2 trace model-free build tests, 2026-11-29T16:12:40Z, HEAD 0636eee37b63a9cf6ed72a5e68c75601b1a6e220, node v24.22.0
+## node --test tests/hdd/test_hdd_d2trace.mjs
+✔ BEFORE: the four shipped search files are byte-equal to HEAD (30.017958ms)
+✔ the plan: 56 positions (44 ELIM then 12 controls), 448 searches per budget, 4 smoke ids, 4 determinism pairs (352.550459ms)
+✔ the shipped schedule: the card §2 table at 200 / 800 / 3,200 (remainder 0) and one extra visit at 201 (0.165625ms)
+✔ PRESERVATION: the tracer leaves the search unchanged (tree and stream fingerprint) and equals protocolMove (74543.023792ms)
+✔ PRESERVATION at 3,200 simulations (15513.014708ms)
+✔ exact ties (ConstFake): the unmutated tracer reproduces the shipped tie rule and protocolMove (435.141166ms)
+✔ ACTUAL VISITS at 201: the final-round extra visit goes to the first survivor in rank order and is recorded (359.246583ms)
+✔ MUTATION: a tracer that consumes one draw of the search stream is caught by the fingerprint (255.463333ms)
+✔ MUTATION: a write to one child's valueSum is caught by the fingerprint (268.640792ms)
+✔ MUTATION: a snapshot one simulation late is caught by the count and allotment checks, even when the ranking is unchanged (7816.890625ms)
+✔ MUTATION: a reversed tie rule is caught on exact ties (ConstFake) (220.128042ms)
+✔ CERTIFICATE WALKER: V, D and W on hand-built trees, and an off-by-one depth mutant is caught (1.450209ms)
+✔ CERTIFICATE WALKER on real searches: findings are consistent with the tree (2738.54975ms)
+✔ REPRODUCTION GATE: on fake inference the real committed rows do not reproduce: VOID, and no higher budget runs (456.695625ms)
+✔ the run on fake inference with matching committed rows: T200 reproduced, then 800 and 3,200, determinism PASS (13182.585084ms)
+✔ a repeat that is not byte-equal makes the run VOID (5264.82375ms)
+✔ the smoke writes timing, booleans and memory only; a non-reproducing smoke prices as REVIEW (6480.763167ms)
+✔ pricing: P = startup + 2 load + 448 (t200 + t800 + t3200) + 4 (t800 + t3200); LAUNCH_OK iff 1.5 P <= 21,600 s (0.461709ms)
+✔ refusals before any load: closed gate, wrong ceiling (431.029459ms)
+✔ the CLI passes no test seams and no mutation, and with the committed closed gate it refuses before anything (56.40675ms)
+✔ AFTER: the four shipped search files are still byte-equal to HEAD (30.0845ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128587.268125
+exit 0
+## pytest tests/test_hdd_d2trace_build.py tests/test_hdd_d2trace_analyse.py tests/test_hdd_d2trace_wrappers.py
+============================= test session starts ==============================
+platform darwin -- Python 3.14.10, pytest-9.0.2, pluggy-1.6.0 -- /Users/bill/projects/TwixT_Game/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/bill/projects/TwixT_Game-hdef
+configfile: pytest.ini
+collecting ... collected 32 items
+
+tests/test_hdd_d2trace_build.py::test_THE_FROZEN_INPUTS_AND_THE_SHIPPED_SEARCH_ARE_UNTOUCHED_SINCE_THE_CARD PASSED [  3%]
+tests/test_hdd_d2trace_build.py::test_EVERY_PIN_IS_ITS_FILES_HASH PASSED [  6%]
+tests/test_hdd_d2trace_build.py::test_BOTH_GATES_ARE_CLOSED PASSED       [  9%]
+tests/test_hdd_d2trace_analyse.py::test_OFFLINE_RERANK_CAN_KEEP_d_WITH_q_d_BELOW_q_b_BY_DROPPING_A_HIGH_PRIOR_LOW_q_SURVIVOR PASSED [ 12%]
+tests/test_hdd_d2trace_analyse.py::test_OFFLINE_REFUSES_IF_IT_CANNOT_REPRODUCE_T200_AT_ITS_OWN_WEIGHT PASSED [ 15%]
+tests/test_hdd_d2trace_analyse.py::test_CLASSES_IN_ORDER[0.5-None-K] PASSED [ 18%]
+tests/test_hdd_d2trace_analyse.py::test_CLASSES_IN_ORDER[0.3-cert1-K] PASSED [ 21%]
+tests/test_hdd_d2trace_analyse.py::test_CLASSES_IN_ORDER[0.0-cert2-T0] PASSED [ 25%]
+tests/test_hdd_d2trace_analyse.py::test_CLASSES_IN_ORDER[0.0-cert3-T1] PASSED [ 28%]
+tests/test_hdd_d2trace_analyse.py::test_CLASSES_IN_ORDER[0.0-cert4-T2] PASSED [ 31%]
+tests/test_hdd_d2trace_analyse.py::test_A_BEATING_MOVE_WITHOUT_A_CERTIFICATE_TRACE_REFUSES PASSED [ 34%]
+tests/test_hdd_d2trace_analyse.py::test_DOMINANCE_AND_BANDS PASSED       [ 37%]
+tests/test_hdd_d2trace_analyse.py::test_SYNTHETIC_RUN_CLASSES_BUDGET_OFFLINE_AND_WHAT_CHANGED PASSED [ 40%]
+tests/test_hdd_d2trace_analyse.py::test_A_SINGLE_DOMINANT_CLASS PASSED   [ 43%]
+tests/test_hdd_d2trace_analyse.py::test_ANALYSE_REFUSES_AN_INCOMPLETE_OR_UNCHECKED_RUN[no_repro] PASSED [ 46%]
+tests/test_hdd_d2trace_analyse.py::test_ANALYSE_REFUSES_AN_INCOMPLETE_OR_UNCHECKED_RUN[selfcheck] PASSED [ 50%]
+tests/test_hdd_d2trace_analyse.py::test_ANALYSE_REFUSES_AN_INCOMPLETE_OR_UNCHECKED_RUN[missing] PASSED [ 53%]
+tests/test_hdd_d2trace_analyse.py::test_ANALYSE_REFUSES_AN_INCOMPLETE_OR_UNCHECKED_RUN[duplicate] PASSED [ 56%]
+tests/test_hdd_d2trace_analyse.py::test_CLI_WRITES_ONCE_AND_REFUSES_A_VOID_RUN PASSED [ 59%]
+tests/test_hdd_d2trace_analyse.py::test_THE_OFFLINE_RANKING_REPRODUCES_THE_JS_SEARCH_DECISIONS_ON_REAL_TRACER_ROWS PASSED [ 62%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_COMMITTED_WRAPPERS_ARE_THEIR_DERIVATION[smoke] PASSED [ 65%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_COMMITTED_WRAPPERS_ARE_THEIR_DERIVATION[run] PASSED [ 68%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_GATES_ARE_THIS_CARDS_CLOSED_GATES_AND_THE_PINS_ARE_CURRENT PASSED [ 71%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_PRODUCT_IS_NEVER_A_REFUSAL_AND_NEVER_STOPPED[smoke] PASSED [ 75%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_PRODUCT_IS_NEVER_A_REFUSAL_AND_NEVER_STOPPED[run] PASSED [ 78%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_REAL_WRAPPERS_REFUSE_CLEANLY_AND_NEVER_LAUNCH[smoke-gate_not_opened-HEAD does not change only tests/hdd/hard_defence_d2trace_authorization\\.mjs] PASSED [ 81%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_REAL_WRAPPERS_REFUSE_CLEANLY_AND_NEVER_LAUNCH[smoke-bad_card-\\S+ is not revision 1] PASSED [ 84%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_REAL_WRAPPERS_REFUSE_CLEANLY_AND_NEVER_LAUNCH[smoke-bad_analyser-\\S+ is not the built analyser] PASSED [ 87%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_REAL_WRAPPERS_REFUSE_CLEANLY_AND_NEVER_LAUNCH[smoke-old_ort-onnxruntime-node 1\\.23\\.1, the card pins 1\\.23\\.2] PASSED [ 90%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_REAL_WRAPPERS_REFUSE_CLEANLY_AND_NEVER_LAUNCH[smoke-ok-the machine did not become idle] PASSED [ 93%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_REAL_WRAPPERS_REFUSE_CLEANLY_AND_NEVER_LAUNCH[smoke-product_running-the machine did not become idle] PASSED [ 96%]
+tests/test_hdd_d2trace_wrappers.py::test_THE_REAL_WRAPPERS_REFUSE_CLEANLY_AND_NEVER_LAUNCH[run-ok-docs/superpowers/evidence/hard-defence-d2trace-smoke/record\\.json is not committed] PASSED [100%]
+
+============================== 32 passed in 3.79s ==============================
+exit 0
