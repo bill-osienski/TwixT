@@ -344,6 +344,7 @@ knob) is not a new hypothesis.
 > **Hard defence diagnostic: MEASUREMENT TOOLING BUILT, NOT RUN; card REVISION 4 (`28a5c48f…`) (decision note, 2026-11-27).** From `f070417b`: driver `tests/hdd/hdd_measure.mjs`, its timing rule, and the smoke and run wrappers (derived from the benchmark's). Before any weights load, the driver verifies the gate, card, frozen analyser, fixtures, certificates, the three C2-JS records and the combined final record (coverage recomputed: 194 ids exactly once), every position's replay, and the deployed Hard pin `627c8d774df838a8` (manifest and both artifact hashes). The full run is priced from the actual 194 positions: M1 x 204, 1,632 shipped and 1,616 M4 searches (8 seeds; 10 determinism repeats included), plus startup and a second load; LAUNCH_OK iff 1.5 P <= 14,400 s. Pre-smoke estimate at 1.29 s per search is about 6,285 s. The 10-position smoke writes timing only. Tested on fake inference; no model loaded; both gates closed; the local product keeps running and the wrappers never stop it. Returned for smoke approval. See #240.
 > **Hard defence diagnostic MEASUREMENT SMOKE COMPLETED, timing only: LAUNCH_OK (Post-closure entry 89, 2026-11-28).** Launch `0cb47e39` from `bbe5679f` -> evidence `b2c5e60c` -> timing `f62a1ccc`: 10 stratum positions x (M1 + 8 shipped + 8 M4 COUNTERFACTUAL searches) in 218 s under KILL 3,600 s; inner and outer exit 0; gate restored; no survivors. Means: shipped search 1.288 s, M4 1.417 s, M1 0.024 s; startup 0.79 s. From the actual 194 positions, P = 4,397.6 s and 1.5 P = 6,596.4 s (1.83 h) <= 14,400 s. Matches the prediction. No measurement read. Deployed Hard kept running and healthy. Full run, analysis and push held. See #241.
 > **Hard defence diagnostic FULL MEASUREMENT COMPLETED, NOT ANALYSED (Post-closure entry 90, 2026-11-28).** Launch `8a83ad33` from `9d38fe63` -> evidence `5125bb3d`: all 194 verified positions with the frozen seeds in 4,193 s under KILL 14,400 s (smoke projection 4,397.6 s); inner and outer exit 0; gate restored; no survivors. Rows: M1 194, shipped 1,552, M4 COUNTERFACTUAL 1,536 on the 192 stratum fixtures; coverage recomputed from ids, arms and seeds (each exactly once). Determinism PASS (10 positions, 170 rows, 0 mismatches). The measurement rows are unread. Deployed Hard kept running and healthy. Returned for separate analysis approval; push held. See #242.
+> **Hard defence diagnostic ANALYSED: D2 SEARCH FIRES (Post-closure entry 91, 2026-11-29).** Frozen analyser `21cf14bd` under card revision 4, §6 unchanged; analysis `42a6ab31`. Black shipped-arm miss L1 0.188 [0.063, 0.344], L2 0.281 [0.125, 0.438], L3 0.250 [0.094, 0.406]; Red 0.156, 0.344, 0.375. Most misses are lost DURING halving after round 1 (ELIM: 18 of 23 Black, 26 of 28 Red miss positions), usually with the defence ranked 1-4 by the shipped prior and inside a raw top 16; CUT is 5 of 23 Black. Not firing: D0, D2c, D4 (local raw miss 0.070), D5, D5' (Q2 unresolved: intervals too wide). D3/D3b UNFILLED (one pair; Q3 unresolved). M4 COUNTERFACTUAL only: miss 0.58-0.81, D2-PUCT fires counterfactually, D1 does not. Recommended next: a D2 visit-allocation trace with a budget ladder on the ELIM-loss positions (proposal only). Push held. See #243.
 
 ## Historical proposal check — programme now closed
 
@@ -2222,6 +2223,8 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 241. **The Hard defence diagnostic measurement smoke is complete and LAUNCH_OK (2026-11-28, entry 89).** In addition to #233-#240, do **not**: re-run, repeat or extend the smoke (its evidence is one-shot and committed); edit `record.json`, `progress.jsonl`, `timing.json` or the wrapper outputs, or re-derive the timing under any other rule, factor or cap; read anything from the smoke beyond its timing keys (it holds none); launch the full measurement before the user approves it, or from anything other than a clean launch tree whose HEAD is the one-line opening of `HARD_DEFENCE_DIAG_MEASURE_AUTHORIZED` on top of this committed smoke evidence; change the 14,400 s run ceiling after seeing the 6,596 s estimate; read per-position smoke timings as evidence about the positions; or push.
 
 242. **The Hard defence diagnostic measurement is complete and unanalysed (2026-11-28, entry 90).** In addition to #233-#241, do **not**: re-run, repeat, extend or top up the measurement (its evidence is one-shot and committed at `5125bb3d`); edit, filter, re-sort or regenerate `rows.jsonl`, `record.json`, `determinism.json`, `progress.jsonl` or the wrapper outputs; read, print, count or summarise any move, visit count, q, logit, prior, choice or rule outcome before the user approves the analysis; analyse with anything other than the frozen analyser (`21cf14bd…`) under card revision 4 and §6 unchanged; pool M4 with the shipped arm or report it as observed opening play; or push.
+
+243. **The Hard defence diagnostic is analysed (2026-11-29, entry 91).** In addition to #233-#242, do **not**: re-run the analysis with another analyser, rule, threshold, bootstrap seed, floor or reach table, or re-analyse a subset; treat the descriptive supplement (`supplement.json`) as a rule result; read D2 as showing the cause of the ELIM losses (budget, value misjudgment and the halving schedule are all still open); read D5 NO as "no disparity" (D5' also did not fire); report M4 as observed opening play or pool it with the shipped arm (Hard is not on the PUCT path at these plies); claim anything about distant threats from the one pair; propose training, architecture or setting changes from this result alone (§8: D2 justifies a visit-allocation investigation first); treat the 8 seeds per position as 8 independent observations (the shipped choice was seed-invariant at every position); or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -14780,3 +14783,136 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   counterfactual. It is unanalysed. Both gates are closed. The deployed Hard is running and healthy. Returned for
   separate approval of the analysis (the frozen analyser under card revision 4, §6 unchanged). Push held. See
   #242.
+
+#### Post-closure entry 91 — Hard defence diagnostic: ANALYSIS — D2 SEARCH fires (defences lost during halving after round 1); D0, D2c, D4, D5, D5′ do not; D3/D3b UNFILLED; M4 counterfactual only (2026-11-29)
+
+- **Test:** card revision 4, stage 4. The frozen analyser `scripts/GPU/alphazero/hdd_analyse.py` (sha256
+  `21cf14bd…`, unchanged since `12bab583`) on the committed inputs:
+  - the fixtures (`fixtures.json`, unchanged since `3e7d4fcb`);
+  - the C3 reach table (`checks/c3.json`);
+  - the measurement rows (`rows.jsonl`, sha256 `8ea97b80…`, commit `5125bb3d`).
+  §6 is unchanged. The bootstrap uses 10,000 resamples with seed 20261125 and the fixture as the cluster.
+- **Hypothesis:** the card's §9. Hard misses verified defences increasingly with tactic depth (L1 → L3), mostly
+  because halving's first round cuts the defence (CUT), with no colour disparity.
+- **Why it was plausible:** the tested tactics need moves the network may not rank highly. Halving keeps only 16
+  candidates in round 1, so a defence outside the shipped-prior top 16 can never be chosen.
+- **Prediction on record** (card §9, before any build; low confidence):
+  - L1 Black miss ≤ 0.10; L2 0.25-0.45; L3 ≥ 0.50; both mostly CUT.
+  - Where CUT happens, at least one orientation's raw top 16 holds a defence in under a third of cases.
+  - |Black − Red| < 0.10 (D5′).
+  - Opening band UNFILLED; on M4 the counterfactual 1 − q given an acceptable leader is about 0.3, so D1 fires
+    counterfactually.
+  - REACHABLE raw pair-distinguish about 0.5-0.6, with D3 about a 35% chance. BEYOND probably UNFILLED.
+  - D0 about a 15% chance.
+- **What ran:**
+  - User approval 2026-11-29 for analysis only, from `9c70dea7`.
+  - Branch `hard-defence-diagnostic`, worktree `/Users/bill/projects/TwixT_Game-hdef`. The analyser was run twice
+    with byte-equal output.
+  - `docs/superpowers/evidence/hard-defence-diag-analysis/analysis.json` (sha256 `9f738fff…`).
+  - A descriptive supplement, `supplement.py` → `supplement.json`, also byte-equal over two runs. It reports the
+    ranks §6 says are shown beside every stage, which the frozen analyser does not output. It uses only the
+    analyser's own functions and decides nothing.
+  - No model was loaded, and nothing was re-measured.
+- **Result: shipped arm** (root halving; every position is at ply ≥ 54). Per-position miss averaged over 8 seeds,
+  mean with 95% interval; 32 fixtures per cell, all six cells filled.
+
+  | Class | Black miss | Red miss | Black − Red |
+  |---|---|---|---|
+  | L1 | 0.188 [0.063, 0.344] | 0.156 [0.031, 0.281] | +0.031 [−0.156, 0.219] |
+  | L2 | 0.281 [0.125, 0.438] | 0.344 [0.188, 0.500] | −0.063 [−0.281, 0.156] |
+  | L3 | 0.250 [0.094, 0.406] | 0.375 [0.219, 0.531] | −0.125 [−0.344, 0.094] |
+
+  - **Seed invariance** (supplement): at all 192 positions, the shipped arm returned the same move under all 8 seed
+    pairs. Each position is therefore a whole hit or a whole miss. The bootstrap's cluster is the fixture, so the
+    intervals already reflect this.
+  - **Where the defence was lost** (miss positions):
+    - Black: L1 6 (CUT 4, ELIM-3 2); L2 9 (CUT 1, ELIM-2 1, ELIM-3 3, ELIM-4 2, ELIM-final 2); L3 8 (ELIM-2 1,
+      ELIM-3 1, ELIM-4 2, ELIM-final 4). In total, CUT 5 of 23 (21.7%) and ELIM 18 of 23, of which ELIM-final is 6.
+    - Red: L1 5 (CUT 2, ELIM 3); L2 11 (all ELIM); L3 12 (all ELIM; ELIM-final 6). In total, CUT 2 of 28.
+  - **Ranks beside the stages** (supplement):
+    - At Black ELIM losses, the defence's shipped-prior rank was 1-6 (median by stage 1-5), and a defence was in a
+      raw top 16 in every row.
+    - At Red ELIM losses, the shipped-prior rank was 1-14. It was outside the top 8 only at ELIM-2 (L2 up to
+      14, L3 up to 11).
+    - L3 ELIM-final (Black 4 positions, Red 6): the defence was shipped-prior rank median 1-1.5 with prior mass about
+      0.12-0.15. It survived to the last two candidates and lost the final ranking.
+    - At CUT, the best raw rank had median 22.5-66 and the shipped rank 23-143. A defence was in one orientation's
+      raw top 16 at 2 of 5 Black CUT positions and 1 of 2 Red.
+- **Result: rules** (Black fixtures unless stated).
+  - **D2 SEARCH FIRES and is named first:**
+    - L2: miss 0.281 ≥ 0.20, with ELIM 89% of misses;
+    - L3: miss 0.250, with ELIM 100%;
+    - L1 does not fire (ELIM 33%).
+  - **D0 NO:** L1 0.188 > 0.10.
+  - **D2c NO:** CUT is 21.7% of Black misses.
+  - **D4 NO:** local raw miss (L1 + L2, 64 fixtures) 0.070 [0.023, 0.133].
+  - **D5 NO and D5′ NO:** no class reaches a +0.15 Black excess with an interval excluding 0, and the intervals
+    exceed ±0.20. Q2 is **unresolved**: neither a disparity nor its absence is shown. The Black − Red point
+    estimates are negative in L2 and L3.
+  - **D3 and D3b UNFILLED:** one REACHABLE LEGAL pair and none BEYOND. Q3 (distant threats) is **unresolved at this
+    size**. That one pair, reported and deciding nothing: raw distinguish 0.0, shipped distinguish 0.0, hit both 1.0.
+- **Result: M4, COUNTERFACTUAL** (ProtocolMCTS 200 plus a T 1.0 readout at ply ≥ 54 positions, where Hard never
+  takes this path; never pooled with the shipped arm).
+  - **Expected miss 1 − q:**
+
+    | Class | Black | Red |
+    |---|---|---|
+    | L1 | 0.815 [0.696, 0.916] | 0.738 [0.600, 0.862] |
+    | L2 | 0.653 [0.508, 0.788] | 0.749 [0.624, 0.859] |
+    | L3 | 0.578 [0.433, 0.720] | 0.774 [0.660, 0.873] |
+
+  - **D2's PUCT part FIRES (COUNTERFACTUAL):** LEADER is 51.8% of Black expected misses, all LEADER-VISITED (an
+    acceptable reply was always visited).
+  - **D1 NO:** the SAMPLER share is 0.482 < 0.50, although 1 − q given an acceptable leader is 0.517 [0.415,
+    0.619].
+  - The opening band is UNFILLED by construction, so Q4 is COUNTERFACTUAL only.
+- **Did it match the prediction:** partly.
+  - **Matched:**
+    - L2 Black 0.281 is inside 0.25-0.45;
+    - the opening band and BEYOND were UNFILLED;
+    - D0 did not fire (predicted about 15%);
+    - D3 could not fire (UNFILLED rather than the predicted 35%).
+  - **Did not match:**
+    - L1 Black 0.188 is above 0.10;
+    - L3 Black 0.250 is not ≥ 0.50, and depth did not raise the miss rate beyond L2;
+    - the misses were mostly ELIM, not CUT;
+    - the CUT raw-top-16 share was 2 of 5 Black positions, not under a third;
+    - D5′ did not fire (the point estimates are within 0.10 only in L1 and L2, and the intervals are too wide);
+    - M4's 1 − q given an acceptable leader was 0.52, not about 0.3, and D1 did not fire because the SAMPLER share
+      fell just under 50%.
+  - **Why:** the prediction assumed the binding constraint was candidate entry (CUT). In fact the defence usually
+    enters halving near the top of the prior and is dropped later, when the search ranks the candidates. Which
+    quantity drops it (too few visits, the network's value for the defended position, or how halving scores
+    candidates) is not identified by this card.
+- **Conclusion / status:**
+  - On these fresh heuristic-play tactics, Hard as shipped misses verified defences at 0.19-0.28 (Black) and
+    0.16-0.38 (Red) per class.
+  - The dominant failure is during search, after round 1 (D2). It is not halving's first-round cut (D2c), and it
+    is not a broad raw-network miss (D4).
+  - No colour disparity is established either way. Distant threats are unresolved (one pair). The M4 findings are
+    counterfactual only.
+  - Limitation (card §10): heuristic-play fixtures show mechanisms on the tested tactics, not how often each
+    arises in Hard's real losses.
+  - Line status: analysed; no change proposed to the product.
+- **Recommended next experiment (proposal only; needs its own card and approval): a D2 visit-allocation trace
+  with a budget ladder.**
+  - **Positions:** the 44 shipped-arm ELIM-loss positions (18 Black, 26 Red), plus all the hit positions of the
+    same strata as controls. They are fixed and come from the frozen fixtures, whose exact labels give the true
+    outcome of every candidate within the horizon.
+  - **Trace:** instrument the shipped `RootSequentialHalvingMCTS`, without changing it. For each round, record
+    every candidate's visits, value and the score halving ranks by, and note where and by what margin the defence
+    falls. Because the choice was seed-invariant, one seed pair per position suffices (to be re-checked).
+  - **Ladder:** repeat the same halving schedule shape at 200, 800 and 3,200 simulations.
+  - **What it would isolate:**
+    - **budget:** the defence recovers as simulations grow, which would point to a games-judged setting test of
+      the halving budget;
+    - **value misjudgment:** the defence's backed-up value stays below a move the exact labels say loses, at every
+      budget, which would point to a value-side question, not a search setting;
+    - **schedule:** the defence holds the best value when it is eliminated, so it is dropped by the halving score
+      or prior ordering, not by its value.
+  - **Controls:** the hit positions must stay hits up the ladder, so that no budget that breaks found defences
+    is ever proposed.
+  - **Why this one:** it is the §8 consequence of the rule that fired and took priority. It needs no games, no
+    training and no new fixtures. Its three outcomes lead to different next steps, while D0, D2c, D4 and D5
+    all failed to fire and D3 cannot be answered with one pair.
+- **Not done:** no push; the deployed Hard `627c8d774df838a8` (pids 16291/16299) was left running. See #243.
