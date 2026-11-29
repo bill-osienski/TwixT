@@ -1,0 +1,29 @@
+{
+ "schema": "hard-defence-d2trace-determinism/1",
+ "pairs": [
+  {
+   "id": "red/game 65/L1",
+   "seed": 2
+  },
+  {
+   "id": "black/game 13/L1",
+   "seed": 7
+  },
+  {
+   "id": "black/game 34/L1",
+   "seed": 6
+  },
+  {
+   "id": "red/game 445/L3",
+   "seed": 1
+  }
+ ],
+ "budgets": [
+  800,
+  3200
+ ],
+ "rows_compared": 8,
+ "mismatches": [],
+ "status": "PASS",
+ "seconds": 63.759028500000014
+}

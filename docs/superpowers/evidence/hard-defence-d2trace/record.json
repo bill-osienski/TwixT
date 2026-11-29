@@ -1,0 +1,105 @@
+{
+ "schema": "hard-defence-d2trace-run/1",
+ "written_by": "script",
+ "stage": "run",
+ "started": "2026-11-29T16:45:38.297Z",
+ "card_sha256": "52583dc00b132c84ab000b399e37fe6a297e03b3b011b661126b18379d574e12",
+ "kill_s": 21600,
+ "head": "8ddc56ce5085dac6adbe8fb106ae756a44d03381",
+ "pid": 14248,
+ "runtime": {
+  "node": "v24.22.0",
+  "onnxruntime_node": "1.23.2"
+ },
+ "status": "COMPLETED",
+ "ended": "2026-11-29T20:08:25.580Z",
+ "positions": 56,
+ "seeds_used": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "rows": {
+  "200": 448,
+  "800": 448,
+  "3200": 448
+ },
+ "rows_sha256": "a237037edcb5304e233d6a707b786009b94a8227248f0da281d997292ab6a314",
+ "t200_reproduced": 448,
+ "seconds_by_budget": {
+  "200": 608.4062902140007,
+  "800": 2369.6377173709984,
+  "3200": 9125.16577432998
+ },
+ "determinism_pairs": [
+  {
+   "id": "red/game 65/L1",
+   "seed": 2
+  },
+  {
+   "id": "black/game 13/L1",
+   "seed": 7
+  },
+  {
+   "id": "black/game 34/L1",
+   "seed": 6
+  },
+  {
+   "id": "red/game 445/L3",
+   "seed": 1
+  }
+ ],
+ "peak_rss_kb": 1336448,
+ "startup_seconds": 0.428045042,
+ "load_seconds": 0.015009458999999992,
+ "total_seconds": 12167.643316292,
+ "hard": {
+  "model_id": "627c8d774df838a8",
+  "manifest": "models/627c8d774df838a8/manifest.json",
+  "onnx_sha256": "3beaeed15a97f28c69e639b6c5ab2466f961a1aa75f232755e581d592fcb55af",
+  "data_sha256": "cf78b17f7e9368e5be850ded8b41d3c13921f32bf54c3fab0273cfcb8489822f",
+  "inference": "MirrorAveragingInference(AlphaZeroInference)",
+  "search": "dedicated RootSequentialHalvingMCTS (cPuct 1.5), traced"
+ },
+ "seeds": [
+  {
+   "search": 163837185379665,
+   "readout": 101150624316313
+  },
+  {
+   "search": 39394873035005,
+   "readout": 61448005294935
+  },
+  {
+   "search": 158726494646120,
+   "readout": 156081751456227
+  },
+  {
+   "search": 243297894457531,
+   "readout": 153619942981977
+  },
+  {
+   "search": 239157869095459,
+   "readout": 71864503057839
+  },
+  {
+   "search": 24346485194482,
+   "readout": 36991915899307
+  },
+  {
+   "search": 231133647931755,
+   "readout": 59353073025746
+  },
+  {
+   "search": 127929471866199,
+   "readout": 162460088548794
+  }
+ ],
+ "seed_namespace": "hard-defence-diag/measure/20261127",
+ "namespace": "hard-defence-d2trace/20261129"
+}
