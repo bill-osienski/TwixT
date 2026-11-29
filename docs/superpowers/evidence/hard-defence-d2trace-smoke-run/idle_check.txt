@@ -1,0 +1,40 @@
+t=    0.0s BUSY: load 8.09 >= 3.0; /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds at 57.0% CPU > 50.0%
+t=    5.0s BUSY: load 8.01 >= 3.0; /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores at 310.9% CPU > 50.0%; /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd at 111.6% CPU > 50.0%
+t=   10.1s BUSY: load 7.37 >= 3.0
+t=   15.2s BUSY: load 6.86 >= 3.0
+t=   20.2s BUSY: load 6.31 >= 3.0
+t=   25.3s BUSY: load 5.80 >= 3.0
+t=   30.4s BUSY: load 5.42 >= 3.0
+t=   35.4s BUSY: load 5.06 >= 3.0
+t=   40.5s BUSY: load 4.74 >= 3.0
+t=   45.5s BUSY: load 4.52 >= 3.0
+t=   50.6s BUSY: load 4.40 >= 3.0
+t=   55.6s BUSY: load 4.04 >= 3.0
+t=   60.7s BUSY: load 3.88 >= 3.0
+t=   65.8s BUSY: load 3.65 >= 3.0
+t=   70.8s BUSY: load 3.52 >= 3.0
+t=   75.9s BUSY: load 3.39 >= 3.0
+t=   81.0s BUSY: load 3.44 >= 3.0
+t=   86.0s BUSY: load 3.17 >= 3.0
+t=   91.1s BUSY: load 3.23 >= 3.0; /Applications/ChatGPT.app/Contents/Frameworks/Codex Framework.framework/Versions/158.0.8127.89/Helpers/Codex (Aperitif Renderer).app/Contents/MacOS/Codex (Aperitif Renderer) at 158.3% CPU > 50.0%
+t=   96.2s idle for 0.0s
+t=  101.2s BUSY: load 3.06 >= 3.0
+t=  106.3s idle for 0.0s
+t=  111.4s idle for 5.1s
+t=  116.4s idle for 10.1s
+t=  121.5s idle for 15.2s
+t=  126.6s BUSY: load 3.05 >= 3.0
+t=  131.6s idle for 0.0s
+t=  136.7s idle for 5.1s
+t=  141.7s idle for 10.1s
+t=  146.8s idle for 15.2s
+t=  151.9s idle for 20.3s
+t=  156.9s idle for 25.3s
+t=  162.0s idle for 30.4s
+t=  167.1s idle for 35.4s
+t=  172.1s idle for 40.5s
+t=  177.2s idle for 45.6s
+t=  182.3s idle for 50.6s
+t=  187.3s idle for 55.7s
+t=  192.4s idle for 60.8s
+IDLE: held 60s (load < 3.0, no process > 50.0% CPU)
