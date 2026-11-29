@@ -349,6 +349,7 @@ knob) is not a new hypothesis.
 > **Hard defence D2 trace: card REVISED to revision 1 after the user's review, proposal only (decision note, 2026-11-29).** Card `docs/superpowers/2026-11-29-hard-defence-d2-trace-card.md` (revision 1, `52583dc0…`). The same 44 ELIM positions, 12 controls (`85710b4e…`), seed pairs and 200 / 800 / 3,200 ladder. Revision 0's `onProgress` observation could not see the tree. Revision 1 runs a test-only tracer on a dedicated instance of the shipped `RootSequentialHalvingMCTS` and records actual visits at simulation and ranking boundaries. It must preserve move, visits and round survivors on fake inference and on all 448 real T200 rows before any higher budget. The certificate trace reports first reply visited, line followed and certified win reached separately, with classes K / T0 / T1 / T2 as trace findings and no value-head conclusion. Recovery stays apart from class: an OFFLINE re-rank of the whole T200 candidate set at the higher weight, plus a per-recovery report of what changed. Nothing built or loaded; awaiting model-free build approval. See #245.
 > **Hard defence D2 trace: MODEL-FREE BUILD COMPLETE, not run (Post-closure entry 92, 2026-11-29).** Built from `0636eee3` under card revision 1 (`52583dc0…`). Pieces: a test-only tracer on a dedicated `RootSequentialHalvingMCTS` (read-only instance wraps of `_simulate`/`_backup`), the driver, closed gates, two wrappers derived from the measurement's, and the §5 analyser (`b143412c…`). It passes 21 node and 32 Python tests on fake inference. Preservation: tree and stream fingerprint, plus equality with `protocolMove`, at 200 / 201 / 800 / 3,200. The extra visit at 201 is recorded. Every ranking boundary checks its exact simulation count and per-candidate allotment: 24 of 24 late snapshots were caught, 13 of them with the ranking unchanged. Higher-budget comparisons mark a T200 move ABSENT if it did not reach the round, and report substitutes separately. The four shipped search files are untouched. Correction: the card's certificate-depth figures counted threat-then-win as 1 (corrected in entry 92). Awaiting timing-smoke approval. See #246.
 > **Hard defence D2 trace: TIMING SMOKE COMPLETED, LAUNCH_OK (Post-closure entry 93, 2026-11-29).** One run from `cf80249a` (gate-open on `9dd95bf8`): inner and outer exit 0, 224 s against KILL 3,600 s, gate restored, process group empty, product 16291/16299 running before and after. 24 traced searches: means t200 1.394 s, t800 5.373 s, t3200 21.134 s; all 8 T200 smoke searches reproduced their committed rows; all 24 self-checks passed; peak RSS 925,744 KB. P = 12,606 s (3.50 h); 1.5 P = 18,909 s <= 21,600 s cap. Awaiting separate full-run approval. See #247.
+> **Hard defence D2 trace: FULL RUN COMPLETED, findings unread (Post-closure entry 94, 2026-11-29).** One run from `71225db0` (gate-open `8ddc56ce`): inner and outer exit 0, 12,168 s against KILL 21,600 s (P was 12,606 s), gate restored, process group empty, product 16291/16299 running and healthy. 1,344 traced rows, the full 56 × 8 × {200, 800, 3,200} grid (rows `a237037e…`); all 448 T200 searches reproduced their committed rows before 800 started; all 1,344 self-checks passed; determinism PASS (8 rows, 0 mismatches). Means 1.358 / 5.289 / 20.369 s; peak RSS 1,336,448 KB. No class, q or certificate finding read; the analyser has not run. Awaiting separate analysis approval. See #248.
 
 ## Historical proposal check — programme now closed
 
@@ -2234,6 +2235,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 245. **The Hard defence D2 trace card is at revision 1 and not approved for build (2026-11-29, decision note).** In addition to #233-#244, do **not**: build, load, search or launch anything under it before the user approves that stage; observe the search through `onProgress` or edit any product file (`server/root_halving.js`, `server/protocol_mcts.js`, `server/mcts.js`, `server/protocol_move.js`); observation is only through the test-only tracer on a dedicated instance of `RootSequentialHalvingMCTS`, by instance-level wrappers of `_simulate` and `_backup` that read and never write. #244's "through `onProgress` only" is superseded by this item. Also do not: run the real smoke or run before the tracer has passed its fake-inference preservation tests (including the 201-simulation extra visit and the mutation controls); start T800 or T3200 unless all 448 T200 rows reproduce and every tracer self-check passes; use §2's planned visit table in place of the recorded counts; treat a visited first reply (V >= 1) as the refutation seen, or draw any value-head conclusion from this card (that needs the isolating test of §6); report the §5.3 offline re-rank as what a higher budget did, or as a cause; attribute a recovery to one of the §5.4 components; change the classes K / T0 / T1 / T2, their order, the certificate-walk rule, the offline re-rank rule, or any revision 0 threshold, ceiling or rule kept in revision 1 after seeing any trace, smoke or run number; or push.
 246. **The Hard defence D2 trace build is complete and has not run (2026-11-29, entry 92).** In addition to #233-#245, do **not**: launch the smoke or the run, or open either D2 trace gate, before the user approves that stage; edit the tracer, driver, analyser (`b143412c…`), fakes, wrappers or their spec after any smoke or run number has been seen (a change after the smoke voids the smoke's pricing); drop or weaken the boundary-count and allotment self-checks, the fingerprint preservation test, the late-snapshot control or the 201-simulation extra-visit check; compare a higher-budget value or certificate trace for a T200 move that is ABSENT at that round, or merge a SUBSTITUTE into a T200 move's change record; read the card's revision-1 certificate-depth figures without entry 92's correction; use `FakeInference`'s offset as a different session (it leaves the priors unchanged); or push.
 247. **The Hard defence D2 trace smoke is spent and priced LAUNCH_OK (2026-11-29, entry 93).** In addition to #233-#246, do **not**: re-run the smoke; edit its evidence (`hard-defence-d2trace-smoke/`, `hard-defence-d2trace-smoke-run/`) or `timing.json`; change the tracer, driver, analyser, wrappers or gates after this smoke (the run's pricing assumes this code); launch the full run, or open `HARD_DEFENCE_D2TRACE_RUN_AUTHORIZED`, without the user's separate approval; raise the 21,600 s ceiling; read anything from the smoke beyond timing, memory and the reproduction and self-check booleans (it recorded nothing else); or push.
+248. **The Hard defence D2 trace run is spent and its findings are unread (2026-11-29, entry 94).** In addition to #233-#247, do **not**: re-run or extend the run, at any budget, seed or position; edit its evidence (`hard-defence-d2trace/`, `hard-defence-d2trace-run/`); open any D2 trace gate again; read or report any class, q value, certificate trace, budget band, offline re-rank or change record before the user approves the analysis; run the analysis with anything but the built analyser (`b143412c…`) and its frozen rules, or change the tracer, driver, analyser, selection, classes or thresholds after this run; treat the run's completion or its checks as a finding about the defence; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -15243,3 +15245,67 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
 - **Conclusion / status:** smoke COMPLETED and spent; LAUNCH_OK. The full run (448 × 3 traced searches plus 8
   determinism repeats, TERM 21,590 / KILL 21,600) needs the user's separate approval. All gates are closed. The
   deployed Hard `627c8d774df838a8` is running. Not pushed. See #247.
+
+#### Post-closure entry 94 — Hard defence D2 trace: FULL RUN COMPLETED, all checks passed; findings unread, returned for analysis approval (2026-11-29)
+
+- **Test:** card revision 1 (`52583dc0…`), stage 4, approved by the user from `71225db0`.
+  - **Setup:** a clean launch worktree `/Users/bill/projects/TwixT_Game-d2trace-run` on branch
+    `hard-defence-d2trace-run-launch`, with `node_modules` APFS-cloned (`cp -c -R`). onnxruntime-node 1.23.2 resolves
+    from that copy (`createRequire` on `server/inference.js`).
+  - **Gate commit** `8ddc56ce` changes only `tests/hdd/hard_defence_d2trace_authorization.mjs`, opening
+    `HARD_DEFENCE_D2TRACE_RUN_AUTHORIZED` only.
+  - **Wrapper:** `hard-defence-d2trace-run/01_wrapper.sh` (frozen, `96fd0663…`), run once. It admitted on the
+    committed smoke evidence and `timing.json` (LAUNCH_OK at the 21,600 s cap).
+  - **Searches:** 56 positions (44 ELIM + 12 controls, `selection.json` `85710b4e…`) × seeds 0-7 at 200 (the
+    reproduction gate), then 800, then 3,200 = 1,344 traced searches; then 4 determinism pairs × 800 / 3,200 on a
+    fresh session.
+  - **Ceiling:** TERM 21,590 s, KILL 21,600 s.
+- **Hypothesis (operational):** the run completes under the cap, every T200 search reproduces its committed row,
+  every tracer self-check passes, and the 800 / 3,200 searches are deterministic across sessions.
+- **Why it was plausible:** entry 93's smoke reproduced 8 of 8 T200 rows, passed 24 of 24 self-checks and priced
+  the run at P = 12,606 s (1.5 P = 18,909 s).
+- **Prediction on record:** for this stage, entry 93's projection P = 12,606 s and LAUNCH_OK. The card's §7a class
+  predictions belong to the analysis and are not judged here.
+- **What ran:**
+  - Gate `8ddc56ce`.
+  - **Wrapper:** the idle gate held 60 s (load < 3.0, no process > 50% CPU). The BOINC check was CLEAR; the podman
+    VM was exempt. Unreal Editor was closed.
+  - **Exits:** inner exit 0 (COMPLETED) and outer exit 0, with `gate_restored` true, no survivors and `record_by`
+    script.
+  - **Wall time:** 12,168 s (3.38 h), started 16:45:38Z, ended 20:08:25Z.
+  - **Product:** `product_before` and `product_after` were both "16291 16299".
+- **Checks after exit** (counts, ids, budgets, seeds and booleans only; no move, visit count, q, prior, score,
+  class or certificate finding was read):
+  - **Coverage:** `rows.jsonl` holds 1,344 TRACE rows, 1,344 distinct (id, budget, seed) keys, 448 per budget,
+    56 positions × 3 budgets × seeds 0-7, the full grid. Its sha256 `a237037e…` equals `record.json`'s
+    `rows_sha256`.
+  - **Reproduction:** all 448 T200 rows carry `reproduces` true (`t200_reproduced` 448). The driver ran T800 and
+    T3200 only after the 448th.
+  - **Self-checks:** all 1,344 rows carry `selfcheck.ok` true.
+  - **Determinism:** `determinism.json` PASS, 8 rows compared (red/game 65/L1 s2, black/game 13/L1 s7,
+    black/game 34/L1 s6, red/game 445/L3 s1 at 800 and 3,200), 0 mismatches, 63.8 s.
+  - **Gate:** the gate file is byte-equal to its pre-open version (`71225db0`); both D2 trace gates and both
+    diagnostic gates are `false`. The evidence commit closes it.
+  - **Cleanup:** process group 14248 is empty and no driver process remains.
+  - **Product:** 16291 `node scripts/startServer.js` and 16299 `node server/index.js` running; `/api/health` ok,
+    model loaded; `/api/model-info` reports `hard_model_id` 627c8d774df838a8.
+  - `tests/test_hdd_d2trace_build.py` passes at the evidence commit (frozen inputs and shipped search untouched,
+    pins equal, gates closed).
+- **Result** (`record.json`):
+
+  | Budget | Searches | Total s | Mean s per search |
+  |---|---|---|---|
+  | 200 | 448 | 608.4 | 1.358 |
+  | 800 | 448 | 2,369.6 | 5.289 |
+  | 3,200 | 448 | 9,125.2 | 20.369 |
+
+  - **Determinism:** 63.8 s. **Startup** 0.43 s; load 0.015 s. **Total** 12,167.6 s.
+  - **Peak RSS:** 1,336,448 KB (the smoke's was 925,744 KB; the difference was not examined).
+- **Did it match the prediction:** yes. 12,168 s is 3.5% under P = 12,606 s, and well inside the 21,600 s cap. The
+  per-search means at every budget were 2-4% below the smoke's.
+- **Commits** (branch `hard-defence-d2trace-run-launch`): gate `8ddc56ce`; evidence and gate close `3af20471`; this
+  ledger entry.
+- **Conclusion / status:** run COMPLETED and spent; every operational check passed. The trace findings (classes,
+  q values, certificate traces, budget bands, offline re-rank, change records) have not been read, and the §5
+  analyser (`b143412c…`) has not been run. Analysis needs the user's separate approval. All gates are closed. The
+  deployed Hard `627c8d774df838a8` is running. Not pushed. See #248.
