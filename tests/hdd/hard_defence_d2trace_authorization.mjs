@@ -4,4 +4,4 @@
  * deployed Hard, no games) need the user's separate approval (card §8).
  */
 export const HARD_DEFENCE_D2TRACE_SMOKE_AUTHORIZED = false;
-export const HARD_DEFENCE_D2TRACE_RUN_AUTHORIZED = false;
+export const HARD_DEFENCE_D2TRACE_RUN_AUTHORIZED = true;
