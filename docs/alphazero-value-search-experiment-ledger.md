@@ -350,6 +350,7 @@ knob) is not a new hypothesis.
 > **Hard defence D2 trace: MODEL-FREE BUILD COMPLETE, not run (Post-closure entry 92, 2026-11-29).** Built from `0636eee3` under card revision 1 (`52583dc0…`). Pieces: a test-only tracer on a dedicated `RootSequentialHalvingMCTS` (read-only instance wraps of `_simulate`/`_backup`), the driver, closed gates, two wrappers derived from the measurement's, and the §5 analyser (`b143412c…`). It passes 21 node and 32 Python tests on fake inference. Preservation: tree and stream fingerprint, plus equality with `protocolMove`, at 200 / 201 / 800 / 3,200. The extra visit at 201 is recorded. Every ranking boundary checks its exact simulation count and per-candidate allotment: 24 of 24 late snapshots were caught, 13 of them with the ranking unchanged. Higher-budget comparisons mark a T200 move ABSENT if it did not reach the round, and report substitutes separately. The four shipped search files are untouched. Correction: the card's certificate-depth figures counted threat-then-win as 1 (corrected in entry 92). Awaiting timing-smoke approval. See #246.
 > **Hard defence D2 trace: TIMING SMOKE COMPLETED, LAUNCH_OK (Post-closure entry 93, 2026-11-29).** One run from `cf80249a` (gate-open on `9dd95bf8`): inner and outer exit 0, 224 s against KILL 3,600 s, gate restored, process group empty, product 16291/16299 running before and after. 24 traced searches: means t200 1.394 s, t800 5.373 s, t3200 21.134 s; all 8 T200 smoke searches reproduced their committed rows; all 24 self-checks passed; peak RSS 925,744 KB. P = 12,606 s (3.50 h); 1.5 P = 18,909 s <= 21,600 s cap. Awaiting separate full-run approval. See #247.
 > **Hard defence D2 trace: FULL RUN COMPLETED, findings unread (Post-closure entry 94, 2026-11-29).** One run from `71225db0` (gate-open `8ddc56ce`): inner and outer exit 0, 12,168 s against KILL 21,600 s (P was 12,606 s), gate restored, process group empty, product 16291/16299 running and healthy. 1,344 traced rows, the full 56 × 8 × {200, 800, 3,200} grid (rows `a237037e…`); all 448 T200 searches reproduced their committed rows before 800 started; all 1,344 self-checks passed; determinism PASS (8 rows, 0 mismatches). Means 1.358 / 5.289 / 20.369 s; peak RSS 1,336,448 KB. No class, q or certificate finding read; the analyser has not run. Awaiting separate analysis approval. See #248.
+> **Hard defence D2 trace: ANALYSED, MIXED; no budget proposed (Post-closure entry 95, 2026-11-29).** Frozen analyser `b143412c…` run once (`f5b62407`, `analysis.json` `70d1ced0…`). Traces are seed-invariant at every position and budget, so the effective sample is 44 ELIM positions. Classes at 200: T0 (refutation not visited) 0.455 [0.318, 0.614], T1 (visited, never followed past its first move: D = 1 at all 16) 0.364 [0.227, 0.523], K 0.091, T2 (certified loss reached, b still ahead) 0.091: MIXED. R_800 0.159 [0.068, 0.273] BUDGET-INSENSITIVE; R_3200 0.273 [0.136, 0.409] PARTIAL, non-monotone, at ~15x the search cost; the same 2 controls broken at each budget, so no budget is ever proposed. OFFLINE re-rank keeps d at 2 / 4 of 44 and accounts for few observed recoveries. Recommended next (judgement, not a rule result): one model-only below-root allocation diagnostic on b's subtree at the 36 T0/T1 positions; its own card. Not pushed. See #249.
 
 ## Historical proposal check — programme now closed
 
@@ -2236,6 +2237,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 246. **The Hard defence D2 trace build is complete and has not run (2026-11-29, entry 92).** In addition to #233-#245, do **not**: launch the smoke or the run, or open either D2 trace gate, before the user approves that stage; edit the tracer, driver, analyser (`b143412c…`), fakes, wrappers or their spec after any smoke or run number has been seen (a change after the smoke voids the smoke's pricing); drop or weaken the boundary-count and allotment self-checks, the fingerprint preservation test, the late-snapshot control or the 201-simulation extra-visit check; compare a higher-budget value or certificate trace for a T200 move that is ABSENT at that round, or merge a SUBSTITUTE into a T200 move's change record; read the card's revision-1 certificate-depth figures without entry 92's correction; use `FakeInference`'s offset as a different session (it leaves the priors unchanged); or push.
 247. **The Hard defence D2 trace smoke is spent and priced LAUNCH_OK (2026-11-29, entry 93).** In addition to #233-#246, do **not**: re-run the smoke; edit its evidence (`hard-defence-d2trace-smoke/`, `hard-defence-d2trace-smoke-run/`) or `timing.json`; change the tracer, driver, analyser, wrappers or gates after this smoke (the run's pricing assumes this code); launch the full run, or open `HARD_DEFENCE_D2TRACE_RUN_AUTHORIZED`, without the user's separate approval; raise the 21,600 s ceiling; read anything from the smoke beyond timing, memory and the reproduction and self-check booleans (it recorded nothing else); or push.
 248. **The Hard defence D2 trace run is spent and its findings are unread (2026-11-29, entry 94).** In addition to #233-#247, do **not**: re-run or extend the run, at any budget, seed or position; edit its evidence (`hard-defence-d2trace/`, `hard-defence-d2trace-run/`); open any D2 trace gate again; read or report any class, q value, certificate trace, budget band, offline re-rank or change record before the user approves the analysis; run the analysis with anything but the built analyser (`b143412c…`) and its frozen rules, or change the tracer, driver, analyser, selection, classes or thresholds after this run; treat the run's completion or its checks as a finding about the defence; or push.
+249. **The Hard defence D2 trace is analysed: MIXED, no budget proposed (2026-11-29, entry 95).** In addition to #233-#248, do **not**: re-run the analysis with another analyser, rule, threshold, bootstrap seed or grouping, or re-analyse a subset; report the post-hoc T0-or-T1 grouping (36 / 44) as a dominant class or a rule result; propose 800 or 3,200 simulations (or any budget between or above) as a Hard setting on this evidence (2 broken controls at each budget; 800 BUDGET-INSENSITIVE; 3,200 PARTIAL and non-monotone at ~15x the cost); report the OFFLINE re-rank as what a higher budget did or as a cause; attribute any recovery to one §5.4 component; read T0 as a low prior, T1 as a lack of depth or T2 as a value-head error (the trace recorded none of those); propose a value-head test, a score-balance change, training or any search-setting change from this card alone; treat the 8 seeds as independent observations (the traces are seed-invariant at every budget); load a model or run a below-root diagnostic without its own card and the user's approval; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -15309,3 +15311,147 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   q values, certificate traces, budget bands, offline re-rank, change records) have not been read, and the §5
   analyser (`b143412c…`) has not been run. Analysis needs the user's separate approval. All gates are closed. The
   deployed Hard `627c8d774df838a8` is running. Not pushed. See #248.
+
+#### Post-closure entry 95 — Hard defence D2 trace: ANALYSED; classes at 200 MIXED, 800 BUDGET-INSENSITIVE, 3,200 PARTIAL, 2 controls broken at each budget (2026-11-29)
+
+- **Test:** card revision 1 (`52583dc0…`), §5, approved by the user at `46801f45` (analysis only).
+  - **Inputs:** `selection.json` `85710b4e…`, `hard-defence-diag-build/fixtures.json`, the run evidence
+    `hard-defence-d2trace/` (rows `a237037e…`, entry 94).
+  - **Analyser:** `scripts/GPU/alphazero/hdd_d2trace_analyse.py` (`b143412c…`, built in entry 92, unchanged), run
+    once with the command in its docstring. Exit 0, with empty stdout and stderr. A second run to a scratch path was
+    byte-equal (a reproducibility check, not a second analysis).
+  - **Output:** `hard-defence-d2trace-analysis/analysis.json` (`70d1ced0…`), commit `f5b62407`.
+- **Hypothesis:** none beyond the card's questions. Q-K / Q-T: at the decisive elimination E, did the values
+  favour the defence d (K), or had the search not visited (T0), not followed (T1), or followed and still outvalued
+  (T2) the certified refutation of the move b that beat it? Q-B: does 800 or 3,200 keep the defence?
+- **Why it was plausible:** entry 91 found ELIM the main miss mechanism (D2) and left its cause open.
+- **Prediction on record** (card §7a, revision 1, before any build): K about 20%, T0 about 25%, T1 about 25%, T2
+  about 30%, MIXED most likely (about 70%). At L1, T0 or T2. R_800 about 0.25 and R_3200 about 0.40 (PARTIAL),
+  with 0-1 broken controls at each budget. OFFLINE-KEEPS at the 3,200 weight for about a third, mostly K. The
+  survivor set entering E changed in about half of the recoveries.
+- **Seed invariance.** At every one of the 56 positions and all three budgets, all 8 seeds gave byte-identical
+  traces (all fields except seed, seed pair and seconds). The bootstrap clusters on the position, so the frozen
+  intervals stand, but the effective sample is 44 ELIM positions and 12 controls, and every rate below is a count
+  over positions. This extends entry 91's finding (the shipped choice was seed-invariant) to the whole trace at all
+  three budgets.
+- **Result 1, trace classes at 200 (§5.1, trace findings, no value-head conclusion):**
+
+  | Class | Positions | Rate | 95% cluster bootstrap |
+  |---|---|---|---|
+  | K: RANKING (q_d ≥ q_b) | 4 | 0.091 | [0.023, 0.182] |
+  | T0: refutation NOT VISITED (V = 0) | 20 | 0.455 | [0.318, 0.614] |
+  | T1: VISITED, no certified win | 16 | 0.364 | [0.227, 0.523] |
+  | T2: certified win REACHED, b still ahead | 4 | 0.091 | [0.023, 0.182] |
+
+  - **Verdict: MIXED.** No class reaches 0.50. T0 is the largest, and its lower bound passes 0.30, but its rate
+    does not reach 0.50.
+  - **Visiting a refuting reply is not reaching a certified loss.**
+    - The search visited b's certified first reply at 20 of 44 positions (T1 and T2, V ≥ 1). It reached a
+      certified attacker win at only 4 of them (T2), with 1-2 simulations each.
+    - In all 16 T1 positions the line followed is D = 1. The search entered the first certified attacker move,
+      often several times (V 1-33, median 3.5), and never followed the certificate one move further. The
+      certificate depth was 2-12, median 3.
+    - In T2, D = 2 and W was reached with 1-2 certified-loss simulations, yet b's mean stayed above d's (margin
+      median 2.94).
+    - Off-certificate attacker wins under b occurred at 2 T0 and 3 T1 positions, 1 simulation each.
+  - **T0 occurs mostly early, with few visits.** The decisive elimination came at ELIM-2 (6 positions), ELIM-3
+    (7), ELIM-4 (6) and the final ranking (1). b had 3 visits at E at 6 positions, 9 at 7, 21 at 6 and 49 at 1. The
+    certificate depth was 1 (a single immediate win) at 5 positions.
+  - **By loss class:** L1: T0 at all 5 positions. L2: K 3, T0 7, T1 7, T2 2. L3: K 1, T0 8, T1 9, T2 2.
+  - **By colour (reported, not decided):** black K 2, T0 8, T1 6, T2 2 (18 positions); red K 2, T0 12, T1 10,
+    T2 2 (26).
+  - **K** (4): 3 at the final ranking with 49 visits each, ΔL median 1.46 against ΔW median -0.63. The values
+    favoured d, and the prior term removed it.
+  - **Descriptive margins** (median): K 0.61, T0 0.73, T1 2.27, T2 2.94.
+- **Result 2, budget (§5.2; never used to assign a class):**
+
+  | Budget | R_N | 95% cluster bootstrap | Band | Controls broken | Mean s per search | vs 200 |
+  |---|---|---|---|---|---|---|
+  | 200 | 0 (by selection) | | | 0 (by selection) | 1.358 | 1× |
+  | 800 | 0.159 (7 / 44) | [0.068, 0.273] | BUDGET-INSENSITIVE | 2 | 5.289 | 3.9× |
+  | 3,200 | 0.273 (12 / 44) | [0.136, 0.409] | PARTIAL | 2 | 20.369 | 15.0× |
+
+  - **Broken controls:** the same 2 at both budgets, black/game 55/L2 and red/game 31/L2. Each chose a move outside
+    the acceptable set (800: 16,17 and 4,10; 3,200: 17,5 and 19,6), and the survivor sets differed from T200's from
+    ranking 1 or 2. With 2 broken, **neither budget is ever proposed** as a setting (§5.2).
+  - **Recoveries are not monotone:** red/game 283/L3 is a hit at 800 and a miss at 3,200. 6 positions recover only
+    at 3,200.
+  - **Recovered by T200 class:** at 800, T0 5 of 20 and T1 2 of 16 (K 0, T2 0). At 3,200, K 2 of 4, T0 4 of 20,
+    T1 5 of 16, T2 1 of 4.
+  - **Runtime cost:** the traced means above, measured with the deployed product running. The traced 200-simulation
+    search (1.358 s) is near entry 90's untraced 1.202 s, so 3,200 simulations would cost roughly 15× the shipped
+    move time, about 18-20 s per Hard move on this machine.
+- **Result 3, OFFLINE re-rank (§5.3; T200 evidence at the budget-N weight; never what the budget-N run did, never a
+  cause):**
+  - **ELIM, d kept at E:** 2 of 44 at the 800 weight (both K) and 4 of 44 at the 3,200 weight (K 2, T0 2). No T1
+    or T2 position is kept at either weight.
+  - **Controls, chosen reply still first:** 11 of 12 at the 800 weight and 10 of 12 at the 3,200 weight.
+  - **Against the observed runs:**
+    - At 800, neither OFFLINE-KEEPS position recovered, and all 7 observed recoveries were OFFLINE-not.
+    - At 3,200, 2 of the 4 OFFLINE-KEEPS positions recovered, and 10 of the 12 observed recoveries were
+      OFFLINE-not.
+    - The larger weight applied to T200's evidence accounts for few of the observed recoveries. This compares two
+      separate reports and is not a cause.
+- **Result 4, what changed at recoveries and broken controls (§5.4; descriptive; no recovery attributed to one
+  component):**
+  - **Earlier survivors:** the survivor set entering E's ranking index differed from T200's at 6 of 7 recoveries
+    at 800 and 11 of 12 at 3,200.
+  - **Patterns:** the per-class pattern counts are in `analysis.json` (`what_changed.patterns`), counted over
+    (position, seed). Since the traces are seed-invariant, each pattern's count is 8 × its positions.
+  - **ABSENT moves** are not compared:
+    - at 3,200, d did not reach E's ranking at 1 T1 recovery;
+    - the T200 b did not reach it at 1 T0, 2 T1 and 1 T2 recoveries;
+    - at the broken controls, the reference moves were ABSENT at 1 of 2 at 800 and both at 3,200.
+  - **Substitutes:** 8 (position, budget) records, at every seed, carry SUBSTITUTE blocks, reported separately in
+    `analysis.json`.
+  - **Chosen defence:** at 3 ELIM recoveries, the chosen acceptable reply was not T200's d (800: 1, a T0 position;
+    3,200: 2, one T0 and one T1).
+- **§5.5 answers:**
+  - **Q-K / Q-T: MIXED** (trace finding).
+  - **Q-B:** 800 BUDGET-INSENSITIVE, 3,200 PARTIAL, 2 broken controls at each budget, so no budget is proposed.
+  - **Colour:** reported, not decided.
+- **Did it match the prediction:**
+  - **Matched:**
+    - MIXED.
+    - L1 was T0, one of the two predicted classes.
+    - 3,200 was PARTIAL.
+  - **Did not match:**
+    - T0 (0.45 against about 0.25) and T1 (0.36 against about 0.25) were higher than predicted, and K (0.09
+      against about 0.20) and T2 (0.09 against about 0.30) were lower.
+    - R_800 was 0.16 (BUDGET-INSENSITIVE), against about 0.25.
+    - R_3200 was 0.27, against about 0.40.
+    - 2 controls broke at each budget, against 0-1.
+    - OFFLINE-KEEPS at 3,200 was 4 of 44 (9%), against about a third.
+    - The survivor set changed in 17 of 19 recoveries, against about half.
+  - **Why:** the prediction expected the search to reach the refutation more often. At the decisive elimination it
+    usually had not visited it (T0, often with 3 or 9 visits on b), or had entered its first move and gone no
+    further (T1, D = 1 throughout). Certified losses were rarely backed up into b, so the case where the values
+    were outweighed (T2) was rare. The broken controls and the poor offline fit were not anticipated.
+- **What it does not show:**
+  - No class shows that the value head is wrong (§4.3, §5.1).
+  - T1 does not show a lack of depth.
+  - T0 does not show that the refuting reply's prior is low: the trace did not record b's child priors.
+  - The budget results describe the search and are not a games result.
+- **Next test (my recommendation; a judgement, not a rule result):** by the frozen §6 rule, MIXED justifies
+  recording the mix and **no setting proposal**, so the trace leaves the choice of fix unresolved.
+  - **What is ruled out at this size:**
+    - a budget increase (2 broken controls at each budget, 800 insensitive, 3,200 only partial at about 15× the
+      cost, and non-monotone);
+    - a value-head test (T2 is 4 of 44);
+    - a score-balance change (K is 4 of 44, and the offline re-rank keeps d at only 2-4 positions).
+  - **What it points to:** the two largest classes share one fact. At 36 of 44 positions (post-hoc grouping,
+    descriptive; 0.82, cluster bootstrap [0.70, 0.93] by the card's method), the search had not followed b's
+    certified refutation past its first move when E removed d. Both of §6's rows for T0 and T1 point below the
+    root.
+  - **Proposal:** a single model-only **below-root allocation diagnostic** on b's subtree at E for those 36
+    positions, at the committed T200 configuration with one seed (the traces are seed-invariant). It would record:
+    - the certified first reply's prior and its rank among b's children, and the PUCT selection terms at each of
+      b's visits (for T0);
+    - for T1, the defender-reply split under that first attacker move, the prior and rank of the certified next
+      attacker move, and where each visited line stops.
+  - It would need its own card and approval. It does not justify a setting or training change by itself.
+- **Commits** (branch `hard-defence-diagnostic`): analysis `f5b62407`; this ledger entry.
+- **Conclusion / status:** analysed and closed as a trace study. The classes are MIXED, with T0 0.45 and T1 0.36
+  leading. 800 is BUDGET-INSENSITIVE and 3,200 PARTIAL, with 2 broken controls at each, so no budget is proposed.
+  The offline re-rank accounts for few observed recoveries. No gates were opened, nothing was loaded or played, and
+  the deployed Hard `627c8d774df838a8` is running. Not pushed. See #249.
