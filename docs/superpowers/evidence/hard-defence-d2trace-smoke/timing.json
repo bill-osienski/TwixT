@@ -1,0 +1,19 @@
+{
+ "schema": "hard-defence-d2trace-timing/1",
+ "rule": "P = startup + 2 x load + 448 x (t200 + t800 + t3200) + 4 x (t800 + t3200), t the smoke means; LAUNCH_OK iff 1.5 P <= 21600 s and every smoke reproduction and self-check holds",
+ "startup_seconds": 0.379805542,
+ "load_seconds": 0.015326250000000015,
+ "mean_seconds": {
+  "200": 1.3939128330000001,
+  "800": 5.373406296875,
+  "3200": 21.133717828125004
+ },
+ "searches_per_budget": 448,
+ "determinism_searches_per_budget": 4,
+ "projection_s": 12606.103511726002,
+ "launch_estimate_s": 18909.155267589,
+ "run_cap_s": 21600,
+ "peak_rss_kb": 925744,
+ "verdict": "LAUNCH_OK",
+ "reasons": []
+}
