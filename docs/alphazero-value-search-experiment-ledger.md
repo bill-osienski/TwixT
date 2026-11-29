@@ -346,6 +346,7 @@ knob) is not a new hypothesis.
 > **Hard defence diagnostic FULL MEASUREMENT COMPLETED, NOT ANALYSED (Post-closure entry 90, 2026-11-28).** Launch `8a83ad33` from `9d38fe63` -> evidence `5125bb3d`: all 194 verified positions with the frozen seeds in 4,193 s under KILL 14,400 s (smoke projection 4,397.6 s); inner and outer exit 0; gate restored; no survivors. Rows: M1 194, shipped 1,552, M4 COUNTERFACTUAL 1,536 on the 192 stratum fixtures; coverage recomputed from ids, arms and seeds (each exactly once). Determinism PASS (10 positions, 170 rows, 0 mismatches). The measurement rows are unread. Deployed Hard kept running and healthy. Returned for separate analysis approval; push held. See #242.
 > **Hard defence diagnostic ANALYSED: D2 SEARCH FIRES (Post-closure entry 91, 2026-11-29).** Frozen analyser `21cf14bd` under card revision 4, §6 unchanged; analysis `42a6ab31`. Black shipped-arm miss L1 0.188 [0.063, 0.344], L2 0.281 [0.125, 0.438], L3 0.250 [0.094, 0.406]; Red 0.156, 0.344, 0.375. Most misses are lost DURING halving after round 1 (ELIM: 18 of 23 Black, 26 of 28 Red miss positions), usually with the defence ranked 1-4 by the shipped prior and inside a raw top 16; CUT is 5 of 23 Black. Not firing: D0, D2c, D4 (local raw miss 0.070), D5, D5' (Q2 unresolved: intervals too wide). D3/D3b UNFILLED (one pair; Q3 unresolved). M4 COUNTERFACTUAL only: miss 0.58-0.81, D2-PUCT fires counterfactually, D1 does not. Recommended next: a D2 visit-allocation trace with a budget ladder on the ELIM-loss positions (proposal only). Push held. See #243.
 > **Hard defence D2 trace: card DRAFTED, proposal only (decision note, 2026-11-29).** Card `docs/superpowers/2026-11-29-hard-defence-d2-trace-card.md` (revision 0, `143585c5…`). On the 44 ELIM-loss positions plus 12 frozen matched hit controls (`selection.json`, `85710b4e…`), it replays the shipped 200-simulation halving with observation-only instrumentation, which must reproduce the committed rows byte for byte. At the decisive elimination it logs the defence and the move that beat it (visits, root-side q, log-prior term, weighted value term, margin) and traces the beating move's certificate refutation in the search tree. It classifies the cause at 200 as RANKING / REFUTATION MISSED / REFUTATION UNDERVALUED. 800 and 3,200 simulations on the same fixtures and seeds give budget sensitivity, reported separately, with an evidence-versus-reweighting check. Measured basis 1.202 s per 200-simulation search: P about 11,400 s, 1.5 P about 17,100 s against a 21,600 s cap, after a timing smoke. Nothing built or loaded; awaiting review. See #244.
+> **Hard defence D2 trace: card REVISED to revision 1 after the user's review, proposal only (decision note, 2026-11-29).** Card `docs/superpowers/2026-11-29-hard-defence-d2-trace-card.md` (revision 1, `52583dc0…`). The same 44 ELIM positions, 12 controls (`85710b4e…`), seed pairs and 200 / 800 / 3,200 ladder. Revision 0's `onProgress` observation could not see the tree. Revision 1 runs a test-only tracer on a dedicated instance of the shipped `RootSequentialHalvingMCTS` and records actual visits at simulation and ranking boundaries. It must preserve move, visits and round survivors on fake inference and on all 448 real T200 rows before any higher budget. The certificate trace reports first reply visited, line followed and certified win reached separately, with classes K / T0 / T1 / T2 as trace findings and no value-head conclusion. Recovery stays apart from class: an OFFLINE re-rank of the whole T200 candidate set at the higher weight, plus a per-recovery report of what changed. Nothing built or loaded; awaiting model-free build approval. See #245.
 
 ## Historical proposal check — programme now closed
 
@@ -2228,6 +2229,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 243. **The Hard defence diagnostic is analysed (2026-11-29, entry 91).** In addition to #233-#242, do **not**: re-run the analysis with another analyser, rule, threshold, bootstrap seed, floor or reach table, or re-analyse a subset; treat the descriptive supplement (`supplement.json`) as a rule result; read D2 as showing the cause of the ELIM losses (budget, value misjudgment and the halving schedule are all still open); read D5 NO as "no disparity" (D5' also did not fire); report M4 as observed opening play or pool it with the shipped arm (Hard is not on the PUCT path at these plies); claim anything about distant threats from the one pair; propose training, architecture or setting changes from this result alone (§8: D2 justifies a visit-allocation investigation first); treat the 8 seeds per position as 8 independent observations (the shipped choice was seed-invariant at every position); or push.
 
 244. **The Hard defence D2 trace is drafted and not approved (2026-11-29, decision note).** In addition to #233-#243, do **not**: build, load, search or launch anything under it before the user approves that stage; change the 44 ELIM positions, the 12 controls, their selection rule or namespace, the eight seed pairs, the budgets (200, 800, 3,200), the cause classes or their order, the bootstrap, the dominance or budget thresholds, the broken-control rule, the pricing rule, the 1.5 factor or either ceiling after seeing any trace, smoke or run number; edit the shipped search code (`server/root_halving.js`, `server/protocol_mcts.js`, `server/mcts.js`, `server/protocol_move.js`) to instrument it (observation is through `onProgress` only); run the budget ladder if the T200 replay does not reproduce the committed rows; assign a cause from the budget ladder (cause is read at 200 only); propose a budget with 2 or more broken controls; or push.
+245. **The Hard defence D2 trace card is at revision 1 and not approved for build (2026-11-29, decision note).** In addition to #233-#244, do **not**: build, load, search or launch anything under it before the user approves that stage; observe the search through `onProgress` or edit any product file (`server/root_halving.js`, `server/protocol_mcts.js`, `server/mcts.js`, `server/protocol_move.js`); observation is only through the test-only tracer on a dedicated instance of `RootSequentialHalvingMCTS`, by instance-level wrappers of `_simulate` and `_backup` that read and never write. #244's "through `onProgress` only" is superseded by this item. Also do not: run the real smoke or run before the tracer has passed its fake-inference preservation tests (including the 201-simulation extra visit and the mutation controls); start T800 or T3200 unless all 448 T200 rows reproduce and every tracer self-check passes; use §2's planned visit table in place of the recorded counts; treat a visited first reply (V >= 1) as the refutation seen, or draw any value-head conclusion from this card (that needs the isolating test of §6); report the §5.3 offline re-rank as what a higher budget did, or as a cause; attribute a recovery to one of the §5.4 components; change the classes K / T0 / T1 / T2, their order, the certificate-walk rule, the offline re-rank rule, or any revision 0 threshold, ceiling or rule kept in revision 1 after seeing any trace, smoke or run number; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -14968,3 +14970,84 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   - R_800 about 0.25, R_3200 about 0.40 (PARTIAL); 0-1 broken controls; t3200 19-23 s; LAUNCH_OK.
 - **Status:** drafted for the user's review. Nothing built, loaded, searched or played. Both diagnostic gates stay
   closed. The deployed Hard `627c8d774df838a8` (pids 16291/16299) is running. Not pushed. See #244.
+
+#### Decision note — Hard defence D2 trace: card revision 1 after the user's review, proposal only (2026-11-29)
+
+- **Request:** the user reviewed revision 0 and asked for three changes before any build, keeping the 44 misses, the
+  12 matched hit controls and the budget ladder, so that the card explains what Hard had seen when it eliminated a
+  defence:
+  1. a test-only tracer that can see the tree, on a dedicated instance of the shipped search class, observed at
+     simulation and ranking boundaries without editing product files. It must preserve move, visits and round
+     survivors on fake inference, and all 448 real T200 rows must match before the higher budgets. It records
+     actual visit counts, including any final-round extra visit;
+  2. visiting a reply kept separate from seeing why it wins: first reply visited, how far the line was followed, and
+     whether a terminal attacker win was reached, as trace findings, with value-head conclusions reserved for a test
+     that isolates the value head;
+  3. recovery kept separate from cause: re-rank the entire frozen T200 candidate set at the higher weight, labelled
+     an offline comparison, and report which parts of the trace changed where the ladder recovers a defence.
+  Card, ledger, then return for model-free build approval. Proposal only; the deployed Hard keeps running; model
+  loads, games, training and push are held.
+- **Card:** `docs/superpowers/2026-11-29-hard-defence-d2-trace-card.md`, revision 1, sha256
+  `52583dc00b132c84ab000b399e37fe6a297e03b3b011b661126b18379d574e12` (revision 0 was `143585c5…`, `b584a992`).
+  `selection.json` (`85710b4e…`) and `select.py` are unchanged.
+- **Corrections to revision 0, found while revising:**
+  - Revision 0's `onProgress` observation could not have seen the tree. `protocolMove` keeps its search instance
+    local (`server/protocol_move.js:58-62`), and the callback receives only `{done, total, elapsed,
+    valueEstimate}`.
+  - Revision 0 said reweighting cannot rescue d when q_d < q_b. That holds for the pair (d, b), not for the
+    decision. d survives if it outscores enough of the whole candidate set, and a larger weight can drop a
+    high-prior, low-q survivor below d.
+  - Revision 0 said all survivors have equal visits at every ranking. The shipped final round gives any remainder
+    one extra visit each in rank order. At m = 16 and 200 / 800 / 3,200 the remainder is 0 by the formula, but the
+    tracer records actual counts.
+- **What changed:**
+  - **Tracer (§4.1):**
+    - It builds `new RootSequentialHalvingMCTS(inference, {nSimulations, cPuct: 1.5, rng: new
+      PyRandom(seeds.search)})` as `protocolMove` does.
+    - Instance-level wrappers of `_simulate` and `_backup` read and never write. At each simulation boundary they
+      check that one root child gained one visit, and they build the observed per-round allotment and leaf
+      aggregates.
+    - At ranking boundaries (from the shipped schedule; the tree is static until `rank()`), they snapshot every
+      root child.
+    - Self-checks, each VOID on failure: the reconstructed rankings equal `lastRounds` and `choice`, and the
+      allotments equal `visitCounts`.
+  - **Certificate trace (§4.3):** three separate findings per certified survivor at each ranking:
+    - V, the first attacker reply's visits;
+    - D, the certified attacker moves followed on a visited path, against the certificate's depth;
+    - W, a certified terminal attacker win reached, with its simulation count.
+    Off-certificate wins are descriptive. Revision 0's network-value evaluations are dropped.
+  - **Classes at 200 (§5.1), in order:**
+    - K RANKING, q_d >= q_b;
+    - T0 REFUTATION NOT VISITED, V = 0;
+    - T1 VISITED, NO CERTIFIED WIN (impossible for a `{win}` certificate);
+    - T2 CERTIFIED WIN REACHED, b STILL AHEAD.
+    These are trace findings. The dominance rule is unchanged (>= 0.50 with lower bound >= 0.30, else MIXED). T2
+    makes no value-head claim; §6 maps it to a separate test that isolates the value head.
+  - **Recovery (§5.2-§5.4):**
+    - Bands and the broken-control rule are unchanged.
+    - **OFFLINE** re-rank of the whole T200 candidate set at E with the budget-N run's recorded weight, plus the
+      exact weight set at which d survives. It is never reported as what the higher budget did, or as a cause.
+    - For each recovery and each broken control, report side by side: earlier survivors, values (sign of
+      q_d − q_b), the offline weight result, b's certificate trace, and which defence was chosen. No single
+      attribution.
+  - **Build tests named (§8):**
+    - preservation against `protocolMove` at 200 / 800 / 3,200 / 201 (201 forces a final extra visit);
+    - mutation controls: a consumed random draw, a late snapshot, a reversed tie rule, a valueSum write;
+    - certificate-walker cases and an off-by-one mutant;
+    - offline re-rank cases, including one that keeps d with q_d < q_b;
+    - the four product files byte-equal before and after.
+- **Checked model-free for this revision:** every non-acceptable move among the 56 positions' halving candidates has
+  a certificate (763 of 763). Their depths in attacker moves are 1 (450), 2 (140), 3 (95), 4 (41), 5 (21), 6 (10),
+  7 (3), 9 (1) and 11 (2).
+- **Timing:** unchanged estimate (P about 11,400 s, 1.5 P about 17,100 s against 21,600 s). The smoke now runs on the
+  tracer and measures its overhead and peak RSS.
+- **Prediction on record (revision 1's §7a; revision 0's stays above):**
+  - T200 reproduces 448 of 448 with all self-checks passing.
+  - Classes: K about 20%, T0 about 25%, T1 about 25%, T2 about 30%; MIXED most likely (about 70%).
+  - R_800 about 0.25, R_3200 about 0.40 (PARTIAL); 0-1 broken controls.
+  - OFFLINE-KEEPS at the 3,200 weight for about a third of ELIM (position, seed)s, mostly K. The earlier survivor
+    set changed in about half of the recoveries.
+  - t3200 19-24 s; LAUNCH_OK.
+- **Status:** revision 1 returned for model-free build approval. Nothing built, loaded, searched or played. Both
+  diagnostic gates stay closed. The deployed Hard `627c8d774df838a8` (pids 16291/16299) is running. Not pushed.
+  See #245.
