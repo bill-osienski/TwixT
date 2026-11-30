@@ -1,0 +1,36 @@
+# Hard policy whole-board context, F1 build tests, at 5e5c69c3b7587187d9240539fdc4749ef3ac735b (2026-11-30T19:28:02Z)
+$ PYTHONPATH=. .venv/bin/python -m pytest -v -p no:cacheprovider tests/test_hpc_pairs.py tests/test_hdd_oneloss_build.py
+============================= test session starts ==============================
+platform darwin -- Python 3.14.10, pytest-9.0.2, pluggy-1.6.0 -- /Users/bill/projects/TwixT_Game/.venv/bin/python
+rootdir: /Users/bill/projects/TwixT_Game-hdef
+configfile: pytest.ini
+collecting ... collected 25 items
+
+tests/test_hpc_pairs.py::test_THE_PILOT_NAMESPACE_IS_NEW_AND_THE_GAME_ORDER_ALTERNATES_COLOURS PASSED [  4%]
+tests/test_hpc_pairs.py::test_A_PILOT_GAME_IS_DETERMINISTIC_AND_LEGAL PASSED [  8%]
+tests/test_hpc_pairs.py::test_EVERY_SOURCE_CERTIFICATE_HOLDS_AND_A_BORROWED_ONE_DOES_NOT PASSED [ 12%]
+tests/test_hpc_pairs.py::test_CERT_CELLS_ARE_DEPTH_FIRST_ONCE_EACH PASSED [ 16%]
+tests/test_hpc_pairs.py::test_CHOOSE_AB_TAKES_THE_FIRST_SEPARATED_PAIR_WITH_BREAKERS_AND_A_FAR_PEG PASSED [ 20%]
+tests/test_hpc_pairs.py::test_WINDOWS_EQUAL_SEES_ONE_CHANNEL_AT_THE_WINDOW_EDGE_AND_NOTHING_BEYOND PASSED [ 24%]
+tests/test_hpc_pairs.py::test_THE_TEMPLATE_IS_SYMMETRY_AND_ORDER_INVARIANT PASSED [ 28%]
+tests/test_hpc_pairs.py::test_PYTHON_AND_JS_AGREE_ON_WINDOWS_DISTANCE_AND_CERTIFICATES_ON_EDITED_POSITIONS PASSED [ 32%]
+tests/test_hpc_pairs.py::test_JS_REFUSES_A_RECORD_PAIR_THAT_DIFFERS_AT_TWO_INDICES_OR_AT_AN_ATTACKER_MOVE PASSED [ 36%]
+tests/test_hpc_pairs.py::test_JS_ACHECK_AGREES_WITH_THE_SOLVER_ON_A_AND_L_REPLIES PASSED [ 40%]
+tests/test_hpc_pairs.py::test_CONSTRUCT_STOPS_EVERY_CANDIDATE_AT_EXACTLY_ONE_STEP PASSED [ 44%]
+tests/test_hpc_pairs.py::test_SELECT_KEEPS_THE_COMPLETED_PREFIX_AND_DEDUPLICATES_IN_GAME_ORDER PASSED [ 48%]
+tests/test_hpc_pairs.py::test_DRIVE_STARTS_NOTHING_AFTER_THE_DEADLINE_AND_WAITS_FOR_IN_FLIGHT_GAMES PASSED [ 52%]
+tests/test_hpc_pairs.py::test_THE_GATE_IS_CLOSED_AND_THE_PILOT_REFUSES_WITHOUT_WRITING PASSED [ 56%]
+tests/test_hpc_pairs.py::test_A_FAKE_PILOT_WRITES_ITS_RECORD_ONCE PASSED [ 60%]
+tests/test_hpc_pairs.py::test_A_FALSE_SURVIVAL_CLAIM_REACHES_THE_JS_VERIFIER_AND_IS_CONTRADICTED PASSED [ 64%]
+tests/test_hpc_pairs.py::test_THE_WRAPPER_PINS_REVISION_2_AND_THE_ONE_HOUR_CAP PASSED [ 68%]
+tests/test_hpc_pairs.py::test_THE_WRAPPER_REFUSES_OUTSIDE_A_GATE_OPEN_LAUNCH_TREE_AND_LEAVES_THE_GATE_CLOSED PASSED [ 72%]
+tests/test_hdd_oneloss_build.py::test_THE_FROZEN_INPUTS_AND_THE_SHIPPED_CODE_ARE_UNTOUCHED_SINCE_THE_APPROVAL PASSED [ 76%]
+tests/test_hdd_oneloss_build.py::test_EVERY_PIN_IS_ITS_FILES_HASH PASSED [ 80%]
+tests/test_hdd_oneloss_build.py::test_THE_CONTROLS_ARE_FROZEN_COMPLETE_AND_RECORDED PASSED [ 84%]
+tests/test_hdd_oneloss_build.py::test_THE_REGRESSION_AND_COMMITTED_DECISIONS_ARE_THE_CARDS PASSED [ 88%]
+tests/test_hdd_oneloss_build.py::test_THE_EXHAUSTIVE_VERIFICATION_PASSED_ON_EVERY_POSITION PASSED [ 92%]
+tests/test_hdd_oneloss_build.py::test_THE_GATE_IS_CLOSED PASSED          [ 96%]
+tests/test_hdd_oneloss_build.py::test_NO_RUN_OR_ANALYSIS_OUTPUT_EXISTS PASSED [100%]
+
+============================= 25 passed in 32.22s ==============================
+exit 0
