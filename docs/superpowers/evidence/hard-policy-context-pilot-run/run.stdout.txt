@@ -1,0 +1,1 @@
+{"verdict": "STOP_INFEASIBLE", "verified_pairs": 0, "prefix_games": 8625}
