@@ -1,9 +1,29 @@
-# DOES THE TEACHER USE DISTANT BOARD INFORMATION THAT HARD'S RAW POLICY CANNOT? — PROBE CARD (draft, revision 0)
+# DOES THE TEACHER USE DISTANT BOARD INFORMATION THAT HARD'S RAW POLICY CANNOT? — PROBE CARD (revision 1)
 
 **Written 2026-11-30, at the user's request, after the F1 pilot of the whole-board context card stopped at
-STOP_INFEASIBLE (ledger Post-closure entry 98, #260).** Proposal only. Nothing is built, generated, loaded or scored.
-The deployed Hard (`627c8d774df838a8`, protocol; pids 16291/16299) keeps running. Each stage in §7 needs its own
-approval.
+STOP_INFEASIBLE (ledger Post-closure entry 98, #260). Revision 1 the same day, with the user's approval of the design
+and the model-free build (revision 0 was `35ce2132…`).** Only the model-free build and its fake-inference tests are
+approved. Feasibility, construction, both model loads and scoring are held. The deployed Hard (`627c8d774df838a8`,
+protocol; pids 16291/16299) keeps running. Each stage in §7 needs its own approval.
+
+**Changes in revision 1** (the user's clarifications; the sample size, the margins and the verdict thresholds are
+unchanged):
+
+1. **The teacher's readout is the raw `ml` output of the pinned `eval_one` call** (§1): taken directly from
+   `ev.eval_one(naf.NetInputs(tb))` on the label path's teacher object, not through `TwixtbotTeacher.evaluate` (which
+   softmaxes and reads the value). The position is built by the label path's own replay methods and read through
+   `twixtbot_adapter`'s coordinates; the value output is discarded unread. A/B indexing is tested for both colours and
+   both orientations with fake logits laid out by twixtbot's own `naf.policy_index_point`. Mirror-averaged rankings stay
+   descriptive.
+2. **Exactly 200 distant items, 16 unchanged controls and 16 local controls are frozen before scoring** (§2.5).
+   **The lockstep wording is resolved:** at most 4 of the 200 distant items (2%) may be dropped at lockstep; 5 or more
+   is VOID. **Any control that fails lockstep, or fails its control check, makes the run VOID** (§4). Every lockstep
+   check, for every item, both positions and both orientations, finishes, with no network loaded, before either
+   network scores anything. The bounds use the actual admitted distant count N (196-200).
+3. **Feasibility prices the full construction from all three streams** (§3), JavaScript checks included, and reports
+   yield and projected time by stream. A stream that yields no usable item makes the full projection unestablished
+   (PROJECTION_NOT_ESTABLISHED), not FEASIBLE.
+4. **The teacher exception applies to the scoring stage only** (§7).
 
 **This card does not reopen the context card.** The flip-pair line stays closed (#260): no forced-win certificates,
 no solver verdicts, no F2/F3, no six-hour generation, no fit and no match here. The F1 pilot's games are not used.
@@ -30,13 +50,20 @@ no solver verdicts, no F2/F3, no six-hour generation, no fit and no match here. 
 - **Hard (raw):** the deployed network file `models/627c8d774df838a8/model.onnx` (+ `.data`; manifest sha256s
   `3beaeed1…` / `cf78b17f…`), loaded read-only in a **separate** Node process with the product's runtime
   (onnxruntime-node 1.23.2) and the product's encoder (`TwixtState.toTensorHWC`). The running server is not touched.
-  The readout is the ONNX output `policy_logits` at A and B, identity orientation.
-- **Teacher (raw):** the pinned network (`model/pb`, weights sha256 `1958f847…`, saved model `e0c2b882…`) through the
-  H-TB label path's wrapper (`htb_pilot.TwixtbotTeacher.evaluate` → `NNEvaluater.eval_one`, rotation off), CPU
-  TensorFlow in the pinned teacher venv (Python 3.13.15, TensorFlow 2.21.0, NumPy 2.5.2; checked before the load as
-  in `htb_bench_teacher.env_mismatches`). The readout is the raw move logits `ml` at
-  `twixtbot_adapter.policy_index(colour, A)` and `(colour, B)`, in the teacher's native frame. The value output is
-  discarded unread.
+  The readout is the ONNX output `policy_logits` at A and B, identity orientation. Each position is evaluated once
+  through the product's own `MirrorAveragingInference` over the product's own `AlphaZeroInference`: exactly two ONNX
+  runs (the position, then its mirror). A recording wrapper around the session keeps each run's raw logits; the first
+  run gives the single-orientation readout, the second the mirrored cells, and the product's averaging gives the
+  mirror-averaged priors. Hard's value output is not read. Implemented in `tests/hdd/hcs_hard_score.mjs`.
+- **Teacher (raw):** the pinned network (`model/pb`, weights sha256 `1958f847…`, saved model `e0c2b882…`), loaded as
+  the H-TB label path loads it (`htb_pilot.TwixtbotTeacher(rt)`, i.e. `NNEvaluater`, rotation off), CPU TensorFlow in
+  the pinned teacher venv (Python 3.13.15, TensorFlow 2.21.0, NumPy 2.5.2; checked before anything is imported, as in
+  `htb_bench_teacher.env_mismatches`). **The readout is the raw `ml` of `pw, ml = ev.eval_one(naf.NetInputs(tb))`**,
+  read at `twixtbot_adapter.policy_index(colour, A)` and `(colour, B)` in the teacher's native frame; in the reflected
+  position at the reflected cells. `TwixtbotTeacher.evaluate` is not used (it softmaxes and reads the value); `pw` is
+  discarded unread. The twixtbot position is built by the label path's replay methods (`TwixtbotTeacher.new_game`,
+  `play`, `divergences`, i.e. `twixtbot_adapter.rc_to_xy` and `state_divergences`). Implemented in
+  `scripts/GPU/alphazero/hcs_teacher.py`.
 - **The gap**, per network and position: g(P) = logit(A) − logit(B). Within one softmax this equals
   log p(A) − log p(B), whatever the normaliser. **The pair statistic:** Δ = g(P₂) − g(P₁), single orientation.
 - **Mirror-averaged readouts (descriptive only, §5):** Hard's as the product computes it (`server/mirror_inference.js`:
@@ -91,24 +118,38 @@ no solver verdicts, no F2/F3, no six-hour generation, no fit and no match here. 
 ### 2.5 Freeze
 
 - Each stream takes its first 200 / 16 / 16 successes in game-index order (completed prefix; game cap 2,000 per
-  stream). The frozen `items.json` holds every item's move list for P₁ and P₂, A, B, x₁, x₂, the colour, the stream
+  stream). Success means passing the Python checks and the product's JS check; an item the JS check rejects is
+  dropped, counted and replaced by later games, so **exactly 200 / 16 / 16 items are frozen**. A stream that reaches
+  its game cap first stops the construction (STOP_QUOTA); nothing is frozen. The frozen `items.json` holds every item's move list for P₁ and P₂, A, B, x₁, x₂, the colour, the stream
   and the check record; its sha256, the per-step rejection counts, the scoring code and the analyser are committed
   **before any model is loaded**.
-- **Teacher lockstep:** at the start of the scoring stage, before any evaluation, each position is replayed into
-  twixtbot's game (and its reflection) with the label path's divergence check (`TwixtbotTeacher.divergences`: state
-  and legal-move sets equal). A failing item is dropped and counted, before any score exists. More than 2% dropped:
-  VOID.
+- **Teacher lockstep, before either network scores** (revision 1): the scoring stage starts with a separate process
+  that loads twixtbot's runtime modules but not the network, and replays every position of every item, as recorded
+  and reflected, into twixtbot's game with the label path's divergence check (`TwixtbotTeacher.divergences`: pegs,
+  bridges, side to move, legal-move sets, winner and ply equal), plus D to move, A and B legal, and the reflected
+  replay equal to R of the position. Only when every check has finished is the admission decided:
+  - **any control (unchanged or local) that fails lockstep: VOID**, and no network is loaded;
+  - **distant items: at most 4 of 200 (2%) may be dropped; 5 or more: VOID**, and no network is loaded;
+  - otherwise Hard scores the admitted items, then the teacher, in the same seeded order.
 
 ## 3. Feasibility check (model-free, before construction)
 
-- A separate namespace (`…/feasibility`), never part of the sample: the `distant` stream until 40 games are tried,
-  plus 10 games each of `same` and `local`.
-- **Reported:** the yield per game, rejections by step (no candidates, no far cell, legal, distance, window; JS
-  window disagreements) and seconds per game.
-- **FEASIBLE** iff the distant yield is ≥ 0.25 (200 items within 800 games) and the projected construction time for
-  the whole sample is ≤ 30 min. Otherwise **STOP_INFEASIBLE**: no construction, no model load.
-- **Cap:** 10 min wall. Expected well under a minute: no solver is involved (heuristic games take about 0.3 s each;
-  the window check is milliseconds).
+- A separate namespace (`…/feasibility`), never part of the sample: 40 games of the `distant` stream and 10 games
+  each of `same` and `local`, every Python item then checked by the product's JS check exactly as in construction.
+- **Reported by stream:** games tried, Python items, JS rejections, usable items, yield (usable items per game),
+  rejections by step (per game: no band, no candidates, no far or local cell, legal, distance, window, duplicate;
+  and per attempt), Python seconds and JS seconds, and the **projected time to that stream's quota**:
+  quota × (the stream's Python + JS wall time) / (its usable items).
+- **The full projection** is the sum over the three streams. **If a stream yields no usable item, the full
+  projection cannot be established from the pilot**, and the record says so.
+- **Verdict:**
+  - **FEASIBLE** iff the distant yield is ≥ 0.25 (200 items within 800 games), every stream's projection is
+    established, and the full projection is ≤ 30 min;
+  - **STOP_INFEASIBLE** if the distant yield is < 0.25, the full projection is > 30 min, or the cap is reached;
+  - **PROJECTION_NOT_ESTABLISHED** if neither applies but a stream yielded no usable item.
+  Anything but FEASIBLE: no construction, no model load.
+- **Cap:** 10 min wall (wrapper ceiling TERM 690 s / KILL 700 s). Expected well under a minute: no solver is involved
+  (heuristic games take about 0.2 s each; the window check is milliseconds).
 
 ## 4. Measurement and decision rule (fixed now)
 
@@ -120,9 +161,12 @@ no solver verdicts, no F2/F3, no six-hour generation, no fit and no match here. 
   - **Hard premise:** |Δ_H| ≤ 1e-3 on every distant item (the tolerance allows only for kernel rounding; it is
     small against both margins). A failure means the window argument or the construction is wrong; it is reported
     with the item.
-  - unchanged-position controls |Δ| ≤ 1e-6 for both networks; local-change controls as §2.4;
-  - runtime pins as §1; every logit finite; fewer than 2% of items dropped at lockstep.
-- **Statistics on the N distant items that remain (N ≤ 200):** S = teacher material shifts, R = teacher reversals.
+  - **any control that fails** (revision 1): a control dropped at lockstep; an unchanged-position control with
+    |Δ| > 1e-6 for either network; the local-change controls failing §2.4's rule (Hard's |Δ| > 1e-3 on at least 14
+    of 16, unchanged);
+  - more than 4 of the 200 distant items (more than 2%) dropped at lockstep;
+  - runtime pins as §1; a missing or non-finite logit.
+- **Statistics on the N admitted distant items (196 ≤ N ≤ 200):** S = teacher material shifts, R = teacher reversals.
   The same counts for Hard are reported (expected 0 by construction).
 - **Verdict** (one-sided 95% Clopper-Pearson bounds on S/N and R/N, computed on the actual N):
   - **CONTEXT_SIGNAL** iff lower(S/N) ≥ 0.10 **and** lower(R/N) ≥ 0.02. At N = 200: S ≥ 28 and R ≥ 8.
@@ -174,22 +218,24 @@ no solver verdicts, no F2/F3, no six-hour generation, no fit and no match here. 
 
 1. **Card review** (now).
 2. **Model-free build and tests:** constructor, JS window re-check, scoring entry points with fake networks, the
-   analyser; closed gates for construction and scoring. Tests include a planted far change that does touch a
+   analyser; closed gates for feasibility, construction and scoring (`scripts/GPU/alphazero/hcs_authorization.py`);
+   the feasibility wrapper. The construction and scoring wrappers are built with those stages' approvals. Tests include a planted far change that does touch a
    window (rejected), a connectivity-plane change inside the window (rejected), a fake teacher with a known Δ, a fake
    Hard that leaks distant information (premise VOID), and determinism controls.
 3. **Feasibility** (§3; model-free; cap 10 min).
 4. **Construction and freeze** (§2; model-free; cap 30 min). The frozen items, rejections, scoring code and analyser
    are committed before step 5.
-5. **Scoring, once** (cap 15 min wall; TERM 890 s / KILL 900 s): teacher lockstep, then both networks on the frozen
-   positions in one seeded order (identity and reflected orientations; at most 4 × 232 = 928 evaluations per
-   network), then the frozen analyser. Projected about 2 min (the teacher's load about 10 s; label-path
+5. **Scoring, once** (cap 15 min wall; TERM 890 s / KILL 900 s): the teacher lockstep for every item with no network
+   loaded, the admission (§2.5), then Hard, then the teacher, on the frozen positions in one seeded order (identity
+   and reflected orientations; at most 2 × 2 × 232 = 928 ONNX runs and 928 teacher evaluations), then the frozen
+   analyser (`scripts/GPU/alphazero/hcs_analyse.py`). Projected about 2 min (the teacher's load about 10 s; label-path
    evaluations about 0.03 s each in entry 65's run).
 6. **Report and ledger.**
 
 **Permissions needed:**
 
-- **A narrow #52/#195 exception for the teacher:** load the pinned twixtbot network (as §1) once, in the scoring stage
-  only, to evaluate exactly the frozen probe positions (at most 928 evaluations, identity and reflected), and use
+- **A narrow #52/#195 exception for the teacher, for the scoring stage only** (revision 1): load the pinned
+  twixtbot network (as §1) once, in the scoring stage only, to evaluate exactly the frozen probe positions (at most 928 evaluations, identity and reflected), and use
   twixtbot's game module for the lockstep check on those positions. No games, no search, no anchor use, no labels
   written for training, no other positions, no re-run. #229 and #232 are untouched (the benchmark's games and
   openings are not used).
