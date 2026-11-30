@@ -355,6 +355,7 @@ knob) is not a new hypothesis.
 > **Hard defence below-root trace: HELD; T1-B classification defect recorded (decision note, 2026-11-30).** The user held the card (`c3a0de6a…`); nothing was built. Defect: §4.3 gives VALUE-FPU only to an unvisited target, but T1-B's target v* is always visited, so T1-B-V was unreachable and the #57 widening would have been filed as BREADTH; the card's T1-B-V prediction was impossible. The user would consider one targeted below-root exception if a future diagnostic identifies a specific mechanism, but is not reopening first-play settings now. See #251.
 > **Hard one-move-loss check on the final choice: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-one-move-loss-check-card.md` (revision 0, `99c32f0d…`). After the unchanged 200-simulation search, at ply >= 20: keep c if it wins or is safe; if c loses at once, play an immediate win, else the first safe move in the search's own round order over the top 16, else (all 16 lose) the first safe move by root prior, else c (UNDEFENDABLE). Exact rules scan; no extra evaluation. Regression: 11 committed L1 misses (the 5 named ELIM + 6 with every defence below the cut), rule's moves tabulated model-free; fresh controls 160 (quiet / threat / own-win / undefendable), zero unwanted changes required; time bar non-firing p95 <= 20 ms, firing max <= 500 ms before any match. Needs a narrow #62 exception (final decision rule); optional benchmark firing count needs #232 permission. P about 250 s. Nothing built or loaded; awaiting review. See #252.
 > **Hard one-move-loss check: card APPROVED; narrow #62 exception and narrow #232 read recorded (decision note, 2026-11-30).** Card `99c32f0d…` approved as drafted. #62 exception: only the test-only, post-search check of §1 on the shipped 200-simulation search's choice; model and search fixed; P uses the recorded round-entry order (`lastRounds`, last round back); R uses the actual root priors captured from the search's own root with no extra evaluation. #232 read: only positions and the new Hard's recorded moves from its 600 benchmark games, outcome fields never loaded; report eligible moves, moves and games where the move would change, UNDEFENDABLE separately; a frequency estimate on those games only. Awaiting model-free build approval; below-root trace still held. See #253.
+> **Hard one-move-loss check: MODEL-FREE BUILD COMPLETE, not run (Post-closure entry 96, 2026-11-30).** Build `294c34fb` from `97f58467`: test-only post-search rule (P = recorded round-entry order, R = the search root's captured priors), fresh controls frozen (Q 48 / T 64 / W 24 / U 24, `114dadb1…`, no shortfall), driver, closed gate, wrapper (TERM 1,790 / KILL 1,800) and independent Python analyser. The rule fires at exactly the 11 L1 misses at all 8 seeds with card §2's moves (all in A); the other 1,448 committed decisions keep their moves. Exhaustive full-board verification PASS on 358 positions (144,283 moves; safe sets = A / saving sets / empty; monotonicity; 1,536 decisions identical). On fake inference the check leaves the fingerprint and evaluation count unchanged. P by prior vs by rounds is indistinguishable at all 11 regressions (mutant caught by a hand-built case). Tests 27 node + 21 Python. Archived-game count and live run each await go-ahead. See #254.
 
 ## Historical proposal check — programme now closed
 
@@ -2246,6 +2247,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 251. **The Hard defence below-root trace is HELD with a known classification defect (2026-11-30, decision note).** In addition to #233-#250, do **not**: build, load or run it as revision 0; build any revision whose T1-B category keys VALUE-FPU on the target v* (always visited) instead of on the chosen move, or whose analyser test does not reach every sub-class; cite revision 0's T1-B-V prediction or its §0 FIRST-PLAY route through T1-B; read the user's openness to one targeted below-root exception as an exception granted, or as reopening the first-play search settings (#40-#45, #47's FPU scope exception, #57 stay closed); or push.
 252. **The Hard one-move-loss check is drafted and not approved (2026-11-30, decision note).** In addition to #233-#251, do **not**: build, generate controls, load, search or launch anything under it before the user approves that stage and records the narrow #62 exception; change the rule's order (win kept, safe kept, immediate win, P by rounds, R by prior, UNDEFENDABLE), its ply scope, the regression table, the control classes or quotas, the unwanted-change rule or the time bar after any build, control or timing is seen; let the check consume a search-stream draw, call the network, or change the search, its constants, ranking, allocation or budget; read the benchmark's games (#232) without the user's explicit permission, or read, count or report their outcomes under it; propose a strength match before the §6 conditions hold, or size one from the controls' firing rate as if it were a game rate; edit `server/protocol_move.js` or deploy; or push.
 253. **The one-move-loss card is approved with a narrow #62 exception and a narrow #232 read (2026-11-30, decision note).** In addition to #233-#252, do **not**: build before the user approves the model-free build, or run live, play a match, deploy or push without each stage's own approval; extend the #62 exception beyond the test-only post-search check of card §1 (no change to the model, search, constants, ranking, allocation, budget or any other part of the final decision; no product file); order P by anything but the recorded round-entry order, or obtain R's priors by an extra network evaluation; load, read, print or aggregate any outcome field of the benchmark games (`result`, `hard_score`, `termination`, `tb_draw_flag_ply*`, per-move `value` / `prob` / `ms`, `wall_ms`) or any winner reached by replay; read the `prev` games; report the §5 count as a strength result, pool it, or use it to re-analyse #232; or merge UNDEFENDABLE into the would-change count.
+254. **The one-move-loss build is complete and has not run (2026-11-30, entry 96).** In addition to #233-#253, do **not**: open `HARD_ONELOSS_RUN_AUTHORIZED`, load a model or launch the live run without the user's approval; run the archived-game count without the user's go-ahead, or build it to read anything beyond #253's fields; regenerate, extend or substitute the frozen controls (`114dadb1…`) or the test cases, or use the six mutual-threat test cases in a measurement; edit the rule, driver, analyser, wrapper or their spec, or the build evidence, after any live number is seen; cite the committed regression table as having tested the P order (both orders give the same first safe move at all 11); drop the fingerprint, evaluation-count, reproduction or exhaustive checks; edit `server/protocol_move.js` or any product file, deploy, play a match or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -15643,3 +15645,103 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   - **Timing:** it needs the rule's built code, so it runs only after the model-free build passes, as its own step.
 - **Not engaged:** #47, #40-#45 and #57 (nothing below the root or in first-play changes).
 - See #253.
+
+#### Post-closure entry 96 — Hard one-move-loss check: MODEL-FREE BUILD COMPLETE, not run; returned for the archived-game count and live-run approvals (2026-11-30)
+
+- **Test:** card `docs/superpowers/2026-11-30-hard-one-move-loss-check-card.md`, revision 0 (`99c32f0d…`), §7
+  stage 2. Approved by the user from `97f58467`, under the narrow #62 exception (#253). Model-free: no network, no
+  Hard, no benchmark game.
+- **Hypothesis:** the post-search check can be built exactly as frozen in §1. It must:
+  - replace Hard's choice only when that choice loses at once and a verified alternative exists;
+  - reproduce card §2's table at all 11 regressions;
+  - leave every other diagnostic decision unchanged;
+  - leave the search untouched.
+- **Why it was plausible:** the table was derived from the same committed rows (card §2), and the check reads only
+  the search's returned result.
+- **Prediction on record** (card §8, for this stage): the model-free regression passes 11 of 11 with the table's
+  moves (high confidence).
+- **What was built** (commit `294c34fb`):
+  - **The rule:** `tests/hdd/hdd_oneloss.mjs`, test-only.
+    - **Steps:** WIN_KEPT, SAFE, REPLACED_WIN, REPLACED_P, REPLACED_R, UNDEFENDABLE and NOT_HALVING.
+    - **P** is the **recorded round-entry order** (`lastRounds`, last round back). **R** uses the **root priors
+      captured from the search's own root** (`lastRoot.priors`).
+    - **Scans:** the fast reach-set scan of the diagnostic (`hdd_verify.immediateWins`) for the rule, and an
+      exhaustive full-board scan as the reference.
+    - **`searchWithCheck`** runs a dedicated `RootSequentialHalvingMCTS` built as `protocolMove` builds it, then the
+      check. Two self-checks: the search fingerprint, and the evaluation count through a counting proxy, must be the
+      same after the check as before it.
+  - **Fresh controls:** `scripts/GPU/alphazero/hdd_oneloss_controls.py`. It uses the diagnostic's heuristic player
+    unchanged, with the new namespace `hard-one-move-loss/20261130`, exact labels, and exclusion of the 194
+    diagnostic fixture and pair positions. No benchmark game was read.
+    - **Coverage:** Q 48, T 64, W 24, U 24 (24 / 32 / 12 / 12 per colour) from 108 red and 106 black games, with
+      no shortfall and no excluded or duplicate positions.
+    - **Plies:** Q 23-179 (median 73), T 92-199 (154), W 83-211 (155), U 94-204 (157).
+    - **Sizes:** T saving sets 1-6; U opponent wins 2-8.
+    - `controls.json` is `114dadb1…`, and it re-derives byte-equal.
+  - **Six mutual-threat test cases** (`testcases.json`): red games 14, 84 and 125; black games 44, 52 and 121.
+    - **Why they exist:** none of the 24 W controls has an opponent threat, so REPLACED_WIN is unreachable on them.
+    - **Use:** they are build-test inputs only and never enter a measurement.
+  - **Regeneration disclosure:** the control files were generated once, then regenerated before commit after the
+    test-case command was added. `controls.json` was byte-identical (`114dadb1…` both times); only the record
+    changed, which carries the module's hash.
+  - **Driver** `tests/hdd/hdd_oneloss_driver.mjs` (`run --kill-s 1800`, `plan`). It pins the card, the analyser
+    (`8ab518f6…`), the controls, `regression.json` (`86b0f03a…`), `committed.json` (`0a246cd4…`) and
+    `checks/exhaustive.json` (`b7bee606…`).
+    - **The live run:** 11 regressions, then 160 controls at seed pair 0. A regression must reproduce its committed
+      row byte for byte, or the run is VOID.
+    - **Timing:** 20 check-only timing repeats per position.
+    - **Determinism:** 8 positions on a fresh session.
+  - **Gate:** a closed gate, `HARD_ONELOSS_RUN_AUTHORIZED`.
+  - **Wrapper:** `hard-oneloss-run/01_wrapper.sh` (`28a6104b…`), derived exactly-once from the D2 run wrapper.
+    - **Ceiling:** TERM 1,790 / KILL 1,800.
+    - **Admission:** the frozen build evidence and a PASS exhaustive check replace the smoke admission.
+    - **Survivor pattern:** it follows the command line.
+  - **Analyser** `scripts/GPU/alphazero/hdd_oneloss_analyse.py`. It recomputes the rule independently in Python on
+    `hdd_board`.
+- **Result:**
+  - **Regression (model-free, committed outputs):** the rule fires at **exactly the 11 L1 misses at all 8 seeds**,
+    and plays card §2's move with its step at each (5 REPLACED_P, 6 REPLACED_R). Every replacement is in A. Each
+    of the 11 behaves the same at all 8 seeds. The other **1,448 decisions (181 positions × 8) keep their recorded
+    moves** (SAFE).
+  - **Exhaustive verification PASS on 358 positions:** 192 fixtures, 160 controls and 6 test cases;
+    144,283 legal moves, each judged with a full-board scan.
+    - **Fast scan = exhaustive scan** for both colours' immediate wins and for every safe set.
+    - **Safe set = A** at all 64 L1 fixtures, **= the Python saving set** at all 64 T controls, and **= {}** at all
+      24 U controls. Every move is safe wherever there is no threat.
+    - **Monotonicity held** on every non-terminal move: a placement never added an opponent win.
+    - **The rule's 1,536 committed decisions are identical** under both scans.
+  - **Independent Python rule = JavaScript rule** on all 1,536 committed decisions and on every row of a
+    constructed 171-row run.
+  - **Fake inference** (`SaltedFake`, salts 0 and 3; 4 positions):
+    - the check leaves the **search fingerprint and the evaluation count unchanged**;
+    - the priors used are the search root's own Map, with every legal move;
+    - the search equals `protocolMove`: move, root visits and rounds.
+  - **Every step reached:**
+    - **on real positions:** WIN_KEPT (W control and mutual case), SAFE (all 48 Q), REPLACED_WIN (all 6 mutual
+      cases), REPLACED_P / REPLACED_R (regressions), UNDEFENDABLE (U controls, every legal move scanned);
+    - **edge cases:** the ply-600 draw (a losing choice that draws is SAFE) and NOT_HALVING.
+  - **Mutation controls caught:**
+    - a search-stream draw (fingerprint);
+    - an extra evaluation (count);
+    - ignoring the ply-600 draw;
+    - replacing a winning c (6 of 6 mutual cases);
+    - stopping at the top 16 (all 6 REPLACED_R regressions become UNDEFENDABLE);
+    - ordering P by prior instead of the recorded rounds.
+  - **Finding: P by prior and P by rounds are indistinguishable at all 11 regressions.** The committed regressions
+    cannot tell the two orders apart: at each, the first safe move is the same under both. The P-order mutant is
+    caught by a hand-built round record on red/game 33/L1. That case uses its four real defences, at shipped prior
+    ranks 5, 6, 13 and 69, and the two orders pick different defences there. This is recorded so that no one cites
+    the regression table as having tested the P order.
+  - **Tests:** 27 node and 21 Python tests pass at `294c34fb`, and both control files re-derive byte-equal
+    (`hard-oneloss-build-tests/build_tests.txt`).
+  - **Integrity:** no server file changed (checked before and after the suite). The diagnostic, D2 trace and
+    benchmark evidence are unchanged since `97f58467`.
+- **Did it match the prediction:** yes. 11 of 11 with the table's moves, and nothing else fired.
+- **Commits** (branch `hard-defence-diagnostic`): build `294c34fb`; test evidence and this ledger entry.
+- **Conclusion / status:** model-free build COMPLETE, nothing loaded or run. The gate is closed. The deployed Hard
+  `627c8d774df838a8` is running. The below-root trace stays held. **Separate next steps, each needing the user's
+  go-ahead:**
+  1. the archived-game firing count (#253's #232 read; its counter is not yet built);
+  2. the live run (1 load, no games, ceiling 1,800 s).
+
+  Not pushed. See #254.

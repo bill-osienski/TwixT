@@ -1,0 +1,76 @@
+# Hard one-move-loss check, model-free build tests at 294c34fbb57435f251ae67ed26316b9d5ae222be (2026-11-30T16:08:02Z); node v24.22.0
+
+$ node --test tests/hdd/test_hdd_oneloss.mjs
+✔ BEFORE: the shipped search and rules files are byte-equal to HEAD (48.867ms)
+✔ P is the recorded round-entry order: the last round first, each round in entry order, each move once (0.336333ms)
+✔ R is the shipped prior order: descending prior, ties by (row, col); a legal move with no prior is refused (0.184083ms)
+✔ REGRESSION (model-free): the exact replacement move at all 11 frozen regressions, every seed, in A (3999.573917ms)
+✔ the other 181 diagnostic positions keep their recorded moves at every seed (4656.57525ms)
+✔ the rule with the EXHAUSTIVE scan decides exactly as with the fast scan at three regressions (P, R, R at 143) (9999.391458ms)
+✔ WIN_KEPT: a winning choice is kept (W control and mutual-threat case) (10.951125ms)
+✔ SAFE: with no opponent threat (every Q control) any choice is kept after one scan (91.591209ms)
+✔ REPLACED_WIN: facing a threat with a losing choice, Hard plays its own immediate win (44.37625ms)
+✔ REPLACED_P and REPLACED_R: the committed regressions, P skipping c and R scanned past the top 16 (246.026ms)
+✔ UNDEFENDABLE: no safe move at a U control keeps c, recorded, unchanged (931.886375ms)
+✔ the ply-600 draw: a losing choice that draws the game is SAFE (3.74775ms)
+✔ NOT_HALVING: below ply 20, or with no choice, the check does nothing (3.616375ms)
+✔ MUTATION: ignoring the ply-600 draw is caught (5.4395ms)
+✔ MUTATION: a check that replaces a winning c is caught (40.220417ms)
+✔ the committed regressions do not distinguish P by rounds from P by prior (recorded; the next test does) (492.757458ms)
+✔ MUTATION: ordering P by prior instead of the recorded rounds is caught (hand-built rounds on red/game 33/L1) (3.199417ms)
+✔ MUTATION: stopping at the top 16 when all 16 lose is caught (the six REPLACED_R regressions) (133.221875ms)
+✔ FAKE: the check leaves the search fingerprint and the evaluation count unchanged; priors are the search root's (3379.388208ms)
+✔ FAKE: the search inside searchWithCheck equals protocolMove (move, root visits, rounds) (1474.466667ms)
+✔ MUTATION (fake): a check that draws from the search stream, or makes an extra evaluation, is caught (618.088792ms)
+✔ the plan: 171 positions (11 regressions then 160 controls), seed pair 0, 8 determinism positions (0.504417ms)
+✔ the driver refuses with the gate closed or the wrong ceiling, before reading anything else (0.150416ms)
+✔ with the gate open, the driver verifies every frozen input: committed, pinned, replaying (needs the build committed) (834.73025ms)
+✔ a fake run is VOID at the first regression that does not reproduce its committed row (426.012583ms)
+✔ a fake run with reproducing regressions writes rows, determinism and a COMPLETED record (1360.705334ms)
+✔ AFTER: the shipped search and rules files are still byte-equal to HEAD (49.430333ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28948.705667
+exit 0
+
+$ PYTHONPATH=. .venv/bin/python -m pytest -v -p no:cacheprovider tests/test_hdd_oneloss_build.py tests/test_hdd_oneloss_wrapper.py tests/test_hdd_oneloss_analyse.py
+============================= test session starts ==============================
+platform darwin -- Python 3.14.10, pytest-9.0.2, pluggy-1.6.0 -- /Users/bill/projects/TwixT_Game/.venv/bin/python
+rootdir: /Users/bill/projects/TwixT_Game-hdef
+configfile: pytest.ini
+collecting ... collected 21 items
+
+tests/test_hdd_oneloss_build.py::test_THE_FROZEN_INPUTS_AND_THE_SHIPPED_CODE_ARE_UNTOUCHED_SINCE_THE_APPROVAL PASSED [  4%]
+tests/test_hdd_oneloss_build.py::test_EVERY_PIN_IS_ITS_FILES_HASH PASSED [  9%]
+tests/test_hdd_oneloss_build.py::test_THE_CONTROLS_ARE_FROZEN_COMPLETE_AND_RECORDED PASSED [ 14%]
+tests/test_hdd_oneloss_build.py::test_THE_REGRESSION_AND_COMMITTED_DECISIONS_ARE_THE_CARDS PASSED [ 19%]
+tests/test_hdd_oneloss_build.py::test_THE_EXHAUSTIVE_VERIFICATION_PASSED_ON_EVERY_POSITION PASSED [ 23%]
+tests/test_hdd_oneloss_build.py::test_THE_GATE_IS_CLOSED PASSED          [ 28%]
+tests/test_hdd_oneloss_build.py::test_NO_RUN_OR_ANALYSIS_OUTPUT_EXISTS PASSED [ 33%]
+tests/test_hdd_oneloss_wrapper.py::test_THE_WRAPPER_RE_DERIVES_BYTE_EQUAL PASSED [ 38%]
+tests/test_hdd_oneloss_wrapper.py::test_THE_PARENT_IS_THE_COMMITTED_LAUNCHED_D2_RUN_WRAPPER PASSED [ 42%]
+tests/test_hdd_oneloss_wrapper.py::test_THE_WRAPPER_CARRIES_THE_CARDS_SETTINGS PASSED [ 47%]
+tests/test_hdd_oneloss_wrapper.py::test_THE_WRAPPER_IS_VALID_BASH_AND_EXECUTABLE PASSED [ 52%]
+tests/test_hdd_oneloss_analyse.py::test_A_GOOD_RUN_IS_MATCH_PROPOSABLE_WITH_NO_MISMATCH PASSED [ 57%]
+tests/test_hdd_oneloss_analyse.py::test_AN_UNWANTED_CHANGE_ON_A_Q_CONTROL_IS_CAUGHT PASSED [ 61%]
+tests/test_hdd_oneloss_analyse.py::test_A_WRONG_REGRESSION_MOVE_FAILS_THE_LIVE_REGRESSION PASSED [ 66%]
+tests/test_hdd_oneloss_analyse.py::test_A_SLOW_CHECK_MISSES_THE_TIME_BAR PASSED [ 71%]
+tests/test_hdd_oneloss_analyse.py::test_REFUSALS[void-not COMPLETED] PASSED [ 76%]
+tests/test_hdd_oneloss_analyse.py::test_REFUSALS[nodet-determinism] PASSED [ 80%]
+tests/test_hdd_oneloss_analyse.py::test_REFUSALS[badsha-sha256] PASSED   [ 85%]
+tests/test_hdd_oneloss_analyse.py::test_A_MISSING_ROW_IS_REFUSED PASSED  [ 90%]
+tests/test_hdd_oneloss_analyse.py::test_P95_IS_NEAREST_RANK PASSED       [ 95%]
+tests/test_hdd_oneloss_analyse.py::test_THE_PYTHON_RULE_EQUALS_THE_JAVASCRIPT_RULE_ON_ALL_1536_COMMITTED_DECISIONS PASSED [100%]
+
+======================== 21 passed in 98.44s (0:01:38) =========================
+exit 0
+
+$ PYTHONPATH=. .venv/bin/python -B -m scripts.GPU.alphazero.hdd_oneloss_controls check
+controls.json re-derives byte-equal
+testcases.json re-derives byte-equal
+exit 0
