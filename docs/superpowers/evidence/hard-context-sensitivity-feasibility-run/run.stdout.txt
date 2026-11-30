@@ -1,0 +1,1 @@
+{"verdict": "FEASIBLE", "projected_total_s": 45.7}

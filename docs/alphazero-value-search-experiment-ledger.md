@@ -364,6 +364,7 @@ knob) is not a new hypothesis.
 > **Hard policy whole-board context F1 pilot: STOP_INFEASIBLE — line STOPPED at F1 (Post-closure entry 98, 2026-11-30).** One run at the frozen 3,600 s cap (wall 3,860.6 s with drain; gate restored; deployed Hard untouched). **0 verified flip pairs** in the 8,625-game completed prefix (and none in the 1,659 games beyond it). Sources: 13,938 of 17,250 slots had no admitted fixture; of 3,312 sources, 512 had no far line and 2,781 had no two far lines in separate regions; 19 built 820 candidates. Those failed at legality 235, distance 287, window 51, certificate still holds 97 + 82, L checks 11, and 57 at "a still refuted by another line". None reached the JS verifier. Construction took 38.7 s and JS 0 s; source scanning took 46,438 worker-s. Prediction P(≥ 8) about 0.10, matched. F2, F3, the 6 h generation, model loads, label reads and fitting were not run. This is a constructor-feasibility result, not evidence about whole-board context or strength. See #260.
 > **Hard context-sensitivity probe: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-context-sensitivity-probe-card.md` (revision 0, `35ce2132…`), separate from the closed flip-pair line (#260). Question: does one distant opponent move (≥ 14 from candidate replies A and B; all 30 planes identical within ±13 of both, both orientations) move the teacher's raw gap logit(A) − logit(B) while Hard's raw gap stays fixed (≤ 1e-3, else VOID)? 200 model-free distant items, 16 unchanged and 16 local-change controls, frozen before any model load. Material shift ≥ log 2; reversal needs both gaps ≥ 0.2 nats. CONTEXT_SIGNAL iff the CP95 lower bounds are ≥ 0.10 (shifts) and ≥ 0.02 (reversals), i.e. S ≥ 28, R ≥ 8 at N = 200; SMALL iff S ≤ 12; else UNRESOLVED. Only CONTEXT_SIGNAL permits an architecture-fit card. Mirror-averaged order changes are reported separately. Needs a narrow #52/#195 exception (≤ 928 raw teacher evaluations, once) and a read-only Hard ONNX load. P(CONTEXT_SIGNAL) about 0.40. Nothing built or loaded. See #261.
 > **Hard context-sensitivity probe: design APPROVED with clarifications; card revision 1; MODEL-FREE BUILD COMPLETE (Post-closure entry 99, 2026-11-30).** Card revision 1 (`d3450891…`): the teacher readout is the raw `ml` of the pinned `eval_one` (value unread); exactly 200 / 16 / 16 items frozen; lockstep runs first with no network loaded, then any control failure is VOID and more than 4 distant drops is VOID; bounds on the actual N; feasibility priced by stream with the JS checks (PROJECTION_NOT_ESTABLISHED if a stream yields nothing); the teacher exception applies to scoring only. Build `f800f742`; tests 41 + 8 passed (fake networks only). Teacher A/B indexing tested for both colours and both orientations against twixtbot's own `policy_index_point`. Disclosed: a 12-game development check on a separate namespace. "Any failed control" keeps the 14-of-16 local rule (for confirmation). Feasibility, construction, model loads and scoring held. See #262.
+> **Hard context-sensitivity probe: feasibility deadline FIX, then FEASIBILITY run once — FEASIBLE (Post-closure entry 100, 2026-11-30).** Fix `8acd3de7`: JS batches get only the remaining 600 s budget, and the deadline is re-checked before the verdict; a fake-clock regression shows a final JS batch crossing the deadline gives STOP_INFEASIBLE. Tests 45 + 8 passed; TERM/KILL unchanged. Run (gate-open `d4ca4224`, launch tree only; gate restored; deployed Hard untouched): 40 / 10 / 10 games, usable yield 1.00 in every stream (no JS rejections; 237 per-attempt window rejections in distant). Projected 40.2 s distant, 2.8 s same, 2.7 s local: **combined 45.7 s** (limit 1,800 s). Prediction (feasible, yield about 0.6): verdict matched, yield higher. Construction, model loads and scoring held. See #263.
 
 ## Historical proposal check — programme now closed
 
@@ -2264,6 +2265,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 260. **The Hard policy whole-board context F1 pilot is spent: STOP_INFEASIBLE, 0 verified pairs (2026-11-30, Post-closure entry 98).** In addition to #233-#259, do **not**: rerun, retry, resume or extend the pilot, its cap, drain or namespace, or count games beyond its completed prefix; loosen the pair definition (distance 14, window 13), the region separation, the breaker or peg caps, the L2/L3 classes or horizons, the band, the filters, the solver cap or the 8-pair threshold and run again on the ground that this pilot found nothing; request or run the six-hour generation, F2 (#66 construction), F3 (teacher screen), challenger or teacher loads, cached-label reads or either fit under this card; use the pilot games or any pair from them in an evaluation; cite STOP_INFEASIBLE as evidence that whole-board context does not help Hard's policy, or as a strength result; or push. A different pair construction (e.g. several far pegs, or a non-solver construction of distant influence) needs its own card, a new prediction and the user's approval.
 261. **The Hard context-sensitivity probe card is drafted and not approved (2026-11-30, decision note).** In addition to #233-#260, do **not**: build, generate items, load the teacher or Hard's network, or score anything under it before the user approves that stage and grants the narrow #52/#195 exception; use the F1 pilot's games, flip pairs, certificates or any context-card stage (#260); change the margins (log 2, 0.2 nats), the bounds (0.10, 0.02), N = 200, the controls' sizes and tolerances, the Hard premise tolerance (1e-3), the candidate and far-cell rules, the window (±13, all 30 planes, both orientations) or the ply band after any item or score is seen; score a position that is not in the frozen file, top up, rerun or re-score; read the teacher's value output; use the items or scores for training or as a fit's evaluation set; decide anything on the mirror-averaged readouts; treat CONTEXT_SIGNAL as evidence that the teacher's shifts are right or that an architecture change would improve play, or SMALL as evidence that whole-board context never matters; draft or run an architecture fit, match or export without its own card and approval; stop or restart the deployed Hard; or push.
 262. **The Hard context-sensitivity probe build is complete and only the build was approved (2026-11-30, Post-closure entry 99). Clarification of #261 (dated 2026-11-30): the narrow #52/#195 teacher exception it anticipates, if granted, applies to the scoring stage only.** In addition to #233-#261, do **not**: open any `HCS_*` gate, run the feasibility, construction or scoring, or load the teacher or Hard's network, before the user approves that stage (feasibility next, separately); load the teacher outside the scoring stage, or load either network before every lockstep check has finished and the admission is decided; call `TwixtbotTeacher.evaluate` or read the teacher's value output; freeze anything but exactly 200 / 16 / 16 items, admit a run with a control failing lockstep or its check, or with 5 or more distant drops; compute the bounds on any N but the admitted distant count; report a full projection when a stream yielded no usable item; use the development (`hcs-devcheck/not-a-sample`) or test (`hcs-tests/not-a-sample`) items, or the feasibility pilot's items, in the sample or any evaluation; change the sample size, margins, thresholds, the 14-of-16 local rule or the tolerances after any feasibility, item or score is seen; edit F1's tests or evidence (#260); stop or restart the deployed Hard; or push.
+263. **The Hard context-sensitivity feasibility run is spent: FEASIBLE (2026-11-30, Post-closure entry 100).** In addition to #233-#262, do **not**: rerun, extend or re-price feasibility, or read its result as anything but construction feasibility (it scores nothing); use its 60 pilot items (`hard-context-sensitivity-feasibility/pilot_items.json`) or its namespace in the sample or any evaluation; open `HCS_CONSTRUCT_AUTHORIZED` or `HCS_SCORE_AUTHORIZED`, build or run the construction or scoring wrapper, freeze items, or load the teacher or Hard's network before the user approves that stage; relax the deadline handling (remaining-budget JS timeouts, the pre-verdict re-check) or the wrapper's TERM 690 / KILL 700; change the frozen 14-of-16 local rule (kept by the user), the sample size, margins or thresholds; merge the gate-open commit `d4ca4224`; stop or restart the deployed Hard; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -16308,3 +16310,78 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
     one-line `HCS_FEASIBILITY_AUTHORIZED` commit).
   - **Held:** construction, both model loads and scoring.
   - The deployed Hard keeps running. Not pushed. See #262.
+
+#### Post-closure entry 100 — Hard context-sensitivity probe: feasibility deadline FIX, then the one model-free FEASIBILITY run — FEASIBLE (combined projection 45.7 s; distant usable yield 1.0) (2026-11-30)
+
+- **Test:** the user's approval of 2026-11-30: keep the frozen 14-of-16 local-control rule, and allow one model-free
+  feasibility run. Before opening the gate:
+  - make the JavaScript checks respect the remaining 600 s budget;
+  - check the deadline again before issuing the verdict;
+  - add a fake-clock regression showing that a final JS batch crossing the deadline cannot produce FEASIBLE.
+  - Keep the wrapper's TERM and KILL limits.
+  - Then run the fixed 40 distant, 10 unchanged and 10 local games through the feasibility wrapper, opening only
+    `HCS_FEASIBILITY_AUTHORIZED`, and stop after feasibility even if it passes.
+- **Hypothesis:**
+  - **fix:** without it, a JS batch could run past the cap and still be counted;
+  - **run:** the model-free constructor yields usable items (Python checks plus the product's JS check) at ≥ 0.25 per
+    distant game, and every stream can be priced within 30 min.
+- **Why it was plausible:**
+  - **fix:** in the build (`f800f742`) the deadline was checked only before each game. A JS batch ran with its own
+    600 s timeout, and the verdict did not look at the clock again.
+  - **run:** the construction involves no solver; distant cells ≥ 14 away exist on most mid-game boards.
+  - **Disclosed in entry 99:** the 12-game development check yielded an item in every game.
+- **Prediction on record** (card §8, before anything was built): feasible P about 0.9, distant yield about 0.6. None
+  stated for the fix.
+- **What ran:**
+  - **Fix** `8acd3de7`:
+    - `run_stream` gives each JS batch the remaining budget as its timeout;
+    - no batch starts once the budget is spent (its items are counted `js_not_checked`);
+    - a batch that times out, or ends past the deadline, sets `cap_reached`;
+    - `run_feasibility` checks the clock again before the verdict; past the deadline it is STOP_INFEASIBLE;
+    - the clock is injectable.
+  - **Fake-clock tests** (4 new):
+    - **control:** the fixed 40/10/10 pilot within budget is FEASIBLE, and each JS batch's timeout equals the
+      remaining budget (560, 549.5, 539 s);
+    - **regression:** a final (local) JS batch ending past 600 s gives STOP_INFEASIBLE, not FEASIBLE. A spot-check
+      showed it fails if both checks are removed;
+    - the re-check before the verdict alone stops a late run;
+    - no batch starts after the budget is spent, and a JS timeout stops the run.
+  - **Wrapper** `f47e2d05`: it now requires the post-fix test record with both exit codes 0
+    (`build_tests_deadline_fix.txt`). TERM 690 s / KILL 700 s unchanged. The earlier `build_tests.txt` is kept
+    unchanged.
+  - **Tests at `f47e2d05`:** `tests/test_hcs_probe.py` **45 passed** and `tests/hdd/test_hcs.mjs` **8 passed**, both
+    exit 0 (evidence `4674ee80`). The card is unchanged (revision 1, `d3450891…`).
+  - **Run:**
+    - launch tree `/Users/bill/projects/TwixT_Game-hcs-feasibility` (branch `hcs-feasibility-launch` from
+      `4674ee80`); one-line gate-open commit `d4ca4224` (`HCS_FEASIBILITY_AUTHORIZED` only; never merged);
+    - checks: no node_modules needed (the JS check imports only `server/` modules); BOINC check CLEAR (podman
+      exempt); the idle gate held 60 s;
+    - `outer.json`: COMPLETED, inner and outer exit 0, wall 12 s, gate restored, no survivors; the deployed Hard
+      (pids 16291/16299) ran before and after.
+- **Result: FEASIBLE.** Driver wall 11.46 s, re-checked at 11.45 s, cap not reached. Namespace
+  `hard-context-sensitivity/20261130/feasibility`.
+
+  | stream | games | Python items | JS rejected | usable | usable yield | Python s | JS s | s/game | projected games | projected s |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | distant (quota 200) | 40 | 40 | 0 | 40 | 1.00 | 7.92 | 0.11 | 0.20 | 200 | 40.2 |
+  | same (quota 16) | 10 | 10 | 0 | 10 | 1.00 | 1.70 | 0.06 | 0.18 | 16 | 2.8 |
+  | local (quota 16) | 10 | 10 | 0 | 10 | 1.00 | 1.61 | 0.05 | 0.17 | 16 | 2.7 |
+
+  - **Combined projection: 45.7 s** (limit 1,800 s); every stream's projection is established.
+  - **Rejections:**
+    - per game: none (every game yielded an item);
+    - per attempt, before a game's item was found: distant `no_far_cell` 26 and `window` 237 (the edit pair touched
+      the ±13 window; a later draw passed); same `no_far_cell` 2; local none;
+    - JS check: no rejections and nothing left unchecked.
+  - **Evidence** `docs/superpowers/evidence/hard-context-sensitivity-feasibility/`:
+    - `record.json`, sha256 `b85d2edc…`;
+    - `pilot_items.json` (the 60 pilot items, never scored or frozen), `9c76d0ee…`;
+    - plus the run files in `-feasibility-run/`.
+- **Did it match the prediction?** The verdict did (feasible, P about 0.9). The yield did not: 1.0 against about 0.6.
+  - **Why:** I underestimated how often a far cell next to an opponent peg leaves both windows untouched within 10 ×
+    20 draws. The window filter does reject often per attempt (237), but almost never a whole game.
+  - The development check had already suggested this (entry 99).
+- **Conclusion / status:** FEASIBLE; the run stops here as instructed.
+  - **Held:** construction (stage 4; its wrapper is built with its approval), both model loads and scoring.
+  - The pilot items stay out of the sample and every evaluation.
+  - The deployed Hard keeps running; everything is local; not pushed. See #263.
