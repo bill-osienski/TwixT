@@ -363,6 +363,7 @@ knob) is not a new hypothesis.
 > **Hard policy whole-board context: F1 tooling and one F1 pilot APPROVED; card revision 2; model-free build committed, gate closed (decision note, 2026-11-30).** Card revision 2 (`f7f2623c…`): F2's constructed weights differ by pair and orientation; the pre-update batch loss is a training-stream diagnostic, not held-out; the teacher check is a screen on the pilot pairs (TEACHER_SCREEN); F1 build decisions recorded (§3.2.1). Build: `scripts/GPU/alphazero/hpc_pairs.py`, independent JS verifier `tests/hdd/hpc_verify.mjs`, closed gate, wrapper (1 h cap; safety ceiling TERM 4490 s). Disclosed: a development run on frozen diagnostic sources produced no candidate (local refutations). Six-hour generation, model loads, label reuse, fitting and push held. See #259.
 > **Hard policy whole-board context F1 pilot: STOP_INFEASIBLE — line STOPPED at F1 (Post-closure entry 98, 2026-11-30).** One run at the frozen 3,600 s cap (wall 3,860.6 s with drain; gate restored; deployed Hard untouched). **0 verified flip pairs** in the 8,625-game completed prefix (and none in the 1,659 games beyond it). Sources: 13,938 of 17,250 slots had no admitted fixture; of 3,312 sources, 512 had no far line and 2,781 had no two far lines in separate regions; 19 built 820 candidates. Those failed at legality 235, distance 287, window 51, certificate still holds 97 + 82, L checks 11, and 57 at "a still refuted by another line". None reached the JS verifier. Construction took 38.7 s and JS 0 s; source scanning took 46,438 worker-s. Prediction P(≥ 8) about 0.10, matched. F2, F3, the 6 h generation, model loads, label reads and fitting were not run. This is a constructor-feasibility result, not evidence about whole-board context or strength. See #260.
 > **Hard context-sensitivity probe: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-context-sensitivity-probe-card.md` (revision 0, `35ce2132…`), separate from the closed flip-pair line (#260). Question: does one distant opponent move (≥ 14 from candidate replies A and B; all 30 planes identical within ±13 of both, both orientations) move the teacher's raw gap logit(A) − logit(B) while Hard's raw gap stays fixed (≤ 1e-3, else VOID)? 200 model-free distant items, 16 unchanged and 16 local-change controls, frozen before any model load. Material shift ≥ log 2; reversal needs both gaps ≥ 0.2 nats. CONTEXT_SIGNAL iff the CP95 lower bounds are ≥ 0.10 (shifts) and ≥ 0.02 (reversals), i.e. S ≥ 28, R ≥ 8 at N = 200; SMALL iff S ≤ 12; else UNRESOLVED. Only CONTEXT_SIGNAL permits an architecture-fit card. Mirror-averaged order changes are reported separately. Needs a narrow #52/#195 exception (≤ 928 raw teacher evaluations, once) and a read-only Hard ONNX load. P(CONTEXT_SIGNAL) about 0.40. Nothing built or loaded. See #261.
+> **Hard context-sensitivity probe: design APPROVED with clarifications; card revision 1; MODEL-FREE BUILD COMPLETE (Post-closure entry 99, 2026-11-30).** Card revision 1 (`d3450891…`): the teacher readout is the raw `ml` of the pinned `eval_one` (value unread); exactly 200 / 16 / 16 items frozen; lockstep runs first with no network loaded, then any control failure is VOID and more than 4 distant drops is VOID; bounds on the actual N; feasibility priced by stream with the JS checks (PROJECTION_NOT_ESTABLISHED if a stream yields nothing); the teacher exception applies to scoring only. Build `f800f742`; tests 41 + 8 passed (fake networks only). Teacher A/B indexing tested for both colours and both orientations against twixtbot's own `policy_index_point`. Disclosed: a 12-game development check on a separate namespace. "Any failed control" keeps the 14-of-16 local rule (for confirmation). Feasibility, construction, model loads and scoring held. See #262.
 
 ## Historical proposal check — programme now closed
 
@@ -2262,6 +2263,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 259. **The Hard policy whole-board context F1 tooling is built and one F1 pilot is approved (2026-11-30, decision note).** In addition to #233-#258, do **not**: run the pilot more than once, retry it, extend its 3,600 s cap or its 600 s drain, or change the namespace, the (a, b) rule, the region separation, the breaker and peg caps, the filters, the JS caps, the prefix rule or the 8-pair threshold after any pilot output is seen; count a pair that the JS verifier did not pass (replay, distance, both-orientation windows on the product encoder, no defender immediate win, both certificates replayed) or whose A verdict the JS search refuted; evaluate, load a model on, or reuse pilot pairs in any later evaluation; read the cached labels, load the challenger or the teacher, run the six-hour generation or fit anything without separate approval; treat the pre-update batch loss as held-out evidence, or a teacher screen pass as evidence about the training labels; or push.
 260. **The Hard policy whole-board context F1 pilot is spent: STOP_INFEASIBLE, 0 verified pairs (2026-11-30, Post-closure entry 98).** In addition to #233-#259, do **not**: rerun, retry, resume or extend the pilot, its cap, drain or namespace, or count games beyond its completed prefix; loosen the pair definition (distance 14, window 13), the region separation, the breaker or peg caps, the L2/L3 classes or horizons, the band, the filters, the solver cap or the 8-pair threshold and run again on the ground that this pilot found nothing; request or run the six-hour generation, F2 (#66 construction), F3 (teacher screen), challenger or teacher loads, cached-label reads or either fit under this card; use the pilot games or any pair from them in an evaluation; cite STOP_INFEASIBLE as evidence that whole-board context does not help Hard's policy, or as a strength result; or push. A different pair construction (e.g. several far pegs, or a non-solver construction of distant influence) needs its own card, a new prediction and the user's approval.
 261. **The Hard context-sensitivity probe card is drafted and not approved (2026-11-30, decision note).** In addition to #233-#260, do **not**: build, generate items, load the teacher or Hard's network, or score anything under it before the user approves that stage and grants the narrow #52/#195 exception; use the F1 pilot's games, flip pairs, certificates or any context-card stage (#260); change the margins (log 2, 0.2 nats), the bounds (0.10, 0.02), N = 200, the controls' sizes and tolerances, the Hard premise tolerance (1e-3), the candidate and far-cell rules, the window (±13, all 30 planes, both orientations) or the ply band after any item or score is seen; score a position that is not in the frozen file, top up, rerun or re-score; read the teacher's value output; use the items or scores for training or as a fit's evaluation set; decide anything on the mirror-averaged readouts; treat CONTEXT_SIGNAL as evidence that the teacher's shifts are right or that an architecture change would improve play, or SMALL as evidence that whole-board context never matters; draft or run an architecture fit, match or export without its own card and approval; stop or restart the deployed Hard; or push.
+262. **The Hard context-sensitivity probe build is complete and only the build was approved (2026-11-30, Post-closure entry 99). Clarification of #261 (dated 2026-11-30): the narrow #52/#195 teacher exception it anticipates, if granted, applies to the scoring stage only.** In addition to #233-#261, do **not**: open any `HCS_*` gate, run the feasibility, construction or scoring, or load the teacher or Hard's network, before the user approves that stage (feasibility next, separately); load the teacher outside the scoring stage, or load either network before every lockstep check has finished and the admission is decided; call `TwixtbotTeacher.evaluate` or read the teacher's value output; freeze anything but exactly 200 / 16 / 16 items, admit a run with a control failing lockstep or its check, or with 5 or more distant drops; compute the bounds on any N but the admitted distant count; report a full projection when a stream yielded no usable item; use the development (`hcs-devcheck/not-a-sample`) or test (`hcs-tests/not-a-sample`) items, or the feasibility pilot's items, in the sample or any evaluation; change the sample size, margins, thresholds, the 14-of-16 local rule or the tolerances after any feasibility, item or score is seen; edit F1's tests or evidence (#260); stop or restart the deployed Hard; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -16185,3 +16187,124 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   - CONTEXT_SIGNAL about 0.40, UNRESOLVED 0.35, SMALL 0.20, VOID 0.05.
 - **Status:** returned for review. Nothing built, generated, loaded or scored; the deployed Hard is running; not
   pushed. See #261.
+
+#### Post-closure entry 99 — Hard context-sensitivity probe: design APPROVED with clarifications; card revision 1; MODEL-FREE BUILD COMPLETE, tests pass; returned for the feasibility decision (2026-11-30)
+
+- **Test:** the user's approval of the probe design and the model-free build, with four clarifications. The goal is
+  to find out whether a distant opponent move changes twixtbot's preference between two plausible replies whose
+  local inputs are identical for Hard. The sample size, margins and verdict thresholds stay fixed.
+  1. Take the teacher's raw `ml` directly from the pinned `eval_one` path, use the existing replay and coordinate
+     adapters, and discard the value output. Test A/B indexing for both colours and orientations with fake logits.
+     Mirror-averaged rankings stay descriptive.
+  2. Freeze exactly 200 / 16 / 16 items before scoring, and resolve the "more than 2%" versus "fewer than 2%"
+     wording. Finish every lockstep check before either network scores anything. Any failed control makes the run
+     VOID. Apply the drop limit to distant items and use the actual admitted distant count for the bounds.
+  3. Price the full construction from all three feasibility streams, JS checks included, and report yield and
+     projected time by stream. If a stream yields no usable item, report that the full projection cannot be
+     established from the pilot.
+  4. Record this in the ledger, and clarify #261 so the teacher exception applies to scoring.
+  - This approval covers the build and the fake-inference tests only. Both model loads and scoring stay held, #260 is
+    preserved, and the deployed server and push state are left alone.
+- **Hypothesis (build):** the tooling implements card revision 1 exactly, and its tests would catch the faults that
+  matter:
+  - a wrong A/B slot for either colour or orientation;
+  - a window change hidden in the link or connectivity planes;
+  - a network scored before the lockstep checks finish;
+  - a frozen count that is not exactly the quota;
+  - a projection that leaves out a stream or the JS time;
+  - a threshold applied to the wrong N.
+- **Why it was plausible:** every runtime path is reused unchanged:
+  - the H-TB label path's teacher object and replay methods, and `twixtbot_adapter`;
+  - the product's `AlphaZeroInference`, `MirrorAveragingInference`, rules and encoder;
+  - the diagnostic's heuristic player, and the F1 window comparison.
+  The new code only arranges these and records what they return.
+- **Prediction on record:** none stated in advance for the build. The probe's prediction (card §8, before anything
+  was built) is unchanged: CONTEXT_SIGNAL about 0.40, UNRESOLVED 0.35, SMALL 0.20, VOID 0.05.
+- **What ran:**
+  - **Card revision 1** (`docs/superpowers/2026-11-30-hard-context-sensitivity-probe-card.md`, sha256 `d3450891…`;
+    revision 0 was `35ce2132…`). It records the four clarifications:
+    - **the teacher readout** is `pw, ml = ev.eval_one(naf.NetInputs(tb))` on the label path's teacher object.
+      `TwixtbotTeacher.evaluate` is not used, because it softmaxes and reads the value; `pw` is dropped unread;
+    - **exact freeze:** 200 / 16 / 16 items. A JS-rejected item is replaced by later games; a stream that reaches its
+      2,000-game cap first is STOP_QUOTA;
+    - **lockstep drop limit:** at most 4 of the 200 distant items (2%) may be dropped at lockstep; 5 or more is
+      VOID;
+    - **controls:** any control failing lockstep or its control check is VOID;
+    - **lockstep first:** every lockstep check runs in a separate process with no network loaded, then the
+      admission is decided, and only then are the networks loaded (Hard first, then the teacher);
+    - **bounds** on the actual admitted N, from 196 to 200;
+    - **feasibility** priced by stream (quota × the stream's Python + JS wall time / its usable items). It now has
+      three outcomes: FEASIBLE, STOP_INFEASIBLE or PROJECTION_NOT_ESTABLISHED;
+    - **the teacher exception** applies to the scoring stage only.
+  - **Build** `f800f742`:
+    - `scripts/GPU/alphazero/hcs_probe.py`: the constructor, the feasibility pricing, the freeze, the admission and
+      the lockstep-first scoring orchestration;
+    - `scripts/GPU/alphazero/hcs_teacher.py`:
+      - lockstep through `TwixtbotTeacher.new_game`, `play` and `divergences`, without the network;
+      - the raw `ml` readout at `twixtbot_adapter.policy_index`, with the reflected position read at the
+        reflected cells;
+      - the label path's mirror averaging, reported descriptively;
+    - `tests/hdd/hcs_hard_score.mjs`: the product's `MirrorAveragingInference` over the product's
+      `AlphaZeroInference`, with a recording wrapper on the ONNX session (exactly two runs per position). It
+      pins onnxruntime-node 1.23.2 and checks the manifest's model id and both file sha256s;
+    - `tests/hdd/hcs_check.mjs`: the product-side check on the product's rules and encoder;
+    - `scripts/GPU/alphazero/hcs_analyse.py`: the frozen analyser;
+    - closed gates `HCS_FEASIBILITY_AUTHORIZED`, `HCS_CONSTRUCT_AUTHORIZED` and `HCS_SCORE_AUTHORIZED`
+      (`hcs_authorization.py`);
+    - the feasibility wrapper `docs/superpowers/evidence/hard-context-sensitivity-feasibility-run/01_wrapper.sh`
+      (adapted from F1's, TERM 690 s / KILL 700 s; the driver's cap is 600 s). The construction and scoring wrappers
+      are left for those stages' approvals.
+  - **Tests at `f800f742`** (`docs/superpowers/evidence/hard-context-sensitivity-build-tests/build_tests.txt`):
+    `tests/test_hcs_probe.py` **41 passed** (exit 0) and `tests/hdd/test_hcs.mjs` **8 passed** (exit 0). Fake
+    networks only. They cover:
+    - **teacher A/B indexing:** twixtbot's real game and input encoder, with a fake evaluator whose 528 logits are
+      laid out by twixtbot's own `naf.policy_index_point`. Both colours and both orientations are checked, and the
+      value output is poisoned so any read fails;
+    - **Hard's readout:** a fake ONNX session with a ±13 receptive field, through the product classes. Raw values
+      are taken from the identity run, mirrored cells from the mirror run, and the product priors are checked
+      against an independent computation;
+    - **the planted faults** that must be rejected or VOID:
+      - a far link landing inside the window;
+      - a far move whose only in-window effect is connectivity plane 25;
+      - a leaky fake (the premise VOIDs);
+      - an unchanged control above 1e-6;
+      - 13 of 16 local controls moving;
+      - 5 distant drops;
+      - a control failing lockstep;
+      - a missing unit;
+    - **the boundaries:** a gap shift exactly at log 2, and near-tie reversals;
+    - **the bounds** at every N from 196 to 200, matched against the planning script (S ≥ 28, R ≥ 8, SMALL ≤ 12 at
+      N = 200);
+    - **pricing by stream**, including JS time and a zero-yield stream;
+    - **the freeze:** exact quotas, with a JS rejection replaced;
+    - **ordering:** lockstep runs before either network, and a VOID admission stops before any load;
+    - **the entry points:** each gate-open entry runs on a temporary root (create-only), each committed gate is
+      closed, and the wrapper refuses outside a launch tree.
+  - **Mutation spot-check (not committed):** the teacher indexing test catches all three planted errors:
+    - a colour fixed to red;
+    - row and column transposed;
+    - no reflection of A and B.
+- **Result:** built and tested. Disclosed:
+  - **Development check:** before writing the tests I ran the constructor once on 12 heuristic games, in namespace
+    `hcs-devcheck/not-a-sample` (6 distant, 3 same, 3 local). Every game yielded an item and the JS check agreed with
+    Python on all 12. The tests build items in `hcs-tests/not-a-sample`. Neither is the feasibility or the sample
+    namespace (`hard-context-sensitivity/20261130/{feasibility,sample}`). Nothing was changed because of either.
+  - **F1 tests:** two of F1's tests (`tests/test_hpc_pairs.py`) now fail, because the pilot's evidence exists.
+    - **Why:** they assert the pre-run state, so this is expected and not a regression; they were left unchanged
+      (#260).
+    - **Same pattern here:** the new suite's "no evidence yet" assertions will fail in the same way once feasibility
+      has run.
+  - **"Any failed control" (for the user to confirm):** implemented as:
+    - a control dropped at lockstep: VOID;
+    - an unchanged control with |Δ| > 1e-6 for either network: VOID;
+    - the local controls failing §2.4's set rule (Hard's |Δ| > 1e-3 on at least 14 of 16): VOID.
+    A single local control below 1e-3 is not by itself a failure. That keeps the frozen 14-of-16 threshold, as the
+    approval asked; requiring all 16 would change it.
+- **Did it match?** No prediction was stated for the build. The tests pass, and the spot-check shows the indexing
+  test is sensitive.
+- **Conclusion / status:** the model-free build is complete, all gates are closed, and nothing has been run beyond the
+  tests.
+  - **Next:** the user's separate feasibility decision (stage 3: model-free, cap 10 min; needs the launch tree and the
+    one-line `HCS_FEASIBILITY_AUTHORIZED` commit).
+  - **Held:** construction, both model loads and scoring.
+  - The deployed Hard keeps running. Not pushed. See #262.
