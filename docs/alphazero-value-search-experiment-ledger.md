@@ -359,6 +359,7 @@ knob) is not a new hypothesis.
 > **Hard one-move-loss check: §5 FIRING COUNT done — 16 of 11,249 eligible moves (0.14%) in 9 of 600 games (1.5%) would change; 507 UNDEFENDABLE (Post-closure entry 97, 2026-11-30).** Counter `597a7d44`, run once over the 600 recorded new-Hard benchmark games, approved fields only, aggregate readout; synthetic-record tests passed first; exhaustive recheck of 200 moves, 0 disagreements. All 16 changes with Hard as Red. Of the 523 moves that lose at once, 97% had no safe alternative. Caveat: UNDEFENDABLE counts are a near-proxy for losses (no outcome field read). A frequency on these games only; points to a match beyond a 24 h cap. Live run awaits the user's decision. See #255.
 > **Hard one-move-loss check: CLOSED as a strength experiment; live run declined (decision note, 2026-11-30).** The user closed it because the check would rarely intervene (16 of 11,249 moves, 9 of 600 games) and never did as Black in the recorded games (0 of 2,486 moves, 300 games). The rule works as specified (entry 96); move time is unmeasured; no strength result either way. Prototype, build and test evidence, and the firing count are preserved; the gate stays closed; the #62 exception is spent. See #256.
 > **Hard policy whole-board context: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-policy-context-card.md` (revision 0, `6ebe3dff…`). Both arms start from the deployed Hard (H-MX challenger) with the encoder, value head and shipped policy head frozen. They add zero-initialised residual policy terms of matched size (L: local features, 17,689 parameters; G: the same plus a 4×4 whole-board summary, 17,673), trained identically on H-MX's cached labels for 7,500 updates. Feasibility first: model-free flip pairs (one far defender peg moved between breaker cells at distance ≥ 14, all encoded planes identical within ±13 of both candidates, verified defence flips), with an early stop (pilot < 8 pairs, or < 48 at 6 h: STOP_INFEASIBLE, no model load). #66 separation: L's preference cannot change across a pair. DISTANT_GAIN needs a sign test on G's discordant pairs; RETAINED needs controls hit@16 within −0.05; only both earn a match card. Needs #66, #177/#205 reuse, #87/#165 decisions. Nothing built or loaded. See #257.
+> **Hard policy whole-board context: card REVISED to revision 1 after the user's review, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-policy-context-card.md` (revision 1, `d163237c…`). Arms now identical except one mask: same width 64, shapes, 17,673 parameters and initial weights; G's 128-number input is the whole-board 4×4 block summary, L's the candidate's own cell only. #66 is a pre-fit check on the actual frozen features: L's bound checked bitwise; a closed-form construction shows G separates and reverses each pair (≤ 0.01 vs ≥ 0.693 nats per position). Teacher-label evidence stated separately (optional teacher check on pilot pairs; prequential loss during the fit). Correction: the hard limit holds for raw logits only; separately normalised mirror softmaxes can flip the shipped order, so SHIPPED_GAIN (paired McNemar vs L and deployed) is now also required for a match card. Reuse training-only (no S reproduction, no validation scoring); evaluation unit = source game, one pair per template. Feasibility step about 1.5 h priced before any 6 h generation request. P(match card) about 0.04. Nothing built or loaded. See #258.
 
 ## Historical proposal check — programme now closed
 
@@ -2254,6 +2255,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 255. **The §5 firing count is spent (2026-11-30, entry 97).** In addition to #233-#254, do **not**: re-run, extend or re-cut the count (by game, ply, opening, colour subset or class), or read any other field of the benchmark games; read the `prev` games; report the UNDEFENDABLE figures as outcome-blind (they approximate losses) or derive a score, loss count or #232 re-analysis from them; read the 16 replaceable moves as games the rule would have won, or the 1.5% as a rate in human play or as a strength result; pool the count with anything; or propose a match sized as if the rule fired more often than measured here. A match still needs its own card and approval, after the live-run decision.
 256. **The one-move-loss check is CLOSED as a strength experiment; the live run was declined (2026-11-30, decision note).** In addition to #233-#255, do **not**: open `HARD_ONELOSS_RUN_AUTHORIZED`, launch the live run, load a model or play a match under this card; reopen the line as a strength test by re-counting, re-cutting or extending the firing count, or by moving to other opponents or recorded games, without a new card and the user's approval; treat the narrow #62 exception (#253) as still covering anything; claim a move time or any strength effect (neither was measured); delete or edit the preserved prototype, build and test evidence or the count; wire the check into `server/protocol_move.js` or deploy it; or push.
 257. **The Hard policy whole-board context card is drafted and not approved (2026-11-30, decision note).** In addition to #233-#256, do **not**: build, generate games or pairs, load a model, train or play under it before the user approves that stage and decides #66, the #177/#205 label reuse and #87/#165; change the arms (sizes, inputs, zero-init, frozen parts), the labels, batch order, optimiser, update count, the pair definition, the window radius, the early-stop thresholds (8 pilot pairs, 48 at 6 h), the controls' quotas, the DISTANT_GAIN or RETAINED rules, the bootstrap seed or the outcome table after any pair, control, fit or evaluation result is seen; score the H-TB or H-OP validation sets (#210), use H-OP's left-out positions (#205) or relabel anything; load the teacher; treat STOP_INFEASIBLE or no DISTANT_GAIN as showing that whole-board context does not matter, or DISTANT_GAIN as a strength result; export, deploy or match either arm without its own card; or push.
+258. **The Hard policy whole-board context card is revised (revision 1) and not approved (2026-11-30, decision note).** In addition to #233-#257, which still apply except where this item replaces them, do **not**: build, generate games or pairs, load the challenger or the teacher, read the cached labels, train or play under it before the user approves that stage and decides #66, the training-only #177/#205 reuse, #87/#165 and the optional #52/#195 teacher exception; give the arms different widths, shapes, initial tensors or anything but the mask; cite revision 0's claim that the shipped mirror-averaged policy cannot change its preference across a pair (false: only raw logits are bound), or decide a match on raw rankings alone without SHIPPED_GAIN; score the H-TB or H-OP validation sets, run H-MX's S reproduction or M1-M6 screens, or reuse the labels for anything but §2's checks and the two fits; evaluate pilot pairs, take more than one pair or control per game or more than one pair per template; request or run the 6 h generation before F1 and F2 pass (and F3, if granted); change the masks, the construction, its thresholds (|δ| ≥ 1e-3, ≤ 0.01 nats), the TEACHER_SIGNAL rule, the DISTANT_GAIN, SHIPPED_GAIN or RETAINED rules, the seeds or the outcome table after any pair, check, fit or evaluation result is seen; treat the per-pair construction as showing that training will find the reversal, the prequential result as showing the distant-defence mechanism, or any result here as a strength result; export, deploy or match either arm without its own card; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -15904,3 +15906,73 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
 - **Stages, each separately approved:** card; model-free build; pilot; generation; reproduction check; fit;
   evaluation.
 - **Status:** drafted, returned for review. See #257.
+
+#### Decision note — Hard policy whole-board context: card REVISED to revision 1 after the user's review, proposal only (2026-11-30, the user's review)
+
+- **What changed and why** (the user's four review points; card revision 1, sha256 `d163237c…`, replacing revision 0
+  `6ebe3dff…` in place, since that draft was never approved):
+  1. **Context isolated.** Revision 0's arms were 134 and 64 units wide, so the comparison also changed local
+     capacity. Both arms are now one head with width 64, the same 17,673 trainable parameters in the same shapes and
+     the same initial tensors (seed `hard-policy-context/20261130/init`, output layer zero). They differ only in a
+     mask:
+     - **G:** its 128-number input holds the 4×4 block means of an 8-channel 1×1 map over the whole board;
+     - **L:** the same input holds that map at the candidate's own cell in its block's slot, zeros elsewhere. It is
+       derived only from the candidate's local features.
+     - **Inference cost, estimated:** both about +0.38% multiply-accumulates at 400 legal moves, within 5% of each
+       other between 300 and 500 moves. Not measured.
+  2. **#66 as a pre-fit check.**
+     - **L's bound:** at least log 2 nats per position on each pair's two-candidate target, whatever its weights.
+       Kept, and now checked bitwise on the actual frozen features (encoder output and deployed raw logits at a and
+       b, both orientations); any failure is VOID.
+     - **G's construction:** a closed-form construction on G's actual frozen features. One map channel picks the
+       block-mean feature that differs most between P₁ and P₂ (|δ| ≥ 1e-3), and two hidden units gate a and b on a
+       pair indicator. The real arm, run in float32 with these weights, must reverse the a/b order across the pair
+       with at most 0.01 nats per position, in both orientations. That is a separation of at least about 0.68 nats
+       per position before any fitting.
+     - **Limits:** the construction is per pair. It does not show that training finds it.
+     - **The labels question, now separate:**
+       - optional F3 (needs a narrow #52/#195 exception): the teacher's own mirror-averaged policy must be right on
+         both sides of at least a quarter of the pilot pairs;
+       - during the fit: the paired prequential (pre-update) loss L − G over the last 2,500 updates. It is reported,
+         not decisive.
+     - **The priced feasibility step before any 6 h request:** F1 pilot ≤ 1 h (model-free; < 8 pairs
+       STOP_INFEASIBLE), F2 #66 check ≤ 10 min (one read-only challenger load), F3 ≤ 15 min; about 1.5 h in total.
+  3. **Correction to revision 0 (and to its decision note above).** Revision 0 said window identity forces the
+     shipped mirror-averaged policy, like L and the deployed raw policy, to prefer the same one of {a, b} in both
+     positions of a pair. **That was false.**
+     - **Why:** the shipped priors average two separately normalised softmaxes (`server/mirror_inference.js`). A
+       distant edit changes both normalisers, and when the two orientations disagree about a and b, the shipped
+       order can flip even though both raw rankings stay fixed.
+     - **What stays:** the hard limit holds for raw logits only. The raw test stays the mechanism test
+       (DISTANT_GAIN, unchanged).
+     - **What is added:** a new SHIPPED_GAIN criterion must also pass before a match card. Under shipped priors, G
+       must be both-correct on more pairs than each of L and the deployed policy: an exact one-sided McNemar test,
+       p ≤ 0.05, with a net margin ≥ 0.10 N.
+     - **RETAINED:** now requires the control hit@16 bounds in both the raw and the shipped readouts.
+     - **Why shipped matters:** the root halving takes the 16 highest shipped priors as candidates.
+  4. **Reuse training-only.**
+     - **Kept:** H-MX's `mix_selection` (selection, sha256 order, overlap and E1-E3 checks; the overlap check reads
+       validation keys only), the plan check and a fresh start check on training rows.
+     - **Left out:** the S reproduction step (it scores both old validation sets), the M1-M6 screens and all
+       validation scoring.
+     - **Fresh evaluation:** the sampling unit is the source game. Each game gives at most one flip pair or one
+       control, never both. One pair is kept per template (the symmetry-canonical hash of the ±13 windows around a
+       and b). Pilot pairs are never evaluated. Evaluation keys that overlap the training selection are dropped
+       before the fit; more than 10% overlap stops it.
+- **Prediction on record** (card §10, revised before anything is built; low confidence):
+  - P(feasible) about 0.35;
+  - P(F2 separates | pairs) about 0.95;
+  - P(TEACHER_SIGNAL) about 0.5 if run;
+  - P(DISTANT_GAIN | feasible) about 0.25;
+  - P(SHIPPED_GAIN | DISTANT_GAIN) about 0.6;
+  - P(RETAINED) about 0.8;
+  - P(a match card) about 0.04. The most likely outcome is still STOP_INFEASIBLE at F1.
+- **Permissions needed:**
+  - #66 (the user's decision on §4.1-4.2);
+  - training-only narrow reuse exceptions to #177 and #205;
+  - #87 and #165;
+  - approval of fresh heuristic games;
+  - optionally a narrow #52/#195 exception for F3;
+  - the challenger is read-only (#214).
+- **Status:** revision 1 returned for review. Nothing built, generated, loaded or trained; the deployed Hard is
+  running; not pushed. See #258.
