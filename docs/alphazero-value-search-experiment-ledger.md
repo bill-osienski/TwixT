@@ -357,6 +357,7 @@ knob) is not a new hypothesis.
 > **Hard one-move-loss check: card APPROVED; narrow #62 exception and narrow #232 read recorded (decision note, 2026-11-30).** Card `99c32f0d…` approved as drafted. #62 exception: only the test-only, post-search check of §1 on the shipped 200-simulation search's choice; model and search fixed; P uses the recorded round-entry order (`lastRounds`, last round back); R uses the actual root priors captured from the search's own root with no extra evaluation. #232 read: only positions and the new Hard's recorded moves from its 600 benchmark games, outcome fields never loaded; report eligible moves, moves and games where the move would change, UNDEFENDABLE separately; a frequency estimate on those games only. Awaiting model-free build approval; below-root trace still held. See #253.
 > **Hard one-move-loss check: MODEL-FREE BUILD COMPLETE, not run (Post-closure entry 96, 2026-11-30).** Build `294c34fb` from `97f58467`: test-only post-search rule (P = recorded round-entry order, R = the search root's captured priors), fresh controls frozen (Q 48 / T 64 / W 24 / U 24, `114dadb1…`, no shortfall), driver, closed gate, wrapper (TERM 1,790 / KILL 1,800) and independent Python analyser. The rule fires at exactly the 11 L1 misses at all 8 seeds with card §2's moves (all in A); the other 1,448 committed decisions keep their moves. Exhaustive full-board verification PASS on 358 positions (144,283 moves; safe sets = A / saving sets / empty; monotonicity; 1,536 decisions identical). On fake inference the check leaves the fingerprint and evaluation count unchanged. P by prior vs by rounds is indistinguishable at all 11 regressions (mutant caught by a hand-built case). Tests 27 node + 21 Python. Archived-game count and live run each await go-ahead. See #254.
 > **Hard one-move-loss check: §5 FIRING COUNT done — 16 of 11,249 eligible moves (0.14%) in 9 of 600 games (1.5%) would change; 507 UNDEFENDABLE (Post-closure entry 97, 2026-11-30).** Counter `597a7d44`, run once over the 600 recorded new-Hard benchmark games, approved fields only, aggregate readout; synthetic-record tests passed first; exhaustive recheck of 200 moves, 0 disagreements. All 16 changes with Hard as Red. Of the 523 moves that lose at once, 97% had no safe alternative. Caveat: UNDEFENDABLE counts are a near-proxy for losses (no outcome field read). A frequency on these games only; points to a match beyond a 24 h cap. Live run awaits the user's decision. See #255.
+> **Hard one-move-loss check: CLOSED as a strength experiment; live run declined (decision note, 2026-11-30).** The user closed it because the check would rarely intervene (16 of 11,249 moves, 9 of 600 games) and never did as Black in the recorded games (0 of 2,486 moves, 300 games). The rule works as specified (entry 96); move time is unmeasured; no strength result either way. Prototype, build and test evidence, and the firing count are preserved; the gate stays closed; the #62 exception is spent. See #256.
 
 ## Historical proposal check — programme now closed
 
@@ -2250,6 +2251,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 253. **The one-move-loss card is approved with a narrow #62 exception and a narrow #232 read (2026-11-30, decision note).** In addition to #233-#252, do **not**: build before the user approves the model-free build, or run live, play a match, deploy or push without each stage's own approval; extend the #62 exception beyond the test-only post-search check of card §1 (no change to the model, search, constants, ranking, allocation, budget or any other part of the final decision; no product file); order P by anything but the recorded round-entry order, or obtain R's priors by an extra network evaluation; load, read, print or aggregate any outcome field of the benchmark games (`result`, `hard_score`, `termination`, `tb_draw_flag_ply*`, per-move `value` / `prob` / `ms`, `wall_ms`) or any winner reached by replay; read the `prev` games; report the §5 count as a strength result, pool it, or use it to re-analyse #232; or merge UNDEFENDABLE into the would-change count.
 254. **The one-move-loss build is complete and has not run (2026-11-30, entry 96).** In addition to #233-#253, do **not**: open `HARD_ONELOSS_RUN_AUTHORIZED`, load a model or launch the live run without the user's approval; run the archived-game count without the user's go-ahead, or build it to read anything beyond #253's fields; regenerate, extend or substitute the frozen controls (`114dadb1…`) or the test cases, or use the six mutual-threat test cases in a measurement; edit the rule, driver, analyser, wrapper or their spec, or the build evidence, after any live number is seen; cite the committed regression table as having tested the P order (both orders give the same first safe move at all 11); drop the fingerprint, evaluation-count, reproduction or exhaustive checks; edit `server/protocol_move.js` or any product file, deploy, play a match or push.
 255. **The §5 firing count is spent (2026-11-30, entry 97).** In addition to #233-#254, do **not**: re-run, extend or re-cut the count (by game, ply, opening, colour subset or class), or read any other field of the benchmark games; read the `prev` games; report the UNDEFENDABLE figures as outcome-blind (they approximate losses) or derive a score, loss count or #232 re-analysis from them; read the 16 replaceable moves as games the rule would have won, or the 1.5% as a rate in human play or as a strength result; pool the count with anything; or propose a match sized as if the rule fired more often than measured here. A match still needs its own card and approval, after the live-run decision.
+256. **The one-move-loss check is CLOSED as a strength experiment; the live run was declined (2026-11-30, decision note).** In addition to #233-#255, do **not**: open `HARD_ONELOSS_RUN_AUTHORIZED`, launch the live run, load a model or play a match under this card; reopen the line as a strength test by re-counting, re-cutting or extending the firing count, or by moving to other opponents or recorded games, without a new card and the user's approval; treat the narrow #62 exception (#253) as still covering anything; claim a move time or any strength effect (neither was measured); delete or edit the preserved prototype, build and test evidence or the count; wire the check into `server/protocol_move.js` or deploy it; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -15804,3 +15806,32 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   ledger entry.
 - **Conclusion / status:** §5 count COMPLETED and spent. The gate is closed. The deployed Hard `627c8d774df838a8` is
   running. The live run (stage 3) is a separate decision for the user. Not pushed. See #255.
+
+#### Decision note — Hard one-move-loss check: CLOSED as a strength experiment; live run declined (2026-11-30, the user's decision)
+
+- **Decision (the user):** the one-move-loss check (card `99c32f0d…`, revision 0) is **closed as a strength
+  experiment**. Stage 3, the live run, is **declined** and will not be launched.
+- **Reason (the user's):** the check would rarely intervene, and it never did as Black in the recorded games. Entry
+  97 counted the moves where it would have changed the new Hard's move:
+  - **overall:** 16 of 11,249 eligible moves (0.14%), in 9 of 600 games (1.5%);
+  - **by colour:** all 16 with Hard as Red, and **0 of 2,486 eligible moves in 300 games with Hard as Black**.
+  - Even if every changed game had flipped to a win, the mean score against the teacher would rise by at most
+    0.015, which points to a match far beyond a 24 h cap.
+- **What the closure does not say:**
+  - The rule works as specified: it fires at exactly the 11 L1 misses with verified defences, keeps every other
+    diagnostic move, and leaves the search untouched (entry 96).
+  - No live measurement was made, so the move-time bar (card §4) is **unmeasured**.
+  - No strength result exists in either direction.
+- **Preserved, unchanged:**
+  - **The prototype:** `tests/hdd/hdd_oneloss.mjs`, `hdd_oneloss_verify.mjs`, `hdd_oneloss_driver.mjs`,
+    `hdd_oneloss_count.mjs`, the analyser `scripts/GPU/alphazero/hdd_oneloss_analyse.py`, the control generator,
+    the wrapper and its spec (`294c34fb`, `597a7d44`).
+  - **The build and test evidence:** `hard-oneloss-build/` (controls `114dadb1…`, test cases, regression,
+    committed decisions, exhaustive verification) and `hard-oneloss-build-tests/build_tests.txt` (`3ecaba9a`).
+  - **The firing count:** `hard-oneloss-count/` and `hard-oneloss-count-tests/count_tests.txt` (`df78a12b`).
+- **State:**
+  - `HARD_ONELOSS_RUN_AUTHORIZED` stays `false`, and no launch tree was made.
+  - The narrow #62 exception (#253) is **spent** with this closure and covers nothing further. The #232 read is
+    spent (#255).
+  - The deployed Hard `627c8d774df838a8` is running and unchanged. The below-root trace stays held (#251).
+  - Not pushed. See #256.
