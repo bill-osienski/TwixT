@@ -3,4 +3,4 @@ revision 1, §7). Each is opened only by its own one-line gate-open commit in a 
 approval of that stage; read as text at call time (hcs_probe.gate_open, hcs_teacher.gate_open, hcs_hard_score.mjs)."""
 HCS_FEASIBILITY_AUTHORIZED = False
 HCS_CONSTRUCT_AUTHORIZED = False
-HCS_SCORE_AUTHORIZED = False
+HCS_SCORE_AUTHORIZED = True
