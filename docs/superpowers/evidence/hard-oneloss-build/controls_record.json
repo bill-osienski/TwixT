@@ -1,0 +1,50 @@
+{
+ "code_sha256": {
+  "scripts/GPU/ai/heuristics.py": "d15dc136fc70f69b02be35d76ddaff6d2b27329a5d1718498f71cb762ce19d4d",
+  "scripts/GPU/alphazero/hdd_board.py": "b9bd1f9ca8e75ed9234ec3b281b5a1610ba0e04db10623c857b07e6853be738e",
+  "scripts/GPU/alphazero/hdd_build.py": "b59ab89c57007ef1000001df6bf717c7158a21bb615368382ddf74827c4949bd",
+  "scripts/GPU/alphazero/hdd_generate.py": "23c7d17c2340612cc5a4a63ca48091dde3584040d305d03eb9430753605a45ad",
+  "scripts/GPU/alphazero/hdd_oneloss_controls.py": "c0a5484185fc5bc46a711f736b5cda939a665b5cb4b2d0c2cf79c4d53ecfab74",
+  "scripts/GPU/alphazero/hdd_solver.py": "77ef51d15b9e4ebbf47f60a2031d764d8968ae7333349ad746b1034af5d63818"
+ },
+ "controls_sha256": "114dadb16b7c7c82cd0d6ce43789d6707a20baf15ac29e54339f82390f2226b5",
+ "counts": {
+  "Q": {
+   "black": 24,
+   "red": 24
+  },
+  "T": {
+   "black": 32,
+   "red": 32
+  },
+  "U": {
+   "black": 12,
+   "red": 12
+  },
+  "W": {
+   "black": 12,
+   "red": 12
+  }
+ },
+ "exclusion_keys": 194,
+ "fixtures_sha256": "c54ace24d63acb562f696c1cbd0033c1ff0968ee4e76caf93ba336dce544fb29",
+ "head": "97f58467595c13a1530e63c117277e52874823ec",
+ "namespace": "hard-one-move-loss/20261130",
+ "schema": "hard-oneloss-controls/1",
+ "seconds": 46.1,
+ "stats": {
+  "black": {
+   "duplicate_positions": 0,
+   "excluded_positions": 0,
+   "games": 106,
+   "shortfall": {}
+  },
+  "red": {
+   "duplicate_positions": 0,
+   "excluded_positions": 0,
+   "games": 108,
+   "shortfall": {}
+  }
+ },
+ "testcases_sha256": "84392700151fb5d336587ae5371d8f395f50ee7b6aae600046b6c9daf70bfeed"
+}

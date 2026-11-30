@@ -1,0 +1,188 @@
+{
+ "schema": "hard-oneloss-regression/1",
+ "source": {
+  "fixtures": "docs/superpowers/evidence/hard-defence-diag-build/fixtures.json",
+  "rows": "docs/superpowers/evidence/hard-defence-diag-measure/rows.jsonl",
+  "priors": "each fixture's committed M1 row (shipped)"
+ },
+ "note": "the rule on the committed outputs; the live run re-derives each from a byte-reproducing search with the root priors it captures",
+ "items": [
+  {
+   "id": "black/game 34/L1",
+   "ply": 119,
+   "colour": "black",
+   "A": [
+    "18,10",
+    "18,11"
+   ],
+   "c": "22,8",
+   "move": "18,10",
+   "step": "REPLACED_P",
+   "scanned": 5,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  },
+  {
+   "id": "black/game 71/L1",
+   "ply": 225,
+   "colour": "black",
+   "A": [
+    "6,8",
+    "7,7"
+   ],
+   "c": "17,23",
+   "move": "7,7",
+   "step": "REPLACED_R",
+   "scanned": 33,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  },
+  {
+   "id": "black/game 75/L1",
+   "ply": 165,
+   "colour": "black",
+   "A": [
+    "13,10"
+   ],
+   "c": "11,10",
+   "move": "13,10",
+   "step": "REPLACED_R",
+   "scanned": 58,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  },
+  {
+   "id": "black/game 93/L1",
+   "ply": 155,
+   "colour": "black",
+   "A": [
+    "14,13",
+    "15,14",
+    "17,13",
+    "17,14"
+   ],
+   "c": "16,18",
+   "move": "15,14",
+   "step": "REPLACED_R",
+   "scanned": 34,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  },
+  {
+   "id": "black/game 95/L1",
+   "ply": 225,
+   "colour": "black",
+   "A": [
+    "14,9",
+    "14,10",
+    "15,9",
+    "16,9"
+   ],
+   "c": "9,23",
+   "move": "15,9",
+   "step": "REPLACED_P",
+   "scanned": 5,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  },
+  {
+   "id": "black/game 101/L1",
+   "ply": 127,
+   "colour": "black",
+   "A": [
+    "7,9"
+   ],
+   "c": "9,7",
+   "move": "7,9",
+   "step": "REPLACED_R",
+   "scanned": 47,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  },
+  {
+   "id": "red/game 33/L1",
+   "ply": 84,
+   "colour": "red",
+   "A": [
+    "14,10",
+    "14,11",
+    "16,11",
+    "17,10"
+   ],
+   "c": "13,9",
+   "move": "17,10",
+   "step": "REPLACED_P",
+   "scanned": 4,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  },
+  {
+   "id": "red/game 26/L1",
+   "ply": 166,
+   "colour": "red",
+   "A": [
+    "12,9"
+   ],
+   "c": "13,10",
+   "move": "12,9",
+   "step": "REPLACED_R",
+   "scanned": 55,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  },
+  {
+   "id": "red/game 123/L1",
+   "ply": 126,
+   "colour": "red",
+   "A": [
+    "14,21"
+   ],
+   "c": "14,22",
+   "move": "14,21",
+   "step": "REPLACED_P",
+   "scanned": 3,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  },
+  {
+   "id": "red/game 99/L1",
+   "ply": 208,
+   "colour": "red",
+   "A": [
+    "11,11",
+    "12,10"
+   ],
+   "c": "5,15",
+   "move": "11,11",
+   "step": "REPLACED_R",
+   "scanned": 143,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  },
+  {
+   "id": "red/game 137/L1",
+   "ply": 122,
+   "colour": "red",
+   "A": [
+    "19,21"
+   ],
+   "c": "21,21",
+   "move": "19,21",
+   "step": "REPLACED_P",
+   "scanned": 9,
+   "in_A": true,
+   "seed_invariant": true,
+   "fired_seeds": 8
+  }
+ ]
+}
