@@ -362,6 +362,7 @@ knob) is not a new hypothesis.
 > **Hard policy whole-board context: card REVISED to revision 1 after the user's review, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-policy-context-card.md` (revision 1, `d163237c…`). Arms now identical except one mask: same width 64, shapes, 17,673 parameters and initial weights; G's 128-number input is the whole-board 4×4 block summary, L's the candidate's own cell only. #66 is a pre-fit check on the actual frozen features: L's bound checked bitwise; a closed-form construction shows G separates and reverses each pair (≤ 0.01 vs ≥ 0.693 nats per position). Teacher-label evidence stated separately (optional teacher check on pilot pairs; prequential loss during the fit). Correction: the hard limit holds for raw logits only; separately normalised mirror softmaxes can flip the shipped order, so SHIPPED_GAIN (paired McNemar vs L and deployed) is now also required for a match card. Reuse training-only (no S reproduction, no validation scoring); evaluation unit = source game, one pair per template. Feasibility step about 1.5 h priced before any 6 h generation request. P(match card) about 0.04. Nothing built or loaded. See #258.
 > **Hard policy whole-board context: F1 tooling and one F1 pilot APPROVED; card revision 2; model-free build committed, gate closed (decision note, 2026-11-30).** Card revision 2 (`f7f2623c…`): F2's constructed weights differ by pair and orientation; the pre-update batch loss is a training-stream diagnostic, not held-out; the teacher check is a screen on the pilot pairs (TEACHER_SCREEN); F1 build decisions recorded (§3.2.1). Build: `scripts/GPU/alphazero/hpc_pairs.py`, independent JS verifier `tests/hdd/hpc_verify.mjs`, closed gate, wrapper (1 h cap; safety ceiling TERM 4490 s). Disclosed: a development run on frozen diagnostic sources produced no candidate (local refutations). Six-hour generation, model loads, label reuse, fitting and push held. See #259.
 > **Hard policy whole-board context F1 pilot: STOP_INFEASIBLE — line STOPPED at F1 (Post-closure entry 98, 2026-11-30).** One run at the frozen 3,600 s cap (wall 3,860.6 s with drain; gate restored; deployed Hard untouched). **0 verified flip pairs** in the 8,625-game completed prefix (and none in the 1,659 games beyond it). Sources: 13,938 of 17,250 slots had no admitted fixture; of 3,312 sources, 512 had no far line and 2,781 had no two far lines in separate regions; 19 built 820 candidates. Those failed at legality 235, distance 287, window 51, certificate still holds 97 + 82, L checks 11, and 57 at "a still refuted by another line". None reached the JS verifier. Construction took 38.7 s and JS 0 s; source scanning took 46,438 worker-s. Prediction P(≥ 8) about 0.10, matched. F2, F3, the 6 h generation, model loads, label reads and fitting were not run. This is a constructor-feasibility result, not evidence about whole-board context or strength. See #260.
+> **Hard context-sensitivity probe: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-context-sensitivity-probe-card.md` (revision 0, `35ce2132…`), separate from the closed flip-pair line (#260). Question: does one distant opponent move (≥ 14 from candidate replies A and B; all 30 planes identical within ±13 of both, both orientations) move the teacher's raw gap logit(A) − logit(B) while Hard's raw gap stays fixed (≤ 1e-3, else VOID)? 200 model-free distant items, 16 unchanged and 16 local-change controls, frozen before any model load. Material shift ≥ log 2; reversal needs both gaps ≥ 0.2 nats. CONTEXT_SIGNAL iff the CP95 lower bounds are ≥ 0.10 (shifts) and ≥ 0.02 (reversals), i.e. S ≥ 28, R ≥ 8 at N = 200; SMALL iff S ≤ 12; else UNRESOLVED. Only CONTEXT_SIGNAL permits an architecture-fit card. Mirror-averaged order changes are reported separately. Needs a narrow #52/#195 exception (≤ 928 raw teacher evaluations, once) and a read-only Hard ONNX load. P(CONTEXT_SIGNAL) about 0.40. Nothing built or loaded. See #261.
 
 ## Historical proposal check — programme now closed
 
@@ -2260,6 +2261,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 258. **The Hard policy whole-board context card is revised (revision 1) and not approved (2026-11-30, decision note).** In addition to #233-#257, which still apply except where this item replaces them, do **not**: build, generate games or pairs, load the challenger or the teacher, read the cached labels, train or play under it before the user approves that stage and decides #66, the training-only #177/#205 reuse, #87/#165 and the optional #52/#195 teacher exception; give the arms different widths, shapes, initial tensors or anything but the mask; cite revision 0's claim that the shipped mirror-averaged policy cannot change its preference across a pair (false: only raw logits are bound), or decide a match on raw rankings alone without SHIPPED_GAIN; score the H-TB or H-OP validation sets, run H-MX's S reproduction or M1-M6 screens, or reuse the labels for anything but §2's checks and the two fits; evaluate pilot pairs, take more than one pair or control per game or more than one pair per template; request or run the 6 h generation before F1 and F2 pass (and F3, if granted); change the masks, the construction, its thresholds (|δ| ≥ 1e-3, ≤ 0.01 nats), the TEACHER_SIGNAL rule, the DISTANT_GAIN, SHIPPED_GAIN or RETAINED rules, the seeds or the outcome table after any pair, check, fit or evaluation result is seen; treat the per-pair construction as showing that training will find the reversal, the prequential result as showing the distant-defence mechanism, or any result here as a strength result; export, deploy or match either arm without its own card; or push.
 259. **The Hard policy whole-board context F1 tooling is built and one F1 pilot is approved (2026-11-30, decision note).** In addition to #233-#258, do **not**: run the pilot more than once, retry it, extend its 3,600 s cap or its 600 s drain, or change the namespace, the (a, b) rule, the region separation, the breaker and peg caps, the filters, the JS caps, the prefix rule or the 8-pair threshold after any pilot output is seen; count a pair that the JS verifier did not pass (replay, distance, both-orientation windows on the product encoder, no defender immediate win, both certificates replayed) or whose A verdict the JS search refuted; evaluate, load a model on, or reuse pilot pairs in any later evaluation; read the cached labels, load the challenger or the teacher, run the six-hour generation or fit anything without separate approval; treat the pre-update batch loss as held-out evidence, or a teacher screen pass as evidence about the training labels; or push.
 260. **The Hard policy whole-board context F1 pilot is spent: STOP_INFEASIBLE, 0 verified pairs (2026-11-30, Post-closure entry 98).** In addition to #233-#259, do **not**: rerun, retry, resume or extend the pilot, its cap, drain or namespace, or count games beyond its completed prefix; loosen the pair definition (distance 14, window 13), the region separation, the breaker or peg caps, the L2/L3 classes or horizons, the band, the filters, the solver cap or the 8-pair threshold and run again on the ground that this pilot found nothing; request or run the six-hour generation, F2 (#66 construction), F3 (teacher screen), challenger or teacher loads, cached-label reads or either fit under this card; use the pilot games or any pair from them in an evaluation; cite STOP_INFEASIBLE as evidence that whole-board context does not help Hard's policy, or as a strength result; or push. A different pair construction (e.g. several far pegs, or a non-solver construction of distant influence) needs its own card, a new prediction and the user's approval.
+261. **The Hard context-sensitivity probe card is drafted and not approved (2026-11-30, decision note).** In addition to #233-#260, do **not**: build, generate items, load the teacher or Hard's network, or score anything under it before the user approves that stage and grants the narrow #52/#195 exception; use the F1 pilot's games, flip pairs, certificates or any context-card stage (#260); change the margins (log 2, 0.2 nats), the bounds (0.10, 0.02), N = 200, the controls' sizes and tolerances, the Hard premise tolerance (1e-3), the candidate and far-cell rules, the window (±13, all 30 planes, both orientations) or the ply band after any item or score is seen; score a position that is not in the frozen file, top up, rerun or re-score; read the teacher's value output; use the items or scores for training or as a fit's evaluation set; decide anything on the mirror-averaged readouts; treat CONTEXT_SIGNAL as evidence that the teacher's shifts are right or that an architecture change would improve play, or SMALL as evidence that whole-board context never matters; draft or run an architecture fit, match or export without its own card and approval; stop or restart the deployed Hard; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -16127,3 +16129,59 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
     (#257), and it is not a strength result.
   - The pilot pairs (none) and the pilot games stay out of any evaluation.
   - The deployed Hard (`627c8d774df838a8`) keeps running; not pushed. See #260.
+
+#### Decision note — Hard context-sensitivity probe: card drafted for review, proposal only (2026-11-30, the user's request)
+
+- **Request (the user's words, summarised):** a small, separate card to test whether twixtbot uses distant board
+  information that Hard's raw move policy cannot use. Keep the flip-pair experiment closed (entry 98, #260). No
+  forced-win certificate, no match. Construct pairs directly: from a fresh legal position, apply one of two
+  alternative opponent moves far from the same two candidate replies A and B. Both positions are legal, at the same
+  ply, with the same side to move, and with both replies available. All 30 input planes, connectivity included, are
+  identical within 13 cells of both replies. Freeze the pairs before any model score. Include unchanged-position and
+  a few local-change controls. Measure logit(A) − logit(B) across the two positions in a single orientation for each
+  network, with a margin set in advance; report mirror-averaged rankings separately. Propose a small fixed sample, a
+  cheap model-free feasibility check and a decision rule for an architecture fit, and name the narrow permission
+  for the pinned teacher. Proposal only: implementation, model loads, training, games and push are held; the
+  deployed Hard keeps running.
+- **Card:** `docs/superpowers/2026-11-30-hard-context-sensitivity-probe-card.md`, revision 0, sha256 `35ce2132…`.
+  - **Test:** for one distant opponent move (x₁ or x₂, Chebyshev ≥ 14 from A and B, a knight's move from an
+    opponent peg), does the teacher's raw gap g = logit(A) − logit(B) move while Hard's cannot? Δ = g(P₂) − g(P₁),
+    identity orientation.
+  - **Why Hard's cannot:** its raw logit at a cell sees ±13 cells of the 30 planes (connectivity planes included in
+    the check). The teacher's per-cell head sees ±82.
+  - **Items:** from model-free heuristic games (`hdd_generate.choose`, fresh namespace, one item per game, ply
+    20-120). A and B are drawn from cells near the last two pegs that extend D's structure. Window identity is
+    checked in Python and re-checked on the product's JS encoder, in both orientations; items are deduplicated by
+    key.
+    - 200 distant items;
+    - 16 unchanged-position controls (|Δ| ≤ 1e-6 for both networks);
+    - 16 local-change controls (Hard |Δ| > 1e-3 on ≥ 14).
+    - Frozen and committed, with the scoring code and analyser, before any model load. Teacher lockstep runs before
+      any evaluation (> 2% dropped: VOID).
+  - **Margins:** material shift |Δ| ≥ log 2; reversal = opposite signs with both |g| ≥ 0.2 nats.
+  - **Validity:** Hard |Δ| ≤ 1e-3 on every distant item, otherwise VOID (the premise or the construction is wrong).
+  - **Verdict:** one-sided 95% Clopper-Pearson bounds on the actual N.
+    - **CONTEXT_SIGNAL** iff lower(S/N) ≥ 0.10 and lower(R/N) ≥ 0.02 (at N = 200: S ≥ 28, R ≥ 8). Only this
+      permits drafting an architecture-fit card.
+    - **SMALL** iff upper(S/N) < 0.10 (S ≤ 12).
+    - **UNRESOLVED** otherwise. No top-up.
+  - **Planning** (`docs/superpowers/evidence/hard-context-sensitivity-planning/power.py`, output committed): P(SIGNAL)
+    0.55 at true shares 0.20 / 0.04, 0.91 at 0.20 / 0.06, 0.01 at 0.10 / 0.02.
+  - **Mirror-averaged order changes:** reported for each network, descriptive only.
+  - **Feasibility (model-free, cap 10 min):** 40 distant games plus 10 per control stream in a separate namespace.
+    FEASIBLE iff the distant yield is ≥ 0.25 and the projected construction time is ≤ 30 min.
+  - **Scoring:** once, cap 15 min (TERM 890 / KILL 900), at most 928 evaluations per network.
+- **Permissions needed:**
+  - a narrow #52/#195 exception: the pinned twixtbot network (twixtbot-ui `83749f23`, weights `1958f847…`,
+    label-path wrapper, rotation off, pinned venv) loaded once to evaluate only the frozen probe positions, plus
+    twixtbot's game module for the lockstep check; no games, search, anchor use, training labels or re-run;
+  - a read-only load of `627c8d774df838a8`'s network file in a separate Node process (the deployed server is
+    untouched).
+  - #229, #232 and #260 are unaffected.
+- **Prediction on record** (card §8, before anything is built; low confidence):
+  - feasible P about 0.9 (distant yield about 0.6);
+  - Hard premise holds P about 0.95;
+  - teacher median |Δ| about 0.15 nats, S/N about 0.15, R/N about 0.04;
+  - CONTEXT_SIGNAL about 0.40, UNRESOLVED 0.35, SMALL 0.20, VOID 0.05.
+- **Status:** returned for review. Nothing built, generated, loaded or scored; the deployed Hard is running; not
+  pushed. See #261.
