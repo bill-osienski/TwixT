@@ -53,7 +53,19 @@ def _check(P0, A_, B_, x1, x2, stream="distant"):
 
 # ---------------------------------------------------------------------- gates and namespaces
 
+def _evidence_snapshot():
+    """Every file under the three stage directories, with its sha256: a refusal must change none of them. (Before
+    entry 100 these tests asserted that the directories did not exist; that held only before the feasibility run.)"""
+    snap = {}
+    for rel in (Q.FEAS_REL, Q.FEAS_RUN_REL, Q.SAMPLE_REL, Q.SCORE_REL):
+        d = ROOT / rel
+        snap[rel] = sorted((str(f.relative_to(ROOT)), hashlib.sha256(f.read_bytes()).hexdigest())
+                           for f in d.rglob("*") if f.is_file()) if d.exists() else None
+    return snap
+
+
 def test_ALL_THREE_GATES_ARE_CLOSED_AND_EVERY_ENTRY_REFUSES(capsys):
+    before = _evidence_snapshot()
     text = (ROOT / Q.GATE_REL).read_text()
     for g in Q.GATES.values():
         assert f"{g} = False\n" in text
@@ -65,8 +77,8 @@ def test_ALL_THREE_GATES_ARE_CLOSED_AND_EVERY_ENTRY_REFUSES(capsys):
     assert Q.main(["construct"]) == 4
     assert Q.main(["score", "--teacher-python", "x", "--clone-root", "x", "--model-dir", "x"]) == 4
     assert TE.main(["lockstep", "--items", "x", "--clone-root", "x", "--out", "/nonexistent/x"]) == 4
-    for rel in (Q.FEAS_REL, Q.SAMPLE_REL, Q.SCORE_REL):
-        assert not (ROOT / rel).exists()
+    assert _evidence_snapshot() == before
+    assert not (ROOT / Q.SCORE_REL).exists()
 
 
 def test_NAMESPACES_ARE_NEW_AND_SEPARATE_BY_STAGE_AND_STREAM():
@@ -347,21 +359,157 @@ def test_THE_FEASIBILITY_ENTRY_WITH_ITS_GATE_OPEN_PRICES_ALL_THREE_STREAMS_ONCE(
         Q.run_feasibility(root=root, ns=DEV_NS, games={"distant": 1, "same": 1, "local": 1})
 
 
-def test_CONSTRUCT_REFUSES_WITHOUT_A_COMMITTED_FEASIBLE_RECORD_AND_FREEZES_EXACT_COUNTS(tmp_path):
+_CLEAN_OUTER = {"inner_exit": 0, "outcome": "COMPLETED", "outer_exit": 0, "gate_restored": True, "survivors": "",
+                "record_by": "script"}
+
+
+def _construct_root(tmp_path, verdict="FEASIBLE", outer=None, pilot=None):
+    """A gate-open (construct) temporary root with a feasibility record, its pilot items and the wrapper's outer.json."""
     root = _tmp_root(tmp_path, "construct")
-    with pytest.raises(Q.Refused):
-        Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: False)
     (root / Q.FEAS_REL).mkdir(parents=True)
-    (root / Q.FEAS_REL / "record.json").write_text(json.dumps({"verdict": "PROJECTION_NOT_ESTABLISHED"}))
-    with pytest.raises(Q.Refused):
-        Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: True)
-    (root / Q.FEAS_REL / "record.json").write_text(json.dumps({"verdict": "FEASIBLE"}))
+    (root / Q.FEAS_RUN_REL).mkdir(parents=True)
+    raw = json.dumps({"note": "FEASIBILITY PILOT ONLY", "items": pilot or []}).encode()
+    (root / Q.FEAS_REL / "pilot_items.json").write_bytes(raw)
+    (root / Q.FEAS_REL / "record.json").write_text(json.dumps(
+        {"verdict": verdict, "cap_reached": False, "pilot_items_sha256": hashlib.sha256(raw).hexdigest()}))
+    (root / Q.FEAS_RUN_REL / "outer.json").write_text(json.dumps(outer or _CLEAN_OUTER))
+    for rel in Q.SCORING_CODE:
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / rel, root / rel)
+    return root
+
+
+def test_CONSTRUCT_REFUSES_WITHOUT_A_COMMITTED_FEASIBLE_RECORD_AND_FREEZES_EXACT_COUNTS(tmp_path):
+    root = _construct_root(tmp_path / "a")
+    with pytest.raises(Q.Refused, match="not committed"):
+        Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: False)
+    with pytest.raises(Q.Refused, match="not FEASIBLE"):
+        Q.run_construct(root=_construct_root(tmp_path / "b", verdict="PROJECTION_NOT_ESTABLISHED"), ns=DEV_NS,
+                        committed=lambda r, rel: True)
+    for i, bad in enumerate(({"outcome": "TIMEOUT"}, {"outer_exit": 5}, {"gate_restored": False},
+                             {"survivors": "123 "}, {"record_by": "wrapper"})):
+        with pytest.raises(Q.Refused, match="did not complete cleanly"):
+            Q.run_construct(root=_construct_root(tmp_path / f"c{i}", outer={**_CLEAN_OUTER, **bad}),
+                            ns=DEV_NS, committed=lambda r, rel: True)
+    assert not (root / Q.SAMPLE_REL).exists()
     rec = Q.run_construct(root=root, ns=DEV_NS, quota={"distant": 3, "same": 1, "local": 2},
                           committed=lambda r, rel: True)
     assert rec["status"] == "FROZEN" and rec["counts"] == {"distant": 3, "same": 1, "local": 2}
     raw = (root / Q.SAMPLE_REL / "items.json").read_bytes()
     assert hashlib.sha256(raw).hexdigest() == rec["items_sha256"]
-    assert rec["namespace"] == f"{DEV_NS}/sample"
+    assert rec["namespace"] == f"{DEV_NS}/sample" and rec["cap_s"] == 1800 and not rec["cap_reached"]
+    assert rec["excluded"]["development_items"] == 12 and rec["excluded"]["pilot_items"] == 0
+    with pytest.raises(Q.Refused, match="one-shot"):
+        Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: True)
+
+
+def test_CONSTRUCTION_RECORDS_THE_SCORING_CODE_AND_ANALYSER_HASHES(tmp_path):
+    root = _construct_root(tmp_path)
+    clock = _Clock()
+    rec = Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: True, clock=clock,
+                          build=_fake_build(clock), js=_fake_js(clock), exclude=_no_exclusions)
+    assert set(rec["scoring_code_sha256"]) == set(Q.SCORING_CODE)
+    for rel in Q.SCORING_CODE:
+        assert rec["scoring_code_sha256"][rel] == hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+    assert "scripts/GPU/alphazero/hcs_analyse.py" in Q.SCORING_CODE and "tests/hdd/hcs_hard_score.mjs" in Q.SCORING_CODE
+    (root / Q.SAMPLE_REL / "record.json").unlink()
+    (root / Q.SAMPLE_REL / "items.json").unlink()
+    (root / Q.SAMPLE_REL).rmdir()
+    (root / "scripts/GPU/alphazero/hcs_analyse.py").unlink()
+    with pytest.raises(Q.Refused, match="scoring code"):          # a missing file refuses; it is never skipped
+        Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: True, clock=clock, build=_fake_build(clock),
+                        js=_fake_js(clock), exclude=_no_exclusions)
+
+
+# ---------------------------------------------------------------------- construction under the 30-minute cap
+
+def _no_exclusions(root):
+    return {"keys": set(), "development_items": 0, "development_keys": 0, "pilot_items": 0, "pilot_keys": 0}
+
+
+def test_FAKE_CLOCK_CONSTRUCTION_WITHIN_THE_CAP_FREEZES_200_16_16_AND_EACH_JS_BATCH_GETS_THE_REMAINING_BUDGET(tmp_path):
+    """The control for the regression below: 232 games at 1 s and three JS batches at 0.5 s end at 233.5 s of 1,800."""
+    clock, timeouts = _Clock(), []
+    root = _construct_root(tmp_path)
+    rec = Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: True, clock=clock,
+                          build=_fake_build(clock), js=_fake_js(clock, timeouts=timeouts), exclude=_no_exclusions)
+    assert rec["status"] == "FROZEN" and not rec["cap_reached"] and rec["counts"] == Q.QUOTA
+    assert timeouts == [1800 - 200, 1800 - 200.5 - 16, 1800 - 217 - 16]
+    assert rec["wall_s"] == 233.5 and rec["freeze_deadline_check_s"] == 233.5
+    assert (root / Q.SAMPLE_REL / "items.json").exists()
+
+
+def test_FAKE_CLOCK_A_FINAL_JS_BATCH_CROSSING_THE_CAP_CANNOT_PRODUCE_FROZEN(tmp_path):
+    """Regression (construction): every stream meets its quota and every item passes, but the last (local) JS batch
+    ends past 1,800 s. The stream and the re-check before the freeze both see it: STOP_CAP, and nothing is frozen."""
+    clock = _Clock()
+    root = _construct_root(tmp_path)
+    cost = lambda items: 1800.0 if items[0]["stream"] == "local" else 0.5
+    rec = Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: True, clock=clock,
+                          build=_fake_build(clock), js=_fake_js(clock, cost=cost), exclude=_no_exclusions)
+    assert all(rec["streams"][s]["quota_met"] for s in Q.STREAMS)
+    assert rec["status"] == "STOP_CAP" and rec["cap_reached"] and "items_sha256" not in rec
+    assert not (root / Q.SAMPLE_REL / "items.json").exists()
+    assert json.loads((root / Q.SAMPLE_REL / "record.json").read_text())["status"] == "STOP_CAP"
+
+
+def test_FAKE_CLOCK_THE_CAP_IS_CHECKED_AGAIN_BEFORE_THE_FREEZE(tmp_path, monkeypatch):
+    clock = _Clock()
+    real = Q.run_stream
+
+    def late(*a, **k):
+        r = real(*a, **k)
+        if a[0] == "local":
+            clock.t += 10_000
+            r["cap_reached"] = False               # a stream that failed to notice: the re-check must still catch it
+        return r
+    monkeypatch.setattr(Q, "run_stream", late)
+    root = _construct_root(tmp_path)
+    rec = Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: True, clock=clock,
+                          build=_fake_build(clock), js=_fake_js(clock), exclude=_no_exclusions)
+    assert rec["status"] == "STOP_CAP" and rec["freeze_deadline_check_s"] > 1800
+    assert not (root / Q.SAMPLE_REL / "items.json").exists()
+
+
+def test_FAKE_CLOCK_NO_CONSTRUCTION_JS_BATCH_STARTS_AFTER_THE_CAP(tmp_path):
+    clock, calls = _Clock(), []
+
+    def js(items, timeout=None):
+        calls.append(items[0]["stream"])
+        return {"results": [{"id": i["id"], "ok": True} for i in items], "seconds": 0.0}
+    root = _construct_root(tmp_path)
+    rec = Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: True, clock=clock,
+                          build=_fake_build(clock, per_game=10.0), js=js, exclude=_no_exclusions)
+    assert rec["status"] == "STOP_CAP" and calls == [] and rec["streams"]["distant"]["js_not_checked"] > 0
+    assert not (root / Q.SAMPLE_REL / "items.json").exists()
+
+
+def test_EXCLUDED_ITEMS_ARE_DROPPED_AS_DUPLICATES_AND_REPLACED(tmp_path):
+    """An item equal to a development or pilot item is dropped (card §2.3 dedup) and the next game replaces it."""
+    clock = _Clock()
+
+    def build(stream, g, ns, seen):
+        k = f"{stream}/{g}"
+        if k in seen:
+            return None, "duplicate", {}
+        return {"id": f"{stream}/{g:04d}", "stream": stream, "game": g, "keys": [k]}, "accepted_py", {}
+    ex = lambda root: {"keys": {"distant/0", "same/3"}, "development_items": 1, "development_keys": 1,
+                       "pilot_items": 1, "pilot_keys": 1}
+    root = _construct_root(tmp_path)
+    rec = Q.run_construct(root=root, ns=DEV_NS, committed=lambda r, rel: True, clock=clock, build=build,
+                          js=_fake_js(clock), exclude=ex)
+    assert rec["status"] == "FROZEN" and rec["counts"] == Q.QUOTA
+    assert rec["streams"]["distant"]["outcomes"]["duplicate"] == 1 and rec["streams"]["distant"]["games_tried"] == 201
+    assert rec["streams"]["same"]["outcomes"]["duplicate"] == 1 and rec["streams"]["same"]["games_tried"] == 17
+    frozen = json.loads((root / Q.SAMPLE_REL / "items.json").read_text())["items"]
+    assert not {k for it in frozen for k in it["keys"]} & {"distant/0", "same/3"}
+
+
+def test_THE_REAL_EXCLUSION_SET_IS_THE_12_DEVELOPMENT_AND_60_PILOT_ITEMS():
+    ex = Q.excluded_keys(ROOT)
+    assert ex["development_items"] == 12 and ex["pilot_items"] == 60
+    assert ex["pilot_keys"] == 40 * 2 + 10 + 10 * 2 and len(ex["keys"]) == ex["development_keys"] + ex["pilot_keys"]
+    assert Q.DEV_CHECK_NS != f"{Q.NS}/sample" and not Q.DEV_CHECK_NS.startswith(Q.NS)
 
 
 # ---------------------------------------------------------------------- admission and orchestration
@@ -726,12 +874,43 @@ def test_THE_FEASIBILITY_WRAPPER_PINS_REVISION_1_ITS_GATE_AND_THE_TEN_MINUTE_CAP
 
 
 def test_THE_FEASIBILITY_WRAPPER_REFUSES_OUTSIDE_A_GATE_OPEN_LAUNCH_TREE_AND_LEAVES_THE_GATES_CLOSED():
-    before = (ROOT / Q.GATE_REL).read_text()
+    before, snap = (ROOT / Q.GATE_REL).read_text(), _evidence_snapshot()
     p = subprocess.run(["bash", str(WRAPPER)], capture_output=True, text=True, cwd=ROOT, timeout=60)
     assert p.returncode != 0 and "REFUSED" in p.stderr
     assert (ROOT / Q.GATE_REL).read_text() == before
-    assert not (ROOT / Q.FEAS_REL).exists()
-    assert sorted(x.name for x in WRAPPER.parent.iterdir()) == ["01_wrapper.sh"]
+    assert _evidence_snapshot() == snap                 # a refusal writes nothing (before or after the run)
+
+
+CONSTRUCT_WRAPPER = ROOT / "docs/superpowers/evidence/hard-context-sensitivity-construct-run/01_wrapper.sh"
+
+
+def test_THE_CONSTRUCTION_WRAPPER_PINS_REVISION_1_ITS_GATE_THE_FEASIBLE_RECORD_AND_THE_30_MINUTE_CAP():
+    text = CONSTRUCT_WRAPPER.read_text()
+    assert subprocess.run(["bash", "-n", str(CONSTRUCT_WRAPPER)]).returncode == 0
+    assert CONSTRUCT_WRAPPER.stat().st_mode & 0o111
+    sha = lambda rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+    for line in (f"PLAN_SHA256={sha(Q.CARD)}\n", "GATE=HCS_CONSTRUCT_AUTHORIZED\n", f"GATE_REL={Q.GATE_REL}\n",
+                 "DRIVER=scripts.GPU.alphazero.hcs_probe\n", "STAGE=construct\n", "TERM_S=1890\n", "KILL_S=1900\n",
+                 "GRACE_S=10\n", f"RUN_REL={Q.SAMPLE_REL}\n", f"FEAS_REL={Q.FEAS_REL}\n",
+                 f"FEAS_RUN_REL={Q.FEAS_RUN_REL}\n",
+                 f"FEAS_RECORD_SHA256={sha(Q.FEAS_REL + '/record.json')}\n",
+                 f"FEAS_OUTER_SHA256={sha(Q.FEAS_RUN_REL + '/outer.json')}\n"):
+        assert line in text, line
+    assert Q.CONSTRUCT_CAP_S == 1800 < 1890
+    for kept in ("idle_gate wait", "background_compute check", "UnrealEditor", "SUPERVISOR=", "outer.json", "restore()",
+                 '-m "$DRIVER" "$STAGE" \\', '"outcome": "COMPLETED"', '"gate_restored": true', '"verdict": "FEASIBLE"',
+                 "build_tests_construct.txt", "pytest exit 0", "node exit 0"):
+        assert kept in text, kept
+    assert "HCS_SCORE_AUTHORIZED" not in text and "HCS_FEASIBILITY_AUTHORIZED" not in text
+
+
+def test_THE_CONSTRUCTION_WRAPPER_REFUSES_OUTSIDE_A_GATE_OPEN_LAUNCH_TREE_AND_WRITES_NOTHING():
+    before, snap = (ROOT / Q.GATE_REL).read_text(), _evidence_snapshot()
+    listing = sorted(x.name for x in CONSTRUCT_WRAPPER.parent.iterdir())
+    p = subprocess.run(["bash", str(CONSTRUCT_WRAPPER)], capture_output=True, text=True, cwd=ROOT, timeout=60)
+    assert p.returncode != 0 and "REFUSED" in p.stderr
+    assert (ROOT / Q.GATE_REL).read_text() == before and _evidence_snapshot() == snap
+    assert sorted(x.name for x in CONSTRUCT_WRAPPER.parent.iterdir()) == listing
 
 
 def test_THE_JS_SUITE_PASSES():

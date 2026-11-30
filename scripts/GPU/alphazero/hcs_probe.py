@@ -46,6 +46,7 @@ GATES = {"feasibility": "HCS_FEASIBILITY_AUTHORIZED", "construct": "HCS_CONSTRUC
 CHECKER = "tests/hdd/hcs_check.mjs"
 HARD_SCORER = "tests/hdd/hcs_hard_score.mjs"
 FEAS_REL = "docs/superpowers/evidence/hard-context-sensitivity-feasibility"
+FEAS_RUN_REL = "docs/superpowers/evidence/hard-context-sensitivity-feasibility-run"
 SAMPLE_REL = "docs/superpowers/evidence/hard-context-sensitivity-sample"
 SCORE_REL = "docs/superpowers/evidence/hard-context-sensitivity-score"
 HARD_MODEL_ID = "627c8d774df838a8"
@@ -65,6 +66,18 @@ FEAS_CAP_S = 600
 JS_BATCH_S = 600                              # a JS batch's own timeout when no deadline applies (construction)
 FEAS_MIN_YIELD = 0.25                         # distant usable items per game
 FEAS_MAX_PROJECTED_S = 1800
+CONSTRUCT_CAP_S = 1800                        # card §7 step 4: construction and freeze, cap 30 min
+# Kept out of the sample (#262): the development check (entry 99: run_stream on games 0..n-1 of each stream in this
+# namespace) and the feasibility pilot (its committed pilot_items.json). Their keys seed the dedup set, so an equal
+# position would be dropped as a duplicate and replaced (card §2.3, §2.5); none is expected.
+DEV_CHECK_NS = "hcs-devcheck/not-a-sample"
+DEV_CHECK_GAMES = {"distant": 6, "same": 3, "local": 3}
+# The scoring code and the analyser whose sha256 the construction records before any model is loaded (card §2.5).
+SCORING_CODE = ("scripts/GPU/alphazero/hcs_probe.py", "scripts/GPU/alphazero/hcs_teacher.py",
+                "scripts/GPU/alphazero/hcs_analyse.py", "scripts/GPU/alphazero/htb_pilot.py",
+                "scripts/GPU/alphazero/twixtbot_adapter.py", "tests/hdd/hcs_hard_score.mjs", "tests/hdd/hcs_check.mjs",
+                "tests/hdd/hdd_verify.mjs", "tests/hdd/hpc_verify.mjs", "server/mirror_inference.js",
+                "server/inference.js")
 MAX_DISTANT_LOCKSTEP_DROPS = 4                # more than 2% of 200 dropped at lockstep: VOID
 SCORE_TIMEOUTS = {"lockstep": 300, "hard": 300, "teacher": 600}
 COLOURS = ("red", "black")
@@ -420,35 +433,94 @@ def run_feasibility(root: pathlib.Path = ROOT, ns: str = NS, js: Callable[..., D
     return rec
 
 
+def excluded_keys(root: pathlib.Path = ROOT, build: Callable[..., Tuple] = build_item) -> Dict[str, Any]:
+    """The state keys of the development-check items (regenerated: model-free and deterministic) and of the committed
+    feasibility pilot items. Construction seeds its dedup set with them (#262: never in the sample)."""
+    dev: set = set()
+    dev_items = 0
+    for s in STREAMS:
+        for g in range(DEV_CHECK_GAMES[s]):
+            item, _, _ = build(s, g, DEV_CHECK_NS, frozenset(dev))
+            if item is not None:
+                dev.update(item["keys"])
+                dev_items += 1
+    pilot = json.loads((root / FEAS_REL / "pilot_items.json").read_text())["items"]
+    pk = {k for it in pilot for k in it["keys"]}
+    return {"keys": dev | pk, "development_items": dev_items, "development_keys": len(dev),
+            "pilot_items": len(pilot), "pilot_keys": len(pk)}
+
+
+def feasibility_clean(root: pathlib.Path, committed: Callable[[pathlib.Path, str], bool]) -> Dict[str, Any]:
+    """Card §3: construction only after a committed FEASIBLE record from a cleanly completed feasibility wrapper."""
+    for rel in (f"{FEAS_REL}/record.json", f"{FEAS_REL}/pilot_items.json", f"{FEAS_RUN_REL}/outer.json"):
+        if not committed(root, rel):
+            raise Refused(f"{rel} is not committed")
+    rec = json.loads((root / FEAS_REL / "record.json").read_text())
+    if rec.get("verdict") != "FEASIBLE" or rec.get("cap_reached") is not False:
+        raise Refused("the feasibility verdict is not FEASIBLE")
+    if rec.get("pilot_items_sha256") != _sha(root / FEAS_REL / "pilot_items.json"):
+        raise Refused("pilot_items.json is not the feasibility record's")
+    outer = json.loads((root / FEAS_RUN_REL / "outer.json").read_text())
+    want = {"outcome": "COMPLETED", "inner_exit": 0, "outer_exit": 0, "gate_restored": True, "survivors": "",
+            "record_by": "script"}
+    bad = {k: outer.get(k) for k, v in want.items() if outer.get(k) != v}
+    if bad:
+        raise Refused(f"the feasibility wrapper did not complete cleanly: {bad}")
+    return {"feasibility_record_sha256": _sha(root / FEAS_REL / "record.json"),
+            "feasibility_outer_sha256": _sha(root / FEAS_RUN_REL / "outer.json")}
+
+
 def run_construct(root: pathlib.Path = ROOT, ns: str = NS, js: Callable[..., Dict[str, Any]] = js_check,
                   build: Callable[..., Tuple] = build_item, quota: Mapping[str, int] = QUOTA,
-                  committed: Callable[[pathlib.Path, str], bool] = _committed_git) -> Dict[str, Any]:
+                  committed: Callable[[pathlib.Path, str], bool] = _committed_git, cap_s: float = CONSTRUCT_CAP_S,
+                  clock: Callable[[], float] = time.monotonic,
+                  exclude: Optional[Callable[[pathlib.Path], Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Card §2 and §7 step 4. The 30-minute cap binds the JS checks as in feasibility (each batch's timeout is the
+    remaining budget; none starts once it is spent; a batch ending late sets the cap), and the deadline is checked
+    again before the freeze: a run that reaches the cap is STOP_CAP and freezes nothing."""
     if not gate_open("construct", root):
         raise Refused(f"{GATES['construct']} is closed")
-    feas = root / FEAS_REL / "record.json"
-    if not committed(root, f"{FEAS_REL}/record.json"):
-        raise Refused("the feasibility record is not committed")
-    if json.loads(feas.read_text())["verdict"] != "FEASIBLE":
-        raise Refused("the feasibility verdict is not FEASIBLE")
+    feas = feasibility_clean(root, committed)
+    missing = [rel for rel in SCORING_CODE if not (root / rel).is_file()]
+    if missing:
+        raise Refused(f"scoring code missing: {missing}")
+    code = {rel: _sha(root / rel) for rel in SCORING_CODE}
     out = root / SAMPLE_REL
     if out.exists():
         raise Refused(f"{SAMPLE_REL} exists (one-shot)")
-    t0 = time.monotonic()
+    t0 = clock()
+    deadline = t0 + cap_s
+    ex = (exclude or excluded_keys)(root)
+    excluded = set(ex["keys"])
     sns = f"{ns}/sample"
-    seen: set = set()
-    streams = {s: run_stream(s, None, quota[s], sns, seen, float("inf"), js, build) for s in STREAMS}
-    out.mkdir(parents=True)
+    seen: set = set(excluded)
+    streams = {s: run_stream(s, None, quota[s], sns, seen, deadline, js, build, clock=clock) for s in STREAMS}
+    cap = any(r["cap_reached"] for r in streams.values())
+    freeze_check_at = clock()
+    if freeze_check_at > deadline:          # checked again before the freeze: nothing that ends late is FROZEN
+        cap = True
     ok = all(r["quota_met"] for r in streams.values())
     items = [it for s in STREAMS for it in streams[s]["items"]]
+    overlap = sorted({k for it in items for k in it["keys"]} & excluded)
+    if overlap:                             # unreachable while the dedup set holds them; a fail-safe
+        raise AssertionError(f"frozen keys overlap the excluded items: {overlap[:3]}")
+    out.mkdir(parents=True)
     rec = {"schema": "hard-context-sensitivity-sample/1", **_card(root), "code_head": _head(root),
-           "namespace": sns, "quota": dict(quota), "wall_s": round(time.monotonic() - t0, 3),
+           "namespace": sns, "quota": dict(quota), "cap_s": cap_s, "cap_reached": cap,
+           "freeze_deadline_check_s": round(freeze_check_at - t0, 3), **feas,
+           "excluded": {k: v for k, v in ex.items() if k != "keys"},
+           "excluded_keys_sha256": hashlib.sha256("\n".join(sorted(excluded)).encode()).hexdigest(),
+           "scoring_code_sha256": code,
            "streams": {s: {k: v for k, v in r.items() if k != "items"} for s, r in streams.items()}}
-    if ok:
+    if cap:
+        rec.update(status="STOP_CAP", detail=f"the {cap_s} s construction cap was reached; nothing is frozen")
+    elif ok:
         raw = _write_new(out / "items.json", {"note": "FROZEN before any model load (card §2.5)", "items": items})
         rec.update(status="FROZEN", items_sha256=hashlib.sha256(raw).hexdigest(),
                    counts={s: len(streams[s]["items"]) for s in STREAMS})
     else:
         rec.update(status="STOP_QUOTA", detail=f"a stream did not reach its quota within {GAME_CAP} games")
+    rec["wall_s"] = round(clock() - t0, 3)
     _write_new(out / "record.json", rec)
     return rec
 
