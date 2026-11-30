@@ -365,6 +365,7 @@ knob) is not a new hypothesis.
 > **Hard context-sensitivity probe: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-context-sensitivity-probe-card.md` (revision 0, `35ce2132…`), separate from the closed flip-pair line (#260). Question: does one distant opponent move (≥ 14 from candidate replies A and B; all 30 planes identical within ±13 of both, both orientations) move the teacher's raw gap logit(A) − logit(B) while Hard's raw gap stays fixed (≤ 1e-3, else VOID)? 200 model-free distant items, 16 unchanged and 16 local-change controls, frozen before any model load. Material shift ≥ log 2; reversal needs both gaps ≥ 0.2 nats. CONTEXT_SIGNAL iff the CP95 lower bounds are ≥ 0.10 (shifts) and ≥ 0.02 (reversals), i.e. S ≥ 28, R ≥ 8 at N = 200; SMALL iff S ≤ 12; else UNRESOLVED. Only CONTEXT_SIGNAL permits an architecture-fit card. Mirror-averaged order changes are reported separately. Needs a narrow #52/#195 exception (≤ 928 raw teacher evaluations, once) and a read-only Hard ONNX load. P(CONTEXT_SIGNAL) about 0.40. Nothing built or loaded. See #261.
 > **Hard context-sensitivity probe: design APPROVED with clarifications; card revision 1; MODEL-FREE BUILD COMPLETE (Post-closure entry 99, 2026-11-30).** Card revision 1 (`d3450891…`): the teacher readout is the raw `ml` of the pinned `eval_one` (value unread); exactly 200 / 16 / 16 items frozen; lockstep runs first with no network loaded, then any control failure is VOID and more than 4 distant drops is VOID; bounds on the actual N; feasibility priced by stream with the JS checks (PROJECTION_NOT_ESTABLISHED if a stream yields nothing); the teacher exception applies to scoring only. Build `f800f742`; tests 41 + 8 passed (fake networks only). Teacher A/B indexing tested for both colours and both orientations against twixtbot's own `policy_index_point`. Disclosed: a 12-game development check on a separate namespace. "Any failed control" keeps the 14-of-16 local rule (for confirmation). Feasibility, construction, model loads and scoring held. See #262.
 > **Hard context-sensitivity probe: feasibility deadline FIX, then FEASIBILITY run once — FEASIBLE (Post-closure entry 100, 2026-11-30).** Fix `8acd3de7`: JS batches get only the remaining 600 s budget, and the deadline is re-checked before the verdict; a fake-clock regression shows a final JS batch crossing the deadline gives STOP_INFEASIBLE. Tests 45 + 8 passed; TERM/KILL unchanged. Run (gate-open `d4ca4224`, launch tree only; gate restored; deployed Hard untouched): 40 / 10 / 10 games, usable yield 1.00 in every stream (no JS rejections; 237 per-attempt window rejections in distant). Projected 40.2 s distant, 2.8 s same, 2.7 s local: **combined 45.7 s** (limit 1,800 s). Prediction (feasible, yield about 0.6): verdict matched, yield higher. Construction, model loads and scoring held. See #263.
+> **Hard context-sensitivity probe: construction deadline fix, then CONSTRUCTION run once — FROZEN 200 / 16 / 16 (Post-closure entry 101, 2026-11-30).** Build `569f3962`: the card's 30-minute cap now binds construction's JS checks (remaining-budget timeouts, pre-freeze re-check; a run reaching the cap is STOP_CAP and freezes nothing; fake-clock regression shows a late final JS batch cannot produce FROZEN); the committed FEASIBLE record and the feasibility wrapper's clean outer.json are verified; the 12 development and 60 pilot items seed the dedup set. Tests 54 + 8 passed (`72011ef4`). Run (gate-open `45e85376`, launch tree only; gate restored; deployed Hard untouched): 204 / 16 / 16 games, no JS rejections, no duplicates, wall 49.3 s of 1,800. Frozen `items.json` `7ce64cd8…`; scoring code and analyser hashed in `record.json` (`0d6dbfdb…`). Both model loads and scoring held. See #264.
 
 ## Historical proposal check — programme now closed
 
@@ -2266,6 +2267,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 261. **The Hard context-sensitivity probe card is drafted and not approved (2026-11-30, decision note).** In addition to #233-#260, do **not**: build, generate items, load the teacher or Hard's network, or score anything under it before the user approves that stage and grants the narrow #52/#195 exception; use the F1 pilot's games, flip pairs, certificates or any context-card stage (#260); change the margins (log 2, 0.2 nats), the bounds (0.10, 0.02), N = 200, the controls' sizes and tolerances, the Hard premise tolerance (1e-3), the candidate and far-cell rules, the window (±13, all 30 planes, both orientations) or the ply band after any item or score is seen; score a position that is not in the frozen file, top up, rerun or re-score; read the teacher's value output; use the items or scores for training or as a fit's evaluation set; decide anything on the mirror-averaged readouts; treat CONTEXT_SIGNAL as evidence that the teacher's shifts are right or that an architecture change would improve play, or SMALL as evidence that whole-board context never matters; draft or run an architecture fit, match or export without its own card and approval; stop or restart the deployed Hard; or push.
 262. **The Hard context-sensitivity probe build is complete and only the build was approved (2026-11-30, Post-closure entry 99). Clarification of #261 (dated 2026-11-30): the narrow #52/#195 teacher exception it anticipates, if granted, applies to the scoring stage only.** In addition to #233-#261, do **not**: open any `HCS_*` gate, run the feasibility, construction or scoring, or load the teacher or Hard's network, before the user approves that stage (feasibility next, separately); load the teacher outside the scoring stage, or load either network before every lockstep check has finished and the admission is decided; call `TwixtbotTeacher.evaluate` or read the teacher's value output; freeze anything but exactly 200 / 16 / 16 items, admit a run with a control failing lockstep or its check, or with 5 or more distant drops; compute the bounds on any N but the admitted distant count; report a full projection when a stream yielded no usable item; use the development (`hcs-devcheck/not-a-sample`) or test (`hcs-tests/not-a-sample`) items, or the feasibility pilot's items, in the sample or any evaluation; change the sample size, margins, thresholds, the 14-of-16 local rule or the tolerances after any feasibility, item or score is seen; edit F1's tests or evidence (#260); stop or restart the deployed Hard; or push.
 263. **The Hard context-sensitivity feasibility run is spent: FEASIBLE (2026-11-30, Post-closure entry 100).** In addition to #233-#262, do **not**: rerun, extend or re-price feasibility, or read its result as anything but construction feasibility (it scores nothing); use its 60 pilot items (`hard-context-sensitivity-feasibility/pilot_items.json`) or its namespace in the sample or any evaluation; open `HCS_CONSTRUCT_AUTHORIZED` or `HCS_SCORE_AUTHORIZED`, build or run the construction or scoring wrapper, freeze items, or load the teacher or Hard's network before the user approves that stage; relax the deadline handling (remaining-budget JS timeouts, the pre-verdict re-check) or the wrapper's TERM 690 / KILL 700; change the frozen 14-of-16 local rule (kept by the user), the sample size, margins or thresholds; merge the gate-open commit `d4ca4224`; stop or restart the deployed Hard; or push.
+264. **The Hard context-sensitivity construction is spent: FROZEN, exactly 200 / 16 / 16 items (2026-11-30, Post-closure entry 101).** In addition to #233-#263, do **not**: rerun, extend, top up, re-draw or edit the construction or the frozen `hard-context-sensitivity-sample/items.json` (sha256 `7ce64cd8f47e3952…`), or replace, add or remove an item after any score is seen; score any position not in that file, or use the development, test or feasibility pilot items in scoring or any evaluation; change the scoring code or analyser whose sha256 the sample record holds (any change needs a new card revision and approval before scoring); open `HCS_SCORE_AUTHORIZED`, build or run the scoring wrapper, or load the teacher or Hard's network before the user approves scoring; relax construction's deadline handling (remaining-budget JS timeouts, the pre-freeze re-check, STOP_CAP) or its wrapper's TERM 1,890 / KILL 1,900; change the 14-of-16 local rule, the sample size, margins or thresholds; merge the gate-open commit `45e85376`; stop or restart the deployed Hard; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -16385,3 +16387,95 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   - **Held:** construction (stage 4; its wrapper is built with its approval), both model loads and scoring.
   - The pilot items stay out of the sample and every evaluation.
   - The deployed Hard keeps running; everything is local; not pushed. See #263.
+
+#### Post-closure entry 101 — Hard context-sensitivity probe: construction deadline fix, then the one model-free CONSTRUCTION run — FROZEN 200 / 16 / 16 (wall 49.3 s of 1,800) (2026-11-30)
+
+- **Test:** the user's approval of 2026-11-30:
+  - build and test the construction wrapper, and run construction once under card revision 1;
+  - verify the committed FEASIBLE record and the feasibility wrapper's clean completion, then open only
+    `HCS_CONSTRUCT_AUTHORIZED` in a clean launch tree;
+  - keep the 30-minute cap, and make sure a late JavaScript batch cannot produce a FROZEN result;
+  - freeze exactly 200 distant pairs, 16 unchanged and 16 local controls from the fresh sample namespace, keeping the
+    feasibility and development items out, under the card's Python and JS checks, dedup and replacement rules;
+  - restore the gate, commit the evidence, record counts, rejections, runtime and the hashes of the frozen items,
+    scoring code and analyser, and stop for the scoring decision.
+- **Hypothesis:**
+  - **fix:** without it, construction had no deadline at all (`run_construct` passed an infinite deadline, and each JS
+    batch had its own 600 s timeout), so the 30-minute cap was enforced only by the wrapper's ceiling;
+  - **run:** the constructor freezes exactly 200 / 16 / 16 items, about as fast as feasibility projected (45.7 s).
+- **Why it was plausible:** feasibility gave usable yield 1.00 in every stream with no JS rejection (entry 100).
+- **Prediction on record:** none stated in advance for construction. Feasibility's projection (45.7 s, about 232
+  games) was the expectation the cap was judged against.
+- **What ran:**
+  - **Build** `569f3962`:
+    - `run_construct` runs under `CONSTRUCT_CAP_S` = 1,800 s (card §7 step 4) with the feasibility fix's rules: each
+      JS batch gets the remaining budget, no batch starts once it is spent, a batch that times out or ends late sets
+      the cap, and the clock is checked again before the freeze. A run that reaches the cap is **STOP_CAP** and
+      freezes nothing (the card names only STOP_QUOTA; STOP_CAP is the new name for the cap case, disclosed here);
+    - before anything else it verifies: the feasibility `record.json`, `pilot_items.json` and the feasibility run's
+      `outer.json` are committed; the verdict is FEASIBLE with the cap not reached; the pilot items match the record's
+      hash; `outer.json` shows COMPLETED, inner and outer exit 0, gate restored, no survivors, record by the script;
+    - **exclusions:** the 12 development-check items (regenerated: `run_stream` on games 0..5 / 0..2 / 0..2 of
+      `hcs-devcheck/not-a-sample`, entry 99) and the 60 feasibility pilot items seed the dedup set (21 + 110 = 131
+      keys). An equal position would be dropped as a duplicate and replaced by a later game, under the card's own
+      dedup rule (§2.3, §2.5). A final assertion checks that the frozen keys are disjoint from them;
+    - the sample record holds the sha256 of the scoring code and analyser (11 files: `hcs_probe.py`, `hcs_teacher.py`,
+      `hcs_analyse.py`, `htb_pilot.py`, `twixtbot_adapter.py`, `hcs_hard_score.mjs`, `hcs_check.mjs`, `hdd_verify.mjs`,
+      `hpc_verify.mjs`, `server/mirror_inference.js`, `server/inference.js`); a missing file refuses;
+    - **wrapper** `hard-context-sensitivity-construct-run/01_wrapper.sh`: adapted from the feasibility wrapper; TERM
+      1,890 s / KILL 1,900 s; pins card `d3450891…`, the feasibility record `b85d2edc…` and its `outer.json`
+      `522bd8ea…`, and re-checks the verdict and the clean-completion fields; requires `build_tests_construct.txt`
+      with both exit codes 0.
+  - **Tests** (9 new; 2 rewritten):
+    - **control:** 232 fake games within the cap freeze 200 / 16 / 16, and each JS batch's timeout is the remaining
+      budget (1,600, 1,583.5, 1,567 s);
+    - **regression:** every stream meets its quota but the final (local) JS batch ends past 1,800 s: STOP_CAP, no
+      `items.json`. A spot-check showed it fails (FROZEN) when both checks are removed; with only the pre-freeze
+      re-check removed, that re-check's own test fails;
+    - the pre-freeze re-check alone stops a late run; no JS batch starts after the cap;
+    - an item equal to an excluded one is dropped as a duplicate and the next game replaces it; the real exclusion
+      set is 12 development and 60 pilot items;
+    - refusals: an uncommitted record, a non-FEASIBLE verdict, an unclean `outer.json` (five variants), a second run;
+      the code hashes match the files; the construction wrapper's pins, and its refusal outside a launch tree;
+    - **rewritten:** two gate tests asserted the pre-feasibility tree (the evidence directories absent) and failed
+      after entry 100. They now check that a refusal changes no evidence file (a snapshot of hashes), which holds
+      before and after any run. Disclosed.
+  - **Tests at `569f3962`:** `tests/test_hcs_probe.py` **54 passed**, `tests/hdd/test_hcs.mjs` **8 passed**, both exit
+    0 (evidence `72011ef4`). Card unchanged (revision 1).
+  - **Run:**
+    - launch tree `/Users/bill/projects/TwixT_Game-hcs-construct` (branch `hcs-construct-launch` from `72011ef4`);
+      one-line gate-open commit `45e85376` (`HCS_CONSTRUCT_AUTHORIZED` only; never merged);
+    - BOINC check CLEAR (podman exempt); Unreal closed; the idle gate held 60 s;
+    - `outer.json`: COMPLETED, inner and outer exit 0, wall 50 s, gate restored, no survivors, record by the script;
+      the deployed Hard (pids 16291/16299) ran before and after.
+- **Result: FROZEN.** Namespace `hard-context-sensitivity/20261130/sample`; driver wall 49.25 s, re-checked before the
+  freeze at 49.24 s, cap not reached.
+
+  | stream | games | Python items | JS rejected | frozen | per-game rejections | per-attempt rejections | Python s | JS s |
+  |---|---:|---:|---:|---:|---|---|---:|---:|
+  | distant (quota 200) | 204 | 200 | 0 | 200 | window 3, no_far_cell 1 | window 1,046, no_far_cell 139 | 39.92 | 0.54 |
+  | same (quota 16) | 16 | 16 | 0 | 16 | none | no_far_cell 1 | 3.38 | 0.07 |
+  | local (quota 16) | 16 | 16 | 0 | 16 | none | none | 2.80 | 0.06 |
+
+  - No duplicate (none within the sample and none against the 131 excluded keys); no JS rejection; nothing left
+    unchecked. 448 distinct position keys (400 + 16 + 32). Colours: 100 / 100 distant, 8 / 8 in each control.
+  - **Hashes:**
+    - `hard-context-sensitivity-sample/items.json` **`7ce64cd8f47e3952edb29668eafff0c3a9767571365864124900af8896cb4c37`**;
+    - `record.json` `0d6dbfdb00f2dcc5c90761dd5ad27e79d76913075e2c6ce196fb7f1a172930ab`; excluded keys
+      `69e78bfd…`;
+    - scoring code and analyser (prefixes; full values in `record.json`): `hcs_analyse.py` `546c3bf1bacd15d3`,
+      `hcs_probe.py` `885c865dcfceef84`, `hcs_teacher.py` `431174e5c7525e3b`, `htb_pilot.py` `6c707c3f399cff55`,
+      `twixtbot_adapter.py` `f0f2dfdee202c9f3`, `hcs_hard_score.mjs` `cbd9aa0fd7771c57`, `hcs_check.mjs`
+      `3c2da77043085514`, `hdd_verify.mjs` `0040063eab30a7ab`, `hpc_verify.mjs` `13f95234302fcd30`,
+      `server/mirror_inference.js` `8b830c4823b758aa`, `server/inference.js` `f355a3f8e87ba916`. All equal the files
+      at `72011ef4` (the launch tree differs only in the gate file).
+  - **Evidence:** `docs/superpowers/evidence/hard-context-sensitivity-sample/` (`items.json`, `record.json`) and
+    `-construct-run/` (wrapper, `outer.json`, idle and BOINC checks, `pgid.txt`, stdout, stderr).
+- **Did it match?** No prediction was stated. Against feasibility's projection: 49.3 s against 45.7 s, and 204 distant
+  games against about 200 (4 games yielded nothing: 3 window, 1 no far cell); the controls needed exactly 16 games
+  each.
+- **Conclusion / status:** FROZEN, before any model load; the run stops here as instructed.
+  - **Next:** the user's separate scoring decision (stage 5; the teacher's narrow exception and Hard's read-only load;
+    its wrapper is built with that approval).
+  - **Held:** both model loads and scoring.
+  - The deployed Hard keeps running; everything is local; not pushed. See #264.

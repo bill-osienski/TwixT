@@ -1,0 +1,106 @@
+{
+ "cap_reached": false,
+ "cap_s": 1800,
+ "card": "docs/superpowers/2026-11-30-hard-context-sensitivity-probe-card.md",
+ "card_sha256": "d3450891a710107313650978df7b8b71d40bfbbac9c025520828a7567c78098a",
+ "code_head": "45e853769cc0826e9d74faa03f24afea6831c32d",
+ "counts": {
+  "distant": 200,
+  "local": 16,
+  "same": 16
+ },
+ "excluded": {
+  "development_items": 12,
+  "development_keys": 21,
+  "pilot_items": 60,
+  "pilot_keys": 110
+ },
+ "excluded_keys_sha256": "69e78bfda6fe0794df98d4831620d72cc6960a822249142480391e0a2412d29a",
+ "feasibility_outer_sha256": "522bd8eaf2bb1aedc737389857efd3e7158cec822858447f040e12340fb6756a",
+ "feasibility_record_sha256": "b85d2edc4131aca22746e73d8acc945d3b3ac4d9b768702f23557dfbf71f1f16",
+ "freeze_deadline_check_s": 49.238,
+ "items_sha256": "7ce64cd8f47e3952edb29668eafff0c3a9767571365864124900af8896cb4c37",
+ "namespace": "hard-context-sensitivity/20261130/sample",
+ "quota": {
+  "distant": 200,
+  "local": 16,
+  "same": 16
+ },
+ "schema": "hard-context-sensitivity-sample/1",
+ "scoring_code_sha256": {
+  "scripts/GPU/alphazero/hcs_analyse.py": "546c3bf1bacd15d3ba0abeb44aa72f1958e46dfe24f7b064e61c85564fc540a1",
+  "scripts/GPU/alphazero/hcs_probe.py": "885c865dcfceef849ec0bbd540244db8932579c7a94eeb50da39a58e48ab8acd",
+  "scripts/GPU/alphazero/hcs_teacher.py": "431174e5c7525e3b9b33fb9863a7867418ae7d88f06f2d132dfceeb50fe690e9",
+  "scripts/GPU/alphazero/htb_pilot.py": "6c707c3f399cff5539eaaf8849a16fce9b93e1aeedfed12c0bbf6986e107e423",
+  "scripts/GPU/alphazero/twixtbot_adapter.py": "f0f2dfdee202c9f33a0575315e248746d318599bd170405b0a785d7ded806a2c",
+  "server/inference.js": "f355a3f8e87ba91659ce48666c6d1f94d74f50426ae1420b8efbf764c8ab6983",
+  "server/mirror_inference.js": "8b830c4823b758aaf7fb18f99d07db9cfa27373edcef1033b8deb021315f149f",
+  "tests/hdd/hcs_check.mjs": "3c2da77043085514ab1b8555040763c029328d50dd6f7b26b102cc590e66fddb",
+  "tests/hdd/hcs_hard_score.mjs": "cbd9aa0fd7771c5734494e0cbcc8495777b219e2bced87144ef9e37e265b5feb",
+  "tests/hdd/hdd_verify.mjs": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+  "tests/hdd/hpc_verify.mjs": "13f95234302fcd30b80260a1df4ed6623b7c63fb315e4a9bad74bd9a12fce83c"
+ },
+ "status": "FROZEN",
+ "streams": {
+  "distant": {
+   "attempts": {
+    "no_far_cell": 139,
+    "ok": 200,
+    "window": 1046
+   },
+   "cap_reached": false,
+   "games_tried": 204,
+   "js_not_checked": 0,
+   "js_rejected": [],
+   "js_s": 0.543,
+   "outcomes": {
+    "accepted_py": 200,
+    "no_far_cell": 1,
+    "window": 3
+   },
+   "python_items": 200,
+   "python_s": 39.92,
+   "quota_met": true,
+   "stream": "distant",
+   "usable": 200
+  },
+  "local": {
+   "attempts": {
+    "ok": 16
+   },
+   "cap_reached": false,
+   "games_tried": 16,
+   "js_not_checked": 0,
+   "js_rejected": [],
+   "js_s": 0.059,
+   "outcomes": {
+    "accepted_py": 16
+   },
+   "python_items": 16,
+   "python_s": 2.8,
+   "quota_met": true,
+   "stream": "local",
+   "usable": 16
+  },
+  "same": {
+   "attempts": {
+    "no_far_cell": 1,
+    "ok": 16
+   },
+   "cap_reached": false,
+   "games_tried": 16,
+   "js_not_checked": 0,
+   "js_rejected": [],
+   "js_s": 0.066,
+   "outcomes": {
+    "accepted_py": 16
+   },
+   "python_items": 16,
+   "python_s": 3.376,
+   "quota_met": true,
+   "stream": "same",
+   "usable": 16
+  }
+ },
+ "wall_s": 49.254
+}
