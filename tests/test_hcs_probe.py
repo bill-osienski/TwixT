@@ -722,6 +722,7 @@ def test_THE_FEASIBILITY_WRAPPER_PINS_REVISION_1_ITS_GATE_AND_THE_TEN_MINUTE_CAP
                  '-m "$DRIVER" "$STAGE" \\'):
         assert kept in text, kept
     assert "HCS_SCORE_AUTHORIZED" not in text and "HCS_CONSTRUCT_AUTHORIZED" not in text
+    assert "build_tests_deadline_fix.txt" in text and "pytest exit 0" in text and "node exit 0" in text
 
 
 def test_THE_FEASIBILITY_WRAPPER_REFUSES_OUTSIDE_A_GATE_OPEN_LAUNCH_TREE_AND_LEAVES_THE_GATES_CLOSED():

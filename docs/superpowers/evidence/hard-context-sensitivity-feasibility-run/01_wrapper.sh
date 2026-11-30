@@ -112,10 +112,13 @@ git ls-files --error-unmatch "$PLAN_REL" > /dev/null 2>&1 || refuse "$PLAN_REL i
 # THE BUILD AND ITS TEST RECORD must be committed (the tree being clean, unchanged).
 for f in scripts/GPU/alphazero/hcs_probe.py scripts/GPU/alphazero/hpc_pairs.py tests/hdd/hcs_check.mjs \
          tests/hdd/hpc_verify.mjs tests/hdd/hdd_verify.mjs tests/test_hcs_probe.py tests/hdd/test_hcs.mjs \
-         docs/superpowers/evidence/hard-context-sensitivity-build-tests/build_tests.txt; do
+         docs/superpowers/evidence/hard-context-sensitivity-build-tests/build_tests_deadline_fix.txt; do
   git ls-files --error-unmatch "$f" > /dev/null 2>&1 || refuse "$f is not committed"
 done
-grep -q " passed" docs/superpowers/evidence/hard-context-sensitivity-build-tests/build_tests.txt || refuse "the build tests are not recorded as passed"
+# The test record after the deadline fix (ledger entry 100); build_tests.txt is the earlier record, kept unchanged.
+grep -q " passed" docs/superpowers/evidence/hard-context-sensitivity-build-tests/build_tests_deadline_fix.txt || refuse "the build tests are not recorded as passed"
+grep -q "pytest exit 0" docs/superpowers/evidence/hard-context-sensitivity-build-tests/build_tests_deadline_fix.txt || refuse "pytest did not exit 0"
+grep -q "node exit 0" docs/superpowers/evidence/hard-context-sensitivity-build-tests/build_tests_deadline_fix.txt || refuse "node --test did not exit 0"
 # THE LOCAL PRODUCT KEEPS RUNNING (card revision 1): it is not a refusal and is never stopped here; its
 # processes are recorded before the launch and after it (outer.json).
 PRODUCT_BEFORE=$(pgrep -f -- 'server/index\.js|scripts/startServer\.js' | sort -n | tr '\n' ' ')
