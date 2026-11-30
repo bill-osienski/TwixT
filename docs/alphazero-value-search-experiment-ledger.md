@@ -354,6 +354,7 @@ knob) is not a new hypothesis.
 > **Hard defence below-root trace: card DRAFTED, proposal only (decision note, 2026-11-29).** Card `docs/superpowers/2026-11-29-hard-defence-below-root-trace-card.md` (revision 0, `c3a0de6a…`). It extends the D2 tracer read-only with a `_selectChild` wrapper and logs selections at b, r and r's defender replies up to E. It covers the 36 T0 (20) / T1 (16) positions of entry 95, reported separately, at seed pair 0 and 200 simulations, and requires byte-equal replay of the committed measurement and D2 trace rows. Each losing selection gets a frozen category: EXPLORE / VALUE-FPU / VALUE-Q / TIE. The groups FIRST-PLAY / PRIOR / BREADTH are judged within each class. Stated in advance: every change it could point to is below the root, where #47, its FPU scope exception, #40-#45 and #57 have closed the lines. FIRST-PLAY or immediate-win PRIOR would justify only a request for one narrow exception; without the user's willingness to consider one, it leaves the next decision unchanged and should not be built. P about 110 s (from entry 94's 1.358 s per search); ceiling 1,800 s. Nothing built or loaded; awaiting review. See #250.
 > **Hard defence below-root trace: HELD; T1-B classification defect recorded (decision note, 2026-11-30).** The user held the card (`c3a0de6a…`); nothing was built. Defect: §4.3 gives VALUE-FPU only to an unvisited target, but T1-B's target v* is always visited, so T1-B-V was unreachable and the #57 widening would have been filed as BREADTH; the card's T1-B-V prediction was impossible. The user would consider one targeted below-root exception if a future diagnostic identifies a specific mechanism, but is not reopening first-play settings now. See #251.
 > **Hard one-move-loss check on the final choice: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-one-move-loss-check-card.md` (revision 0, `99c32f0d…`). After the unchanged 200-simulation search, at ply >= 20: keep c if it wins or is safe; if c loses at once, play an immediate win, else the first safe move in the search's own round order over the top 16, else (all 16 lose) the first safe move by root prior, else c (UNDEFENDABLE). Exact rules scan; no extra evaluation. Regression: 11 committed L1 misses (the 5 named ELIM + 6 with every defence below the cut), rule's moves tabulated model-free; fresh controls 160 (quiet / threat / own-win / undefendable), zero unwanted changes required; time bar non-firing p95 <= 20 ms, firing max <= 500 ms before any match. Needs a narrow #62 exception (final decision rule); optional benchmark firing count needs #232 permission. P about 250 s. Nothing built or loaded; awaiting review. See #252.
+> **Hard one-move-loss check: card APPROVED; narrow #62 exception and narrow #232 read recorded (decision note, 2026-11-30).** Card `99c32f0d…` approved as drafted. #62 exception: only the test-only, post-search check of §1 on the shipped 200-simulation search's choice; model and search fixed; P uses the recorded round-entry order (`lastRounds`, last round back); R uses the actual root priors captured from the search's own root with no extra evaluation. #232 read: only positions and the new Hard's recorded moves from its 600 benchmark games, outcome fields never loaded; report eligible moves, moves and games where the move would change, UNDEFENDABLE separately; a frequency estimate on those games only. Awaiting model-free build approval; below-root trace still held. See #253.
 
 ## Historical proposal check — programme now closed
 
@@ -2244,6 +2245,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 250. **The Hard defence below-root trace is drafted and not approved (2026-11-29, decision note).** In addition to #233-#249, do **not**: build, load, search or launch anything under it before the user approves that stage; edit the D2 tracer, driver, analyser or evidence to build it (the extension is a new file that imports the tracer); run any position outside the 36 T0/T1 positions, any seed but pair 0 or any budget but 200; accept a log from a search that does not reproduce its committed measurement row and re-derive its committed D2 trace row byte-equal; pool T0 and T1 into one rate; change the loss categories, sub-class order, mechanism groups, dominance thresholds, bootstrap seed or §5.3 table after any build, run or log is seen; read a loss category as a cause of the miss or VALUE-Q as a value-head finding; propose a first-play sweep, a general tactical search, a root allocation or budget change, or training from it; treat a FIRST-PLAY or PRIOR result as lifting #47, its FPU scope exception, #40-#45 or #57 (it can only support a request for one narrow exception, with its own card); attribute the root-level immediate-win check for the 5 L1 positions to this trace; or push.
 251. **The Hard defence below-root trace is HELD with a known classification defect (2026-11-30, decision note).** In addition to #233-#250, do **not**: build, load or run it as revision 0; build any revision whose T1-B category keys VALUE-FPU on the target v* (always visited) instead of on the chosen move, or whose analyser test does not reach every sub-class; cite revision 0's T1-B-V prediction or its §0 FIRST-PLAY route through T1-B; read the user's openness to one targeted below-root exception as an exception granted, or as reopening the first-play search settings (#40-#45, #47's FPU scope exception, #57 stay closed); or push.
 252. **The Hard one-move-loss check is drafted and not approved (2026-11-30, decision note).** In addition to #233-#251, do **not**: build, generate controls, load, search or launch anything under it before the user approves that stage and records the narrow #62 exception; change the rule's order (win kept, safe kept, immediate win, P by rounds, R by prior, UNDEFENDABLE), its ply scope, the regression table, the control classes or quotas, the unwanted-change rule or the time bar after any build, control or timing is seen; let the check consume a search-stream draw, call the network, or change the search, its constants, ranking, allocation or budget; read the benchmark's games (#232) without the user's explicit permission, or read, count or report their outcomes under it; propose a strength match before the §6 conditions hold, or size one from the controls' firing rate as if it were a game rate; edit `server/protocol_move.js` or deploy; or push.
+253. **The one-move-loss card is approved with a narrow #62 exception and a narrow #232 read (2026-11-30, decision note).** In addition to #233-#252, do **not**: build before the user approves the model-free build, or run live, play a match, deploy or push without each stage's own approval; extend the #62 exception beyond the test-only post-search check of card §1 (no change to the model, search, constants, ranking, allocation, budget or any other part of the final decision; no product file); order P by anything but the recorded round-entry order, or obtain R's priors by an extra network evaluation; load, read, print or aggregate any outcome field of the benchmark games (`result`, `hard_score`, `termination`, `tb_draw_flag_ply*`, per-move `value` / `prob` / `ms`, `wall_ms`) or any winner reached by replay; read the `prev` games; report the §5 count as a strength result, pool it, or use it to re-analyse #232; or merge UNDEFENDABLE into the would-change count.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -15595,3 +15597,49 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
 
   Any match needs its own card.
 - **Status:** drafted, returned for review. See #252.
+
+#### Decision note — Hard one-move-loss check: card APPROVED; narrow #62 exception and narrow #232 read recorded (2026-11-30, the user's approval)
+
+- **Approved:** the card `docs/superpowers/2026-11-30-hard-one-move-loss-check-card.md`, revision 0 (`99c32f0d…`), as
+  drafted. The next stage is the model-free build, which needs its own approval. A live run, a strength match,
+  deployment and push are each separate. The below-root trace stays HELD (#251). The deployed Hard
+  `627c8d774df838a8` is running.
+- **Narrow #62 exception (the user, 2026-11-30).**
+  - **Covers exactly:** the **test-only, post-search** one-move-loss check of card §1, applied to the choice of the
+    shipped 200-simulation `RootSequentialHalvingMCTS` at ply ≥ 20.
+  - **Fixed:** the model, the mirror-averaged inference, the search, its candidate count, `c_visit`, `c_scale`, the
+    (q + 1)/2 mapping, start ply, tie rules, ranking, allocation and budget.
+  - **Not covered:** any other change to the final decision rule, any product file (`server/protocol_move.js`
+    included), deployment, or a match.
+  - **The user's specifications:**
+    - **Top-16 fallback (P):** use the **recorded round-entry order**, which is `lastRounds` read from the last
+      round back to the first, each round in the order its survivors entered it. The final ranking is not
+      recomputed.
+    - **Root priors for R:** capture the **actual root priors** of the search's own root expansion, read from the
+      dedicated search instance after it returns, with **no extra network evaluation**. The build tests that the
+      number of `evaluate` calls equals the search's own.
+    - **Live regression:** card §2's table derived R from the committed M1 rows' shipped priors, a separate
+      measurement evaluation recorded with `shipped_check` true. The live run uses the captured root priors.
+      If they order the six REPLACED_R positions differently, the live regression reports that against the
+      table; the table is not edited.
+- **Narrow #232 read (the user, 2026-11-30)**, for card §5's model-free count only.
+  - **Input:** the 600 `new` games of the spent Hard-vs-teacher match
+    (`hard-teacher-bench-match/games/slot_*_new_*.json`, `model_id` `627c8d774df838a8`, checked per file).
+  - **Fields read:** `hard_colour`, `model_id`, `version`, `opening`, `moves`, and `per_move` `ply` / `mover` (to
+    confirm Hard's moves).
+  - **Never read:** `result`, `hard_score`, `termination`, `tb_draw_flag_ply*`, `wall_ms`, or the per-move `value`,
+    `prob` and `ms`. The reader loads only the listed fields. No winner, terminal state or score is printed,
+    stored or aggregated.
+  - **Eligible move:** a move of the new Hard at ply ≥ 20, replayed with the product's rules.
+  - **Reported:**
+    - the number of eligible moves and of games;
+    - the number of eligible moves, and of games with at least one, at which the check **would change the move**
+      (REPLACED_WIN, REPLACED_P-or-R: the recorded move loses at once and an immediate win or a safe move exists);
+    - **UNDEFENDABLE separately:** the recorded move loses at once and no move is safe.
+    - P and R are not recorded in the games, so the count says whether the move would change, not which move would
+      be played.
+  - **Status of the result:** a **frequency estimate on those recorded games only**. It is not a strength result,
+    not pooled with anything, and not a re-analysis of #232's outcome.
+  - **Timing:** it needs the rule's built code, so it runs only after the model-free build passes, as its own step.
+- **Not engaged:** #47, #40-#45 and #57 (nothing below the root or in first-play changes).
+- See #253.
