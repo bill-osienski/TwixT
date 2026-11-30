@@ -1,0 +1,55 @@
+{
+ "schema": "hard-oneloss-count/1",
+ "card": "docs/superpowers/2026-11-30-hard-one-move-loss-check-card.md (revision 0, §5)",
+ "reading": "frequency on the 600 recorded new-Hard benchmark games only; not a strength result; not pooled; not a re-analysis of #232",
+ "eligible": "moves of 627c8d774df838a8 at ply >= 20",
+ "fields_read": [
+  "hard_colour",
+  "model_id",
+  "version",
+  "opening",
+  "moves",
+  "per_move"
+ ],
+ "total": {
+  "games": 600,
+  "eligible": 11249,
+  "kept": 10726,
+  "replaceable": 16,
+  "UNDEFENDABLE": 507,
+  "games_with_change": 9,
+  "games_with_undefendable": 506
+ },
+ "by_hard_colour": {
+  "red": {
+   "games": 300,
+   "eligible": 8763,
+   "kept": 8533,
+   "replaceable": 16,
+   "UNDEFENDABLE": 214,
+   "games_with_change": 9,
+   "games_with_undefendable": 213
+  },
+  "black": {
+   "games": 300,
+   "eligible": 2486,
+   "kept": 2193,
+   "replaceable": 0,
+   "UNDEFENDABLE": 293,
+   "games_with_change": 0,
+   "games_with_undefendable": 293
+  }
+ },
+ "games_by_number_of_changes": {
+  "0": 591,
+  "1": 6,
+  "2": 1,
+  "3": 1,
+  "5": 1
+ },
+ "exhaustive_recheck": {
+  "not_kept": 100,
+  "kept": 100,
+  "disagreements": 0
+ }
+}

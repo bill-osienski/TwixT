@@ -1,0 +1,16 @@
+{
+ "schema": "hard-oneloss-count-record/1",
+ "status": "COMPLETED",
+ "count_sha256": "e122a1201b0a7b87c34d496a43e449c4c663c12ce2801040ea836d8cff3bb379",
+ "files": 600,
+ "files_list_sha256": "58f26b83aa58cce969d1f61eb9ccd3f6424d51cac6ddaa9e2d6141ee2fc59093",
+ "code_sha256": {
+  "tests/hdd/hdd_oneloss_count.mjs": "9c839ea8b131878a6232ca4b6880a2f4897879f04e08ec04af107277458c019b",
+  "tests/hdd/hdd_oneloss.mjs": "bf517ac5d70d0c772db45886b4e7889c52a5ee90380efcf4da14a925842a8e8e",
+  "tests/hdd/hdd_verify.mjs": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+  "server/gameLogic.js": "9bf61dd9d94cba10dfa403ee93d6d0593a557ce020f1c80775fb1ae80fc6f4ce"
+ },
+ "head": "597a7d44a94a6827cac0395dee8a722fcdb8a759",
+ "seconds": 168.47549562499998,
+ "node": "v24.22.0"
+}

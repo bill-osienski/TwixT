@@ -1,0 +1,17 @@
+# Hard one-move-loss §5 counter tests (synthetic records only) at 597a7d44a94a6827cac0395dee8a722fcdb8a759 (2026-11-30T16:28:12Z); node v24.22.0
+
+$ node --test tests/hdd/test_hdd_oneloss_count.mjs
+✔ project keeps only the approved fields; no decoy survives (65.962209ms)
+✔ classifyMove on known positions, the fast scan agreeing with the exhaustive scan (28974.495875ms)
+✔ synthetic records: the final move's class, every eligible move = the exhaustive classification, and the tally (296932.795708ms)
+✔ refusals: a prev or foreign record, a wrong opening, a mover that is not the side to move, an illegal move (196.887458ms)
+✔ the archive must hold exactly 600 new-Hard files (a 599-file tree is refused; names only) (30.60075ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 326289.180917
+exit 0
