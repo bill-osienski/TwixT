@@ -913,6 +913,58 @@ def test_THE_CONSTRUCTION_WRAPPER_REFUSES_OUTSIDE_A_GATE_OPEN_LAUNCH_TREE_AND_WR
     assert sorted(x.name for x in CONSTRUCT_WRAPPER.parent.iterdir()) == listing
 
 
+SCORE_WRAPPER = ROOT / "docs/superpowers/evidence/hard-context-sensitivity-score-run/01_wrapper.sh"
+
+
+def test_THE_SCORING_WRAPPER_PINS_THE_FROZEN_SAMPLE_CODE_MODELS_RUNTIMES_AND_THE_15_MINUTE_CAP():
+    text = SCORE_WRAPPER.read_text()
+    assert subprocess.run(["bash", "-n", str(SCORE_WRAPPER)]).returncode == 0 and SCORE_WRAPPER.stat().st_mode & 0o111
+    sha = lambda rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+    rec = json.loads((ROOT / Q.SAMPLE_REL / "record.json").read_text())
+    man = json.loads((ROOT / "models/627c8d774df838a8/manifest.json").read_text())
+    for line in (f"PLAN_SHA256={sha(Q.CARD)}\n", "GATE=HCS_SCORE_AUTHORIZED\n", f"GATE_REL={Q.GATE_REL}\n",
+                 "DRIVER=scripts.GPU.alphazero.hcs_probe\n", "STAGE=score\n", "TERM_S=890\n", "KILL_S=900\n",
+                 "GRACE_S=10\n", f"RUN_REL={Q.SCORE_REL}\n", f"SAMPLE_REL={Q.SAMPLE_REL}\n",
+                 f"SAMPLE_RECORD_SHA256={sha(Q.SAMPLE_REL + '/record.json')}\n",
+                 f"ITEMS_SHA256={rec['items_sha256']}\n", f"ITEMS_SHA256={sha(Q.SAMPLE_REL + '/items.json')}\n",
+                 f"CONSTRUCT_OUTER_SHA256={sha('docs/superpowers/evidence/hard-context-sensitivity-construct-run/outer.json')}\n",
+                 f"MODEL_DIR_REL=models/{Q.HARD_MODEL_ID}\n",
+                 f"MANIFEST_SHA256={sha('models/627c8d774df838a8/manifest.json')}\n",
+                 f"GRAPH_SHA256={man['graph']['sha256']}\n", f"DATA_SHA256={man['external_data']['sha256']}\n",
+                 f"TEACHER_COMMIT={P.TEACHER['commit']}\n", f"TEACHER_WEIGHTS_SHA256={P.TEACHER['weights_sha256']}\n",
+                 f"TEACHER_SAVED_MODEL_SHA256={P.TEACHER['saved_model_sha256']}\n",
+                 f"TEACHER_INDEX_SHA256={P.TEACHER['variables_index_sha256']}\n"):
+        assert line in text, line
+    assert man["graph"]["sha256"].startswith("3beaeed1") and man["external_data"]["sha256"].startswith("cf78b17f")
+    assert Q.SCORE_TIMEOUTS["lockstep"] < 890
+    for kept in ("idle_gate wait", "background_compute check", "UnrealEditor", "SUPERVISOR=", "outer.json", "restore()",
+                 '-m "$DRIVER" "$STAGE"', '--teacher-python "$TPY" --clone-root "$CLONE" --model-dir "$W/$MODEL_DIR_REL"',
+                 '"$W/node_modules/onnxruntime-node/package.json"', '"$ORT_V" = "1.23.2"', "test_ort_shutdown.js",
+                 '"3.13.15 2.21.0 2.5.2"', "tests/hcs_teacher_venv_check.py", "teacher-venv preflight exit 0",
+                 "assert len(code) == 11", "2 * 2 * len(items) == 928", '"gate_restored": true',
+                 "build_tests_score.txt", "pytest exit 0", "node exit 0"):
+        assert kept in text, kept
+    assert "HCS_CONSTRUCT_AUTHORIZED" not in text and "HCS_FEASIBILITY_AUTHORIZED" not in text
+    assert "pkill" not in text and "lsof" not in text                      # the product is recorded, never stopped
+    assert all("pgrep" in ln for ln in text.splitlines() if "server/index" in ln)
+
+
+def test_THE_SCORING_WRAPPER_REFUSES_OUTSIDE_A_GATE_OPEN_LAUNCH_TREE_AND_WRITES_NOTHING():
+    before, snap = (ROOT / Q.GATE_REL).read_text(), _evidence_snapshot()
+    listing = sorted(x.name for x in SCORE_WRAPPER.parent.iterdir())
+    p = subprocess.run(["bash", str(SCORE_WRAPPER)], capture_output=True, text=True, cwd=ROOT, timeout=60)
+    assert p.returncode != 0 and "REFUSED" in p.stderr
+    assert (ROOT / Q.GATE_REL).read_text() == before and _evidence_snapshot() == snap
+    assert sorted(x.name for x in SCORE_WRAPPER.parent.iterdir()) == listing
+
+
+def test_THE_FROZEN_SCORING_CODE_IS_UNCHANGED_SINCE_THE_FREEZE():
+    rec = json.loads((ROOT / Q.SAMPLE_REL / "record.json").read_text())
+    assert len(rec["scoring_code_sha256"]) == 11 and set(rec["scoring_code_sha256"]) == set(Q.SCORING_CODE)
+    for rel, h in rec["scoring_code_sha256"].items():
+        assert hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() == h, rel
+
+
 def test_THE_JS_SUITE_PASSES():
     p = subprocess.run(["node", "--test", "tests/hdd/test_hcs.mjs"], capture_output=True, text=True, cwd=ROOT,
                        timeout=300)
