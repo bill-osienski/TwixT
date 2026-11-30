@@ -62,6 +62,7 @@ QUOTA = {"distant": 200, "same": 16, "local": 16}
 GAME_CAP = 2000                               # per stream, construction
 FEAS_GAMES = {"distant": 40, "same": 10, "local": 10}
 FEAS_CAP_S = 600
+JS_BATCH_S = 600                              # a JS batch's own timeout when no deadline applies (construction)
 FEAS_MIN_YIELD = 0.25                         # distant usable items per game
 FEAS_MAX_PROJECTED_S = 1800
 MAX_DISTANT_LOCKSTEP_DROPS = 4                # more than 2% of 200 dropped at lockstep: VOID
@@ -220,7 +221,8 @@ def build_item(stream: str, g: int, ns: str = NS, seen: frozenset = frozenset(),
 
 def js_check(items: Sequence[Mapping[str, Any]], node: str = "node", root: pathlib.Path = ROOT,
              timeout: float = 600) -> Dict[str, Any]:
-    """tests/hdd/hcs_check.mjs on a batch: product rules and encoder; {"results": [...], "seconds": wall incl. start}."""
+    """tests/hdd/hcs_check.mjs on a batch: product rules and encoder; {"results": [...], "seconds": wall incl. start}.
+    `timeout` is the caller's remaining budget; subprocess.TimeoutExpired propagates (the caller records the cap)."""
     t0 = time.monotonic()
     if not items:
         return {"results": [], "seconds": 0.0}
@@ -241,9 +243,14 @@ def js_check(items: Sequence[Mapping[str, Any]], node: str = "node", root: pathl
 
 def run_stream(stream: str, games: Optional[int], quota: Optional[int], ns: str, seen: set,
                deadline: float = float("inf"), js: Callable[..., Dict[str, Any]] = js_check,
-               build: Callable[..., Tuple] = build_item, game_cap: int = GAME_CAP) -> Dict[str, Any]:
+               build: Callable[..., Tuple] = build_item, game_cap: int = GAME_CAP,
+               clock: Callable[[], float] = time.monotonic) -> Dict[str, Any]:
     """Feasibility (`games` tried, every Python item JS-checked) or construction (games in index order until exactly
-    `quota` items pass the JS check; a JS rejection is dropped, counted and replaced by later games)."""
+    `quota` items pass the JS check; a JS rejection is dropped, counted and replaced by later games).
+
+    The deadline binds the JS checks too: a batch gets only the remaining budget as its timeout, no batch starts once the
+    budget is spent, and a batch that times out or finishes after the deadline sets `cap_reached` (feasibility build
+    fix, ledger entry 100)."""
     outcomes: collections.Counter = collections.Counter()
     attempts: collections.Counter = collections.Counter()
     accepted: List[Dict[str, Any]] = []
@@ -251,16 +258,17 @@ def run_stream(stream: str, games: Optional[int], quota: Optional[int], ns: str,
     py_s = js_s = 0.0
     g = 0
     cap_reached = False
+    js_not_checked = 0
     while True:
         pending: List[Dict[str, Any]] = []
         target = None if quota is None else quota - len(accepted)
         while (g < (games if games is not None else game_cap)) and (target is None or len(pending) < target):
-            if time.monotonic() > deadline:
+            if clock() > deadline:
                 cap_reached = True
                 break
-            t0 = time.monotonic()
+            t0 = clock()
             item, outcome, att = build(stream, g, ns, frozenset(seen))
-            py_s += time.monotonic() - t0
+            py_s += clock() - t0
             outcomes[outcome] += 1
             attempts.update(att)
             if item is not None:
@@ -268,8 +276,22 @@ def run_stream(stream: str, games: Optional[int], quota: Optional[int], ns: str,
                 pending.append(item)
             g += 1
         if pending:
-            r = js(pending)
-            js_s += r["seconds"]
+            remaining = deadline - clock()
+            if remaining <= 0:
+                cap_reached = True
+                js_not_checked += len(pending)
+                break
+            t0 = clock()
+            try:
+                r = js(pending, timeout=remaining if remaining != float("inf") else JS_BATCH_S)
+            except subprocess.TimeoutExpired:
+                js_s += clock() - t0
+                cap_reached = True
+                js_not_checked += len(pending)
+                break
+            js_s += clock() - t0
+            if clock() > deadline:
+                cap_reached = True
             for it, res in zip(pending, r["results"]):
                 if res.get("ok"):
                     accepted.append({**it, "js": res})
@@ -279,8 +301,10 @@ def run_stream(stream: str, games: Optional[int], quota: Optional[int], ns: str,
         if quota is None or len(accepted) >= quota or done_games or cap_reached:
             break
     return {"stream": stream, "games_tried": g, "outcomes": dict(outcomes), "attempts": dict(attempts),
-            "python_items": len(accepted) + len(js_rejected), "js_rejected": js_rejected, "items": accepted,
+            "python_items": len(accepted) + len(js_rejected) + js_not_checked, "js_rejected": js_rejected,
+            "items": accepted,
             "usable": len(accepted), "python_s": round(py_s, 3), "js_s": round(js_s, 3), "cap_reached": cap_reached,
+            "js_not_checked": js_not_checked,
             "quota_met": quota is not None and len(accepted) == quota}
 
 
@@ -367,24 +391,29 @@ def _card(root: pathlib.Path) -> Dict[str, str]:
 
 def run_feasibility(root: pathlib.Path = ROOT, ns: str = NS, js: Callable[..., Dict[str, Any]] = js_check,
                     build: Callable[..., Tuple] = build_item, cap_s: float = FEAS_CAP_S,
-                    games: Mapping[str, int] = FEAS_GAMES) -> Dict[str, Any]:
+                    games: Mapping[str, int] = FEAS_GAMES,
+                    clock: Callable[[], float] = time.monotonic) -> Dict[str, Any]:
     if not gate_open("feasibility", root):
         raise Refused(f"{GATES['feasibility']} is closed")
     out = root / FEAS_REL
     if out.exists():
         raise Refused(f"{FEAS_REL} exists (one-shot)")
-    t0 = time.monotonic()
+    t0 = clock()
     deadline = t0 + cap_s
     fns = f"{ns}/feasibility"
     seen: set = set()
-    streams = {s: run_stream(s, games[s], None, fns, seen, deadline, js, build) for s in STREAMS}
+    streams = {s: run_stream(s, games[s], None, fns, seen, deadline, js, build, clock=clock) for s in STREAMS}
     cap = any(r["cap_reached"] for r in streams.values())
+    deadline_checked_at = clock()
+    if deadline_checked_at > deadline:      # checked again before the verdict: nothing that ends late is FEASIBLE
+        cap = True
     priced = price(streams, cap)
     out.mkdir(parents=True)
     items_raw = _write_new(out / "pilot_items.json", {"note": "FEASIBILITY PILOT ONLY: never scored or frozen",
                                                       "items": [it for s in STREAMS for it in streams[s]["items"]]})
     rec = {"schema": "hard-context-sensitivity-feasibility/1", **_card(root), "code_head": _head(root),
-           "namespace": fns, "games": dict(games), "cap_s": cap_s, "wall_s": round(time.monotonic() - t0, 3),
+           "namespace": fns, "games": dict(games), "cap_s": cap_s, "wall_s": round(clock() - t0, 3),
+           "verdict_deadline_check_s": round(deadline_checked_at - t0, 3), "cap_reached": cap,
            "streams": {s: {k: v for k, v in r.items() if k != "items"} for s, r in streams.items()},
            "pilot_items_sha256": hashlib.sha256(items_raw).hexdigest(), **priced}
     _write_new(out / "record.json", rec)

@@ -173,7 +173,7 @@ def test_REAL_ITEMS_MEET_THEIR_DEFINITION_AND_THE_JS_CHECK(stream):
 def test_CONSTRUCTION_FREEZES_EXACTLY_THE_QUOTA_AND_REPLACES_JS_REJECTIONS():
     calls = []
 
-    def js(items):
+    def js(items, timeout=None):
         calls.append([i["id"] for i in items])
         return {"results": [{"id": i["id"], "ok": not (i["game"] == 0)} for i in items], "seconds": 0.01}
 
@@ -229,6 +229,96 @@ def test_LOW_YIELD_A_LONG_PROJECTION_OR_THE_CAP_STOP_IT():
     assert Q.price({"distant": _stream(40, 30, 28, 20.0, 8.0), **ok_ctrl}, True)["verdict"] == "STOP_INFEASIBLE"
     p = Q.price({"distant": _stream(40, 0, 0, 20.0, 0.0), **ok_ctrl}, False)
     assert p["verdict"] == "STOP_INFEASIBLE" and not p["projection_established"]
+
+
+class _Clock:
+    """A fake monotonic clock: only the fakes below move it."""
+
+    def __init__(self):
+        self.t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+
+def _fake_build(clock, per_game=1.0):
+    def build(stream, g, ns, seen):
+        clock.t += per_game
+        return {"id": f"{stream}/{g:04d}", "stream": stream, "game": g, "keys": [f"{ns}/{stream}/{g}"]}, "accepted_py", {}
+    return build
+
+
+def _fake_js(clock, cost=lambda items: 0.5, timeouts=None):
+    def js(items, timeout=None):
+        if timeouts is not None:
+            timeouts.append(timeout)
+        clock.t += cost(items)
+        return {"results": [{"id": i["id"], "ok": True} for i in items], "seconds": 0.0}
+    return js
+
+
+FIXED = {"distant": 40, "same": 10, "local": 10}
+
+
+def test_FAKE_CLOCK_WITHIN_THE_BUDGET_THE_FIXED_PILOT_IS_FEASIBLE_AND_EACH_JS_BATCH_GETS_THE_REMAINING_BUDGET(tmp_path):
+    """The control for the regression below: 60 games at 1 s and three JS batches at 0.5 s end at 61.5 s of 600."""
+    clock, timeouts = _Clock(), []
+    rec = Q.run_feasibility(root=_tmp_root(tmp_path, "feasibility"), ns=DEV_NS, games=FIXED, clock=clock,
+                            build=_fake_build(clock), js=_fake_js(clock, timeouts=timeouts))
+    assert rec["verdict"] == "FEASIBLE" and not rec["cap_reached"]
+    assert timeouts == [600 - 40, 600 - 40.5 - 10, 600 - 51 - 10]       # the remaining budget, not a fixed timeout
+    assert rec["by_stream"]["distant"]["js_s"] == 0.5 and rec["wall_s"] == 61.5
+
+
+def test_FAKE_CLOCK_A_FINAL_JS_BATCH_CROSSING_THE_DEADLINE_CANNOT_PRODUCE_FEASIBLE(tmp_path):
+    """Regression (feasibility fix): every game is tried and every item passes, but the last (local) JS batch ends past
+    600 s. The stream and the re-check before the verdict both see it; the verdict is STOP_INFEASIBLE, not FEASIBLE."""
+    clock = _Clock()
+    cost = lambda items: 600.0 if items[0]["stream"] == "local" else 0.5
+    rec = Q.run_feasibility(root=_tmp_root(tmp_path, "feasibility"), ns=DEV_NS, games=FIXED, clock=clock,
+                            build=_fake_build(clock), js=_fake_js(clock, cost=cost))
+    assert rec["verdict"] == "STOP_INFEASIBLE" and rec["cap_reached"]
+    assert rec["streams"]["local"]["cap_reached"] and rec["by_stream"]["local"]["usable"] == 10
+    assert any("cap was reached" in r for r in rec["reasons"])
+    assert json.loads((tmp_path / Q.FEAS_REL / "record.json").read_text())["verdict"] == "STOP_INFEASIBLE"
+
+
+def test_FAKE_CLOCK_THE_DEADLINE_IS_CHECKED_AGAIN_BEFORE_THE_VERDICT(tmp_path, monkeypatch):
+    """Even if every stream reported in time, a clock past the deadline at verdict time stops it."""
+    clock = _Clock()
+    real = Q.run_stream
+
+    def late(*a, **k):
+        r = real(*a, **k)
+        if a[0] == "local":
+            clock.t += 10_000
+            r["cap_reached"] = False               # a stream that failed to notice: the re-check must still catch it
+        return r
+    monkeypatch.setattr(Q, "run_stream", late)
+    rec = Q.run_feasibility(root=_tmp_root(tmp_path, "feasibility"), ns=DEV_NS, games=FIXED, clock=clock,
+                            build=_fake_build(clock), js=_fake_js(clock))
+    assert rec["verdict"] == "STOP_INFEASIBLE" and rec["cap_reached"] and rec["verdict_deadline_check_s"] > 600
+
+
+def test_FAKE_CLOCK_NO_JS_BATCH_STARTS_AFTER_THE_BUDGET_AND_A_JS_TIMEOUT_STOPS_IT(tmp_path):
+    clock, calls = _Clock(), []
+
+    def js(items, timeout=None):
+        calls.append(items[0]["stream"])
+        return {"results": [{"id": i["id"], "ok": True} for i in items], "seconds": 0.0}
+    rec = Q.run_feasibility(root=_tmp_root(tmp_path / "a", "feasibility"), ns=DEV_NS, games=FIXED, clock=clock,
+                            build=_fake_build(clock, per_game=15.0), js=js)
+    assert rec["verdict"] == "STOP_INFEASIBLE" and calls == []             # 40 games x 15 s spend the budget first
+    assert rec["streams"]["distant"]["js_not_checked"] == 40 and rec["by_stream"]["distant"]["usable"] == 0
+
+    clock = _Clock()
+
+    def js_timeout(items, timeout=None):
+        clock.t += timeout
+        raise subprocess.TimeoutExpired("node", timeout)
+    rec = Q.run_feasibility(root=_tmp_root(tmp_path / "b", "feasibility"), ns=DEV_NS, games=FIXED, clock=clock,
+                            build=_fake_build(clock), js=js_timeout)
+    assert rec["verdict"] == "STOP_INFEASIBLE" and rec["streams"]["distant"]["js_not_checked"] == 40
 
 
 def _tmp_root(tmp_path, open_stage=None):
