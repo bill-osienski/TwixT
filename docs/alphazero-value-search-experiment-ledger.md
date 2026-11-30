@@ -16580,3 +16580,9 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   - The narrow #52/#195 exception is spent. All `HCS_*` gates are closed in hdef; the gate-open commits `d4ca4224`,
     `45e85376` and `4a15440e` stay in their launch trees, unmerged.
   - The deployed Hard keeps running; everything is local; not pushed. See #265.
+- **Dated note (2026-11-30, after the entry-102 commit `04d3cdca`):** with the score evidence now committed,
+  `tests/test_hcs_probe.py` gives 56 passed and 1 failed. `test_ALL_THREE_GATES_ARE_CLOSED_AND_EVERY_ENTRY_REFUSES`
+  still asserts that `hard-context-sensitivity-score/` does not exist, a pre-scoring state. The failure is by design
+  and the test is left unchanged, like F1's (#260). The record at `e430606f` (57 passed) stands. "Why it was
+  plausible" above cites the teacher being stronger: entry 65, where shipped Hard scored 0.118 against the teacher
+  (TRAILS).
