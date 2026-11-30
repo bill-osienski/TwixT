@@ -360,6 +360,7 @@ knob) is not a new hypothesis.
 > **Hard one-move-loss check: CLOSED as a strength experiment; live run declined (decision note, 2026-11-30).** The user closed it because the check would rarely intervene (16 of 11,249 moves, 9 of 600 games) and never did as Black in the recorded games (0 of 2,486 moves, 300 games). The rule works as specified (entry 96); move time is unmeasured; no strength result either way. Prototype, build and test evidence, and the firing count are preserved; the gate stays closed; the #62 exception is spent. See #256.
 > **Hard policy whole-board context: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-policy-context-card.md` (revision 0, `6ebe3dff…`). Both arms start from the deployed Hard (H-MX challenger) with the encoder, value head and shipped policy head frozen. They add zero-initialised residual policy terms of matched size (L: local features, 17,689 parameters; G: the same plus a 4×4 whole-board summary, 17,673), trained identically on H-MX's cached labels for 7,500 updates. Feasibility first: model-free flip pairs (one far defender peg moved between breaker cells at distance ≥ 14, all encoded planes identical within ±13 of both candidates, verified defence flips), with an early stop (pilot < 8 pairs, or < 48 at 6 h: STOP_INFEASIBLE, no model load). #66 separation: L's preference cannot change across a pair. DISTANT_GAIN needs a sign test on G's discordant pairs; RETAINED needs controls hit@16 within −0.05; only both earn a match card. Needs #66, #177/#205 reuse, #87/#165 decisions. Nothing built or loaded. See #257.
 > **Hard policy whole-board context: card REVISED to revision 1 after the user's review, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-policy-context-card.md` (revision 1, `d163237c…`). Arms now identical except one mask: same width 64, shapes, 17,673 parameters and initial weights; G's 128-number input is the whole-board 4×4 block summary, L's the candidate's own cell only. #66 is a pre-fit check on the actual frozen features: L's bound checked bitwise; a closed-form construction shows G separates and reverses each pair (≤ 0.01 vs ≥ 0.693 nats per position). Teacher-label evidence stated separately (optional teacher check on pilot pairs; prequential loss during the fit). Correction: the hard limit holds for raw logits only; separately normalised mirror softmaxes can flip the shipped order, so SHIPPED_GAIN (paired McNemar vs L and deployed) is now also required for a match card. Reuse training-only (no S reproduction, no validation scoring); evaluation unit = source game, one pair per template. Feasibility step about 1.5 h priced before any 6 h generation request. P(match card) about 0.04. Nothing built or loaded. See #258.
+> **Hard policy whole-board context: F1 tooling and one F1 pilot APPROVED; card revision 2; model-free build committed, gate closed (decision note, 2026-11-30).** Card revision 2 (`f7f2623c…`): F2's constructed weights differ by pair and orientation; the pre-update batch loss is a training-stream diagnostic, not held-out; the teacher check is a screen on the pilot pairs (TEACHER_SCREEN); F1 build decisions recorded (§3.2.1). Build: `scripts/GPU/alphazero/hpc_pairs.py`, independent JS verifier `tests/hdd/hpc_verify.mjs`, closed gate, wrapper (1 h cap; safety ceiling TERM 4490 s). Disclosed: a development run on frozen diagnostic sources produced no candidate (local refutations). Six-hour generation, model loads, label reuse, fitting and push held. See #259.
 
 ## Historical proposal check — programme now closed
 
@@ -2256,6 +2257,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 256. **The one-move-loss check is CLOSED as a strength experiment; the live run was declined (2026-11-30, decision note).** In addition to #233-#255, do **not**: open `HARD_ONELOSS_RUN_AUTHORIZED`, launch the live run, load a model or play a match under this card; reopen the line as a strength test by re-counting, re-cutting or extending the firing count, or by moving to other opponents or recorded games, without a new card and the user's approval; treat the narrow #62 exception (#253) as still covering anything; claim a move time or any strength effect (neither was measured); delete or edit the preserved prototype, build and test evidence or the count; wire the check into `server/protocol_move.js` or deploy it; or push.
 257. **The Hard policy whole-board context card is drafted and not approved (2026-11-30, decision note).** In addition to #233-#256, do **not**: build, generate games or pairs, load a model, train or play under it before the user approves that stage and decides #66, the #177/#205 label reuse and #87/#165; change the arms (sizes, inputs, zero-init, frozen parts), the labels, batch order, optimiser, update count, the pair definition, the window radius, the early-stop thresholds (8 pilot pairs, 48 at 6 h), the controls' quotas, the DISTANT_GAIN or RETAINED rules, the bootstrap seed or the outcome table after any pair, control, fit or evaluation result is seen; score the H-TB or H-OP validation sets (#210), use H-OP's left-out positions (#205) or relabel anything; load the teacher; treat STOP_INFEASIBLE or no DISTANT_GAIN as showing that whole-board context does not matter, or DISTANT_GAIN as a strength result; export, deploy or match either arm without its own card; or push.
 258. **The Hard policy whole-board context card is revised (revision 1) and not approved (2026-11-30, decision note).** In addition to #233-#257, which still apply except where this item replaces them, do **not**: build, generate games or pairs, load the challenger or the teacher, read the cached labels, train or play under it before the user approves that stage and decides #66, the training-only #177/#205 reuse, #87/#165 and the optional #52/#195 teacher exception; give the arms different widths, shapes, initial tensors or anything but the mask; cite revision 0's claim that the shipped mirror-averaged policy cannot change its preference across a pair (false: only raw logits are bound), or decide a match on raw rankings alone without SHIPPED_GAIN; score the H-TB or H-OP validation sets, run H-MX's S reproduction or M1-M6 screens, or reuse the labels for anything but §2's checks and the two fits; evaluate pilot pairs, take more than one pair or control per game or more than one pair per template; request or run the 6 h generation before F1 and F2 pass (and F3, if granted); change the masks, the construction, its thresholds (|δ| ≥ 1e-3, ≤ 0.01 nats), the TEACHER_SIGNAL rule, the DISTANT_GAIN, SHIPPED_GAIN or RETAINED rules, the seeds or the outcome table after any pair, check, fit or evaluation result is seen; treat the per-pair construction as showing that training will find the reversal, the prequential result as showing the distant-defence mechanism, or any result here as a strength result; export, deploy or match either arm without its own card; or push.
+259. **The Hard policy whole-board context F1 tooling is built and one F1 pilot is approved (2026-11-30, decision note).** In addition to #233-#258, do **not**: run the pilot more than once, retry it, extend its 3,600 s cap or its 600 s drain, or change the namespace, the (a, b) rule, the region separation, the breaker and peg caps, the filters, the JS caps, the prefix rule or the 8-pair threshold after any pilot output is seen; count a pair that the JS verifier did not pass (replay, distance, both-orientation windows on the product encoder, no defender immediate win, both certificates replayed) or whose A verdict the JS search refuted; evaluate, load a model on, or reuse pilot pairs in any later evaluation; read the cached labels, load the challenger or the teacher, run the six-hour generation or fit anything without separate approval; treat the pre-update batch loss as held-out evidence, or a teacher screen pass as evidence about the training labels; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -15976,3 +15978,56 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   - the challenger is read-only (#214).
 - **Status:** revision 1 returned for review. Nothing built, generated, loaded or trained; the deployed Hard is
   running; not pushed. See #258.
+
+#### Decision note — Hard policy whole-board context: F1 tooling and one F1 pilot APPROVED; card revision 2; model-free build (2026-11-30, the user's approval)
+
+- **Approved (the user's words, summarised):** the model-free tooling needed for F1 and, once its tests pass, one
+  model-free F1 pilot at the frozen one-hour cap, focused on whether the targeted constructor yields at least eight
+  independently verified flip pairs. Report accepted pairs, rejection counts by step, and time in construction and
+  verification. Preserve the pilot evidence; keep those pairs out of the final evaluation. Fewer than eight: record
+  STOP_INFEASIBLE and stop. Held: the six-hour generation, challenger and teacher loads, cached-label reuse, fitting
+  and push. The deployed Hard keeps running.
+- **Card revision 2** (`docs/superpowers/2026-11-30-hard-policy-context-card.md`, sha256 `f7f2623c…`; revision 1 was
+  `d163237c…`). The user's three framing points, made before F2 tooling is frozen; no threshold, rule or quota
+  changed:
+  1. F2's constructed weights **differ by pair and by orientation**; no single weight set is claimed (§4.2).
+  2. The pre-update batch loss is a **training-stream diagnostic**, not held-out evidence: the frozen encoder saw
+     those rows during H-MX. Revision 1's "held-out" wording (§4.3) is withdrawn.
+  3. The optional teacher check is **a screen on the pilot pairs** (TEACHER_SCREEN / STOP_TEACHER_SCREEN); passing it
+     says nothing about the cached labels.
+  - **§3.2.1 records the F1 build decisions** revision 1 left open: the pilot namespace and colour order; L2 and L3
+    sources by the diagnostic's scan and band (ply 21-560); the single (a, b) per source (refuted replies whose
+    certificate reaches ≥ 14 from the reply, ranked by distance to the nearest A move; the first pair whose far
+    lines are in different regions, Chebyshev > 4 apart, with disjoint breakers and a far defender peg); verdicts
+    cheapest first (a stale source certificate must fail; L by the source certificate or the solver; A by the
+    solver, node cap 200,000); the Python encoder for the cheap window filter; "verified" = every Python filter plus
+    the independent JS verifier (replay with one differing defender index, distance, both-orientation windows on
+    the product's encoder, no defender immediate win, both certificates replayed); the JS search re-derives each A
+    verdict with a 120 s cap (a refutation rejects, a timeout is flagged); the completed-prefix rule; dedup by key
+    and template.
+- **Build:**
+  - `scripts/GPU/alphazero/hpc_pairs.py`: games, sources, (a, b), breakers, filters, verdicts, the JS call, the
+    template key, the deadline driver, the prefix and dedup selection, create-only evidence.
+  - `tests/hdd/hpc_verify.mjs`: the independent JS verifier on `server/gameLogic.js` and `server/mirror_inference.js`,
+    reusing the diagnostic's JS search and certificate replay (`tests/hdd/hdd_verify.mjs`, unchanged).
+  - `scripts/GPU/alphazero/hpc_pilot_authorization.py`: the gate, `HPC_PILOT_AUTHORIZED = False`.
+  - `docs/superpowers/evidence/hard-policy-context-pilot-run/01_wrapper.sh`: adapted from the one-move-loss wrapper
+    (idle gate, BOINC check, Unreal refusal, one-line gate-open commit, product kept running and recorded,
+    process-group supervisor, `outer.json`, gate restore; no ONNX Runtime checks, no model). The driver stops
+    starting games at 3,600 s and discards in-flight work; the ceiling TERM 4,490 s / KILL 4,500 s is a safety net.
+  - `tests/test_hpc_pairs.py`: 18 tests (seeds and colour order; determinism; certificate replay against the
+    solver; the (a, b) rule on a hand-built source; window edge and template symmetry; Python and JS agreeing on
+    windows, distance and certificates on edited real positions; JS refusing two-index and attacker-index edits;
+    JS A verdicts; a false survival claim reaching the real JS verifier and being contradicted; every candidate
+    stopping at exactly one step; the prefix and dedup rules; the deadline driver; the closed gate; a fake pilot
+    writing its record once; the wrapper's pins and refusal).
+- **Measured while building (disclosed):**
+  - the diagnostic's JS search is far slower than the Python solver on A verdicts at L3 (one reply over 5 minutes
+    in JS, 1.8 s in Python), hence the 120 s cap and the flag;
+  - a development run of the constructor on frozen diagnostic sources (the first 12 L3 and up to 8 L2) produced no
+    candidate: their refutations are short and local, and replies refuted from far away share one line. No
+    parameter was changed because of it; the source-level rejection count was split to show where sources fail.
+- **Prediction on record** (before the pilot; low confidence): revision 1 put P(F1 ≥ 8 pairs) at about 0.45. Given
+  the development check above, made before the pilot, I now put it at about 0.10, and expect sources to stop
+  mostly at "no far lines in separate regions".
+- **Status:** built and tested, gate closed; the pilot is next, once. See #259.

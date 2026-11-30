@@ -1,9 +1,21 @@
-# DOES WHOLE-BOARD CONTEXT IMPROVE HARD'S MOVE POLICY? — CARD (draft, revision 1)
+# DOES WHOLE-BOARD CONTEXT IMPROVE HARD'S MOVE POLICY? — CARD (draft, revision 2)
 
-**Written 2026-11-30; revision 1 the same day, after the user's review of revision 0 (`6ebe3dff…`). PROPOSAL ONLY:
-nothing is built, generated, loaded, trained or played under this card.** The deployed Hard (`627c8d774df838a8`,
-protocol; pids 16291/16299) keeps running. The build, generation, label reuse, model loads, training, games and push
-are held. Each stage in §9 needs its own approval.
+**Written 2026-11-30; revision 1 the same day, after the user's review of revision 0 (`6ebe3dff…`); revision 2 the
+same day, with the user's approval of the F1 tooling and one F1 pilot (revision 1 was `d163237c…`).** Only the F1
+tooling and one model-free F1 pilot are approved. The six-hour generation, challenger and teacher loads, cached-label
+reuse, fitting, games and push are held. The deployed Hard (`627c8d774df838a8`, protocol; pids 16291/16299) keeps
+running. Each stage in §9 needs its own approval.
+
+**Changes in revision 2** (the user's F1 approval; no threshold, rule or quota changed):
+
+1. **F2's constructed weights differ by pair and by orientation** (§4.2). Each pair, in each orientation, gets its
+   own construction; no single weight set is claimed for several pairs or for both orientations.
+2. **The pre-update batch loss is a training-stream diagnostic** (§2, §4.3, §5.2, §6). It is not held-out evidence:
+   the frozen encoder was trained on these same rows during H-MX. Revision 1 called it held-out; that is withdrawn.
+3. **The optional teacher check is a screen on the pilot pairs** (§3.6 F3, §4.3): TEACHER_SCREEN, failing as
+   STOP_TEACHER_SCREEN. It says whether the teacher shows the distant sensitivity on these few pairs; it is not
+   evidence about what the cached labels contain.
+4. **The F1 build decisions** that revision 1 left open are recorded in §3.2.1.
 
 **Changes from revision 0** (the user's four points):
 
@@ -107,7 +119,8 @@ reads), f(m) = F(m), and p(m) = m's (row, col) / 23. Both arms compute, for each
   only.
 - **Updates:** **7,500**, exactly one pass (7,500 × 32 = 240,000 rows). The order is identical for both arms, with no
   random draw. Run on the CPU (MLX) with `MLX_ENABLE_TF32=0`.
-- **Logged per update:** the batch's loss **before** the update (the prequential loss, §4.3), the gradient norm, the
+- **Logged per update:** the batch's loss **before** the update (the pre-update batch loss, a training-stream
+  diagnostic, §4.3), the gradient norm, the
   trained-state digest at the end, and a check that every frozen tensor is bitwise unchanged.
 - **Evaluation-set overlap:** before the first update, the fit driver checks the frozen evaluation keys (§3) against
   the selected training keys (mirror-canonical). Overlapping evaluation items are dropped and counted before any
@@ -155,6 +168,41 @@ the forcing lines instead.
    orientations) → the four verdicts in 3.1(4), solved only for a and b (not a full partition). Then the independent
    JS re-verification of every certificate used.
 
+#### 3.2.1 F1 build decisions (revision 2; `scripts/GPU/alphazero/hpc_pairs.py`, `tests/hdd/hpc_verify.mjs`)
+
+- **Games:** the diagnostic's heuristic player unchanged (`hdd_generate.choose`), seeded by the first 16 hex digits of
+  sha256("hard-policy-context/20261130/pilot/<colour>/game <i>"). Global game g is colour stream red, black, red, …
+  (g even: red), index g // 2; the stream's colour is the defender Y whose positions are scanned.
+- **Sources:** the diagnostic's per-game scan (`hdd_generate.process_game`) for L2 and L3 only: the first admitted
+  fixture of each class (status OK, 1 ≤ |A| ≤ 8, ply ≤ 560), then the diagnostic's selection band, ply 21-560.
+  Sources whose key is a diagnostic fixture or pair position, or a one-move-loss control or test case, are skipped.
+- **The single (a, b) per source:** candidate replies are refuted replies whose certificate has an attacker cell at
+  distance ≥ 14 from the reply itself, ranked by distance to the nearest A move, then cell. (a, b) is the first pair
+  (i < j in that ranking) for which both lines have cells ≥ 14 from a and b, those far cells lie in **different far
+  regions** (no far cell of a's line within Chebyshev 4 of one of b's: the solver's own reach of a placement on a
+  threat), the breaker sets are non-empty and disjoint, and a far defender peg exists. "Certificate order" is depth
+  first, replies in cell order, each cell once. Breakers are the far cells and their knight neighbours in that order,
+  empty in the source. A source with no such pair is counted by the furthest test any pair passed.
+- **Verdicts, cheapest first:** a's source certificate must fail in P₁ and b's in P₂ (a certificate that still holds
+  proves the reply still lost); b ∈ L in P₁ and a ∈ L in P₂ (the source certificate if it still holds, otherwise the
+  solver); then a ∈ A in P₁ and b ∈ A in P₂ (the solver, `hdd_solver` unchanged, node cap 200,000; a cap is a
+  rejection). Neither position may give the defender an immediate win.
+- **Encoders:** the cheap window filter uses the Python encoder (`TwixtState.to_tensor`, parity with the product's
+  tensor verified in the diagnostic's C4), on the record and its mirror. The network's canonicalisation (a 90°
+  rotation for Black to move, with channel permutations) maps ±13 windows to ±13 windows, so identity is unaffected.
+- **"Verified" (the F1 count):** a pair passes every Python filter and the independent JS verifier on the product's
+  rules and encoder (`server/gameLogic.js`, `server/mirror_inference.js`): replay with the pair differing at exactly
+  one defender index; distance; window identity in both orientations; no defender immediate win; both L certificates
+  replayed (`certOk`, the diagnostic's JS replay). The JS search also re-derives the two A verdicts, capped at 120 s
+  each: a JS refutation rejects the pair; a timeout is flagged and reported, not a rejection. (The diagnostic's JS
+  search needed hours for some L3 partitions; one A reply took over 5 minutes in JS against 1.8 s in Python.)
+- **Deadline and counting:** games start in index order on 16 workers, none after 3,600 s; work in flight at the
+  deadline is discarded. Only the completed prefix of games counts (no game beyond the first unfinished one), so a
+  slow game is not dropped selectively. Pairs are then deduplicated by key and template in game order.
+- **Development check, disclosed:** while testing, the constructor ran on frozen diagnostic sources (12 L3 and 8 L2).
+  None produced a candidate: their refutations are short and local, and replies refuted from far away share one
+  line. This informed no parameter; it is why the source-level rejection counts are split.
+
 ### 3.3 Fresh ordinary tactical controls
 
 - **Source:** games that yield no pair. Each such game contributes at most one control.
@@ -188,8 +236,8 @@ the forcing lines instead.
   most about 10 minutes.
   - Any pair that fails L's premise makes the line **VOID**: the receptive-field premise would be false.
   - Fewer than 8 pairs passing G's construction is **STOP_NOT_SEPARABLE**.
-- **F3, the teacher check (optional, §4.3):** only if the narrow #52/#195 exception in §8 is granted. At most about
-  15 minutes. If it fails: **STOP_NO_TEACHER_SIGNAL**.
+- **F3, the teacher screen on the pilot pairs (optional, §4.3):** only if the narrow #52/#195 exception in §8 is
+  granted. At most about 15 minutes. If it fails: **STOP_TEACHER_SCREEN**.
 - **Then:** only after F1-F2 (and F3, if granted) pass, I would return to ask for the full generation. That stage
   continues to **64** pairs (32 per Hard colour when available) and 128 controls, or a **6 h** cap. **Fewer than
   48** pairs at the cap is **STOP_INFEASIBLE**, with no partial evaluation.
@@ -216,7 +264,9 @@ then again on every frozen pair at stage 6.
 ### 4.2 G can separate and reverse: a closed-form construction on G's actual frozen features
 
 For each pair, in each orientation, using the frozen F of both positions (float64 construction, evaluated by the
-real arm in float32):
+real arm in float32). **The constructed weights differ by pair and by orientation:** every pair, in each
+orientation, gets its own construction, and no single weight set is claimed to reverse several pairs or both
+orientations.
 
 1. **Distinguish.** Compute the frozen block means B_P[j, i] (the mean of F(c)[i] over block j) for P₁ and P₂. Take
    (j*, i*) = argmax |B_P₁ − B_P₂|, ties by index. Require δ = B_P₁[j*, i*] − B_P₂[j*, i*] with **|δ| ≥ 1e-3**.
@@ -255,20 +305,22 @@ real arm in float32):
 The construction says G *could* represent the reversal. Whether these labels teach it is separate. Three pieces of
 evidence, in order of cost:
 
-1. **Necessary (pre-fit, optional F3): the teacher itself has the distant sensitivity.**
-   - **Why it is necessary:** the labels are the teacher's mirror-averaged policy. If the teacher does not prefer
-     the verified defence on both sides of a flip pair, imitating it cannot teach G to.
+1. **A screen on the pilot pairs (pre-fit, optional F3): does the teacher show the distant sensitivity there?**
+   - **Why it screens:** the labels are the teacher's mirror-averaged policy. If the teacher does not prefer the
+     verified defence on both sides of these flip pairs, imitating it is unlikely to teach G to. Passing says
+     nothing about what the cached training labels contain; it only removes one reason to stop.
    - **The check:** evaluate the teacher's mirror-averaged raw policy (entry 65's configuration, no search, no
      games) on the pilot pair positions only.
-   - **Rule:** **TEACHER_SIGNAL** iff the teacher is right on both sides of at least **⌈0.25 n⌉** of the n pilot
+   - **Rule:** the screen passes (**TEACHER_SCREEN**) iff the teacher is right on both sides of at least **⌈0.25 n⌉** of the n pilot
      pairs, and its correct-direction discordant pairs are at least its wrong-direction ones.
    - **Threshold rationale:** 0.25 is set above DISTANT_GAIN's 0.20 bar, because a student distilled from the
      teacher is unlikely to exceed it here.
    - **Permission:** this loads the teacher, which #52/#195 and #257 forbid, so it needs its own narrow exception.
      If that is declined, the 6 h generation request goes ahead with this risk stated, not checked.
-2. **During the fit, the training stream: prequential loss.**
-   - **Why it is held-out:** every training row is used once (one pass). Each batch's loss before its own update is
-     therefore a held-out imitation loss on rows that arm has not yet trained on.
+2. **During the fit: the pre-update batch loss, a training-stream diagnostic.**
+   - **What it is:** every training row is used once (one pass), and each batch's loss is logged before its own
+     update, so the added head has not yet been trained on that batch. It is **not held-out evidence**: the frozen
+     encoder was trained on these same rows during H-MX.
    - **The measure:** the paired per-batch difference L − G over the last 2,500 updates (identical batches, identical
      initial weights), with a moving-block bootstrap interval (blocks of 50 updates, 10,000 resamples, seed
      20261130).
@@ -320,7 +372,7 @@ worthwhile.
   - **hit@16:** some verified defence ranks in the top 16;
   - **top-1 in A**;
   - the mean reciprocal rank of the best A move.
-- **Training stream:** the prequential comparison of §4.3(2).
+- **Training stream:** the pre-update batch-loss comparison of §4.3(2), labelled a training-stream diagnostic.
 
 ## 6. Frozen interpretation
 
@@ -349,12 +401,12 @@ worthwhile.
 |---|---|---|
 | **STOP_INFEASIBLE** (§3.6) | Recording the yield and where candidates failed; no fitting | A conclusion about context; a larger search without a new card |
 | **STOP_NOT_SEPARABLE** (§3.6 F2) | Recording that G's frozen features did not separate the pairs | A fit; a different summary without a new card |
-| **STOP_NO_TEACHER_SIGNAL** (§3.6 F3) | Recording that the teacher does not show the sensitivity on these pairs; no generation | Imitation of these labels for this purpose |
+| **STOP_TEACHER_SCREEN** (§3.6 F3) | Recording that the teacher does not show the sensitivity on these pilot pairs; no generation | Imitation of these labels for this purpose |
 | **VOID** (§4.1 or §5.2 structural check fails) | Recording the defect | Any comparison |
 | **DISTANT_GAIN, SHIPPED_GAIN and RETAINED** | A separate match card: G (exported, parity-checked, latency measured) against the deployed Hard, under its own approval | Deployment; a strength claim; claims about twixtbot's other differences |
 | **DISTANT_GAIN and RETAINED, not SHIPPED_GAIN** | Recording that the mechanism exists in raw logits but does not survive the shipped averaging | A match; a change to the shipped readout without its own card |
 | **DISTANT_GAIN, not RETAINED** | Recording; a revised recipe only under a new card | A match |
-| **No DISTANT_GAIN** | Recording that this addition did not learn distant sensitivity from these labels in 7,500 updates; the prequential result says whether the labels carried any non-local signal G used | A claim that whole-board context does not matter; another dose or recipe without a new card |
+| **No DISTANT_GAIN** | Recording that this addition did not learn distant sensitivity from these labels in 7,500 updates; the training-stream diagnostic is reported beside it | A claim that whole-board context does not matter; another dose or recipe without a new card |
 
 ## 7. Compute estimate
 
@@ -362,7 +414,7 @@ worthwhile.
 |---|---|---|---|
 | F1 pilot | heuristic games, L2/L3 labels, targeted edits (16 CPU workers) | ≤ 1 h | 1 h |
 | F2 #66 check | one read-only challenger load; 2 positions × 2 orientations per pilot pair; constructions | ≤ 10 min | 1,800 s |
-| F3 teacher (optional) | teacher raw policy, mirror-averaged, on the pilot pair positions | ≤ 15 min | 1,800 s |
+| F3 teacher screen (optional) | teacher raw policy, mirror-averaged, on the pilot pair positions | ≤ 15 min | 1,800 s |
 | **Feasibility step total** | | **about 1.5 h** (1.25 h without F3) | |
 | 5 generation | the same as F1 to 64 pairs and 128 controls, fresh seeds | ≤ 6 h | 6 h |
 | 6 reproduction + #66 on frozen pairs | one load; bitwise reproduction on every frozen position and 2,048 training rows; 4.1-4.2 on every pair | ≤ 15 min | 1,800 s |
@@ -432,7 +484,7 @@ Any match needs its own card and approval.
   - P(4.1 holds) about 0.97;
   - P(4.2 separates | pairs exist) about 0.95. The edit changes frozen features near x₁ and x₂, so block means
     almost always differ.
-- **F3, if run:** P(TEACHER_SIGNAL) about 0.5.
+- **F3, if run:** P(the teacher screen passes) about 0.5.
 - **If feasible:**
   - P(DISTANT_GAIN) about 0.25;
   - P(SHIPPED_GAIN | DISTANT_GAIN) about 0.6, since the mirror orientation must agree often enough for the average
