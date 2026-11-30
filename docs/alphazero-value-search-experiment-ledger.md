@@ -366,6 +366,7 @@ knob) is not a new hypothesis.
 > **Hard context-sensitivity probe: design APPROVED with clarifications; card revision 1; MODEL-FREE BUILD COMPLETE (Post-closure entry 99, 2026-11-30).** Card revision 1 (`d3450891…`): the teacher readout is the raw `ml` of the pinned `eval_one` (value unread); exactly 200 / 16 / 16 items frozen; lockstep runs first with no network loaded, then any control failure is VOID and more than 4 distant drops is VOID; bounds on the actual N; feasibility priced by stream with the JS checks (PROJECTION_NOT_ESTABLISHED if a stream yields nothing); the teacher exception applies to scoring only. Build `f800f742`; tests 41 + 8 passed (fake networks only). Teacher A/B indexing tested for both colours and both orientations against twixtbot's own `policy_index_point`. Disclosed: a 12-game development check on a separate namespace. "Any failed control" keeps the 14-of-16 local rule (for confirmation). Feasibility, construction, model loads and scoring held. See #262.
 > **Hard context-sensitivity probe: feasibility deadline FIX, then FEASIBILITY run once — FEASIBLE (Post-closure entry 100, 2026-11-30).** Fix `8acd3de7`: JS batches get only the remaining 600 s budget, and the deadline is re-checked before the verdict; a fake-clock regression shows a final JS batch crossing the deadline gives STOP_INFEASIBLE. Tests 45 + 8 passed; TERM/KILL unchanged. Run (gate-open `d4ca4224`, launch tree only; gate restored; deployed Hard untouched): 40 / 10 / 10 games, usable yield 1.00 in every stream (no JS rejections; 237 per-attempt window rejections in distant). Projected 40.2 s distant, 2.8 s same, 2.7 s local: **combined 45.7 s** (limit 1,800 s). Prediction (feasible, yield about 0.6): verdict matched, yield higher. Construction, model loads and scoring held. See #263.
 > **Hard context-sensitivity probe: construction deadline fix, then CONSTRUCTION run once — FROZEN 200 / 16 / 16 (Post-closure entry 101, 2026-11-30).** Build `569f3962`: the card's 30-minute cap now binds construction's JS checks (remaining-budget timeouts, pre-freeze re-check; a run reaching the cap is STOP_CAP and freezes nothing; fake-clock regression shows a late final JS batch cannot produce FROZEN); the committed FEASIBLE record and the feasibility wrapper's clean outer.json are verified; the 12 development and 60 pilot items seed the dedup set. Tests 54 + 8 passed (`72011ef4`). Run (gate-open `45e85376`, launch tree only; gate restored; deployed Hard untouched): 204 / 16 / 16 games, no JS rejections, no duplicates, wall 49.3 s of 1,800. Frozen `items.json` `7ce64cd8…`; scoring code and analyser hashed in `record.json` (`0d6dbfdb…`). Both model loads and scoring held. See #264.
+> **Hard context-sensitivity probe: SCORED once — SMALL; the line stops (Post-closure entry 102, 2026-11-30).** Scoring wrapper `e430606f` (frozen code and analyser unchanged; tests 57 + 8 and a model-free teacher-venv lockstep preflight, `eb403f4a`); gate-open `4a15440e`, launch tree only, gate restored, deployed Hard untouched; wall 127 s. Lockstep 232/232 with no network loaded; admitted N = 200, no drops; every control passed (unchanged |Δ| = 0 for both networks; Hard moved on 16/16 local controls; Hard's distant |Δ| = 0 exactly). Teacher S = 0, R = 0 of 200: upper95(S/N) = 0.0149 < 0.10, lower bounds 0. Teacher distant |Δ| median 0.010 nats, max 0.62 (< log 2). Mirror-averaged order flips 0 for both (descriptive). 928 ONNX runs and 928 teacher evaluations. Prediction (CONTEXT_SIGNAL about 0.40, median |Δ_T| about 0.15) did not match. No architecture fit on this evidence. See #265.
 
 ## Historical proposal check — programme now closed
 
@@ -2268,6 +2269,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 262. **The Hard context-sensitivity probe build is complete and only the build was approved (2026-11-30, Post-closure entry 99). Clarification of #261 (dated 2026-11-30): the narrow #52/#195 teacher exception it anticipates, if granted, applies to the scoring stage only.** In addition to #233-#261, do **not**: open any `HCS_*` gate, run the feasibility, construction or scoring, or load the teacher or Hard's network, before the user approves that stage (feasibility next, separately); load the teacher outside the scoring stage, or load either network before every lockstep check has finished and the admission is decided; call `TwixtbotTeacher.evaluate` or read the teacher's value output; freeze anything but exactly 200 / 16 / 16 items, admit a run with a control failing lockstep or its check, or with 5 or more distant drops; compute the bounds on any N but the admitted distant count; report a full projection when a stream yielded no usable item; use the development (`hcs-devcheck/not-a-sample`) or test (`hcs-tests/not-a-sample`) items, or the feasibility pilot's items, in the sample or any evaluation; change the sample size, margins, thresholds, the 14-of-16 local rule or the tolerances after any feasibility, item or score is seen; edit F1's tests or evidence (#260); stop or restart the deployed Hard; or push.
 263. **The Hard context-sensitivity feasibility run is spent: FEASIBLE (2026-11-30, Post-closure entry 100).** In addition to #233-#262, do **not**: rerun, extend or re-price feasibility, or read its result as anything but construction feasibility (it scores nothing); use its 60 pilot items (`hard-context-sensitivity-feasibility/pilot_items.json`) or its namespace in the sample or any evaluation; open `HCS_CONSTRUCT_AUTHORIZED` or `HCS_SCORE_AUTHORIZED`, build or run the construction or scoring wrapper, freeze items, or load the teacher or Hard's network before the user approves that stage; relax the deadline handling (remaining-budget JS timeouts, the pre-verdict re-check) or the wrapper's TERM 690 / KILL 700; change the frozen 14-of-16 local rule (kept by the user), the sample size, margins or thresholds; merge the gate-open commit `d4ca4224`; stop or restart the deployed Hard; or push.
 264. **The Hard context-sensitivity construction is spent: FROZEN, exactly 200 / 16 / 16 items (2026-11-30, Post-closure entry 101).** In addition to #233-#263, do **not**: rerun, extend, top up, re-draw or edit the construction or the frozen `hard-context-sensitivity-sample/items.json` (sha256 `7ce64cd8f47e3952…`), or replace, add or remove an item after any score is seen; score any position not in that file, or use the development, test or feasibility pilot items in scoring or any evaluation; change the scoring code or analyser whose sha256 the sample record holds (any change needs a new card revision and approval before scoring); open `HCS_SCORE_AUTHORIZED`, build or run the scoring wrapper, or load the teacher or Hard's network before the user approves scoring; relax construction's deadline handling (remaining-budget JS timeouts, the pre-freeze re-check, STOP_CAP) or its wrapper's TERM 1,890 / KILL 1,900; change the 14-of-16 local rule, the sample size, margins or thresholds; merge the gate-open commit `45e85376`; stop or restart the deployed Hard; or push.
+265. **The Hard context-sensitivity probe is scored and CLOSED: SMALL (2026-11-30, Post-closure entry 102).** In addition to #233-#264, do **not**: rerun, re-score, top up or extend the probe, or score any position again; change the margins (log 2, 0.2), the bounds, N, the controls or tolerances, or re-run the analyser on other rules to rescue a signal; re-draw A and B (for example from the teacher's or Hard's preferred moves), change the distant-change rule or the window and re-run under this card; use the 232 frozen items, their scores or positions for training, as an evaluation set or for any fit; draft an architecture-fit card on this evidence (SMALL permits none); read SMALL as evidence that whole-board context never matters, or as evidence about strength; extend the narrow #52/#195 teacher exception beyond this one run (it is spent); merge the gate-open commit `4a15440e`; stop or restart the deployed Hard; or push. A new question about whole-board context needs its own card and approval.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -16479,3 +16481,102 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
     its wrapper is built with that approval).
   - **Held:** both model loads and scoring.
   - The deployed Hard keeps running; everything is local; not pushed. See #264.
+
+#### Post-closure entry 102 — Hard context-sensitivity probe: the one SCORING run — SMALL (S = 0, R = 0 of N = 200; upper95(S/N) = 0.0149); the line stops (2026-11-30)
+
+- **Test:** the user's approval of 2026-11-30:
+  - build and test the scoring wrapper and run the probe once under card revision 1;
+  - the narrow #52/#195 exception for this scoring run only: twixtbot's rules for the model-free lockstep, then its
+    pinned network loaded once to score the admitted frozen positions; Hard `627c8d774df838a8` loaded read-only in a
+    separate process;
+  - before the gate: verify the committed construction record and clean wrapper completion, the frozen sample hash,
+    all 11 scoring and analyser file hashes, both models' pinned file digests and runtimes, and that the launch
+    worktree resolves its own ONNX Runtime 1.23.2; keep the frozen code and analyser unchanged;
+  - open only `HCS_SCORE_AUTHORIZED`; finish lockstep and admission before either model loads; apply the frozen drop
+    and control rules (14-of-16 local); TERM 890 s / KILL 900 s; at most 928 evaluations per network;
+  - restore the gate, preserve the evidence, append this entry, report and stop.
+- **Hypothesis** (card §0): one distant opponent move (≥ 14 from A and B; all 30 planes identical within ±13 of both)
+  moves the teacher's raw gap logit(A) − logit(B) by at least log 2 in a material share of positions, with real
+  reversals, while Hard's raw gap cannot move.
+- **Why it was plausible:** the teacher's per-cell policy head sits on a receptive field of ±82 (the whole board),
+  Hard's on ±13; the teacher beat Hard in earlier comparisons, and whole-board reading was one candidate explanation.
+- **Prediction on record** (card §8, before anything was built; low confidence): Hard premise holds on every item (P
+  about 0.95; max |Δ_H| well under 1e-5); teacher median |Δ_T| about 0.15 nats, S/N about 0.15 (plausible 0.05-0.35),
+  R/N about 0.04; verdict CONTEXT_SIGNAL about 0.40, UNRESOLVED about 0.35, SMALL about 0.20, VOID about 0.05.
+- **What ran:**
+  - **Build** `e430606f` (no frozen file changed; all 11 equal the construction record's sha256):
+    - wrapper `hard-context-sensitivity-score-run/01_wrapper.sh`, adapted from the construction wrapper: TERM 890 s /
+      KILL 900 s; pins the construction record `0d6dbfdb…`, items `7ce64cd8…` and the construction `outer.json`
+      `024d773e…` (with its clean-completion fields); checks FROZEN 200 / 16 / 16 and 232 items (at most 928
+      evaluations per network), the 11 files at their recorded hashes, Hard's manifest `abf3931d…`, `model.onnx`
+      `3beaeed1…` and `.data` `cf78b17f…`, `node_modules` as a real directory with onnxruntime-node 1.23.2 resolving
+      inside the launch tree, the ORT shutdown check, the teacher venv (3.13.15 / 2.21.0 / 2.5.2), the clone at
+      `83749f23`, clean, with weights `1958f847…`, saved model `e0c2b882…` and index `1d4073c4…`; the product is
+      recorded, never stopped;
+    - **model-free teacher-venv preflight** (`tests/hcs_teacher_venv_check.py`, new, disclosed): the frozen lockstep
+      path in the pinned teacher venv (env check, `external_learning.load_runtime`, `hcs_teacher.run_lockstep`) on 6
+      test-namespace items (`hcs-tests/not-a-sample`), with the network constructor and the evaluator class replaced
+      by tripwires. It passed (6/6 ok, 2 tampered items caught, no tripwire fired). The existing tests had exercised
+      lockstep only with the clone's modules imported in `.venv`, not through `load_runtime` in the teacher venv. It
+      also runs inside the wrapper before the launch;
+    - 3 new tests (the wrapper's pins, its refusal outside a launch tree, the frozen code unchanged).
+  - **Tests at `e430606f`:** `tests/test_hcs_probe.py` **57 passed**, `tests/hdd/test_hcs.mjs` **8 passed**, the
+    teacher-venv preflight ok; all exit 0 (evidence `eb403f4a`).
+  - **Run:**
+    - launch tree `/Users/bill/projects/TwixT_Game-hcs-score` (branch `hcs-score-launch` from `eb403f4a`);
+      `node_modules` APFS-cloned before the gate commit and resolved inside the tree at 1.23.2; one-line gate-open
+      commit `4a15440e` (`HCS_SCORE_AUTHORIZED` only; never merged);
+    - preflight passed (frozen sample and 11 files verified; teacher-venv lockstep ok); BOINC CLEAR (podman exempt);
+      Unreal closed; idle gate held 60 s;
+    - `outer.json`: COMPLETED, inner and outer exit 0, wall 127 s, gate restored, no survivors, record by the script;
+      the deployed Hard (pids 16291/16299) ran before and after, never stopped or queried.
+  - **Stages** (driver steps lockstep → hard → teacher → analyse, wall 126.9 s):
+    - **lockstep** with no network loaded (`network_loaded: false`): 232 / 232 items passed, 54.6 s;
+    - **admission:** all 232 admitted; no distant drop; no control failed; not VOID;
+    - **Hard** (separate Node process; onnxruntime-node 1.23.2, model id `627c8d774df838a8`, both digests as pinned):
+      464 units, **928 ONNX runs**, 3.6 s;
+    - **teacher** (pinned venv; clone `83749f23`; runtime 3.13.15 / 2.21.0 / 2.5.2): 464 units, **928 evaluations**
+      (raw `ml`; value unread), 65.6 s;
+    - the frozen analyser.
+- **Result: SMALL.** N = 200 admitted distant items.
+
+  | | teacher | Hard |
+  |---|---:|---:|
+  | material shifts S (|Δ| ≥ log 2) | **0** | 0 |
+  | reversals R | **0** | 0 |
+  | distant |Δ| median / q90 / max (nats) | 0.010 / 0.081 / 0.622 | 0 / 0 / 0 |
+  | local |Δ| median / max (nats); local shifts | 0.166 / 0.813; 1 of 16 | 0.153 / 1.443; 3 of 16 |
+  | unchanged-control max |Δ| | 0.0 | 0.0 |
+  | mirror-averaged order flips (descriptive; 0.2 tie margin) | 0 | 0 |
+  | mirror-averaged |Δ log ratio| median / max (descriptive) | 0.0125 / 0.844 | 0.0009 / 0.098 |
+
+  - **Bounds** (one-sided 95% Clopper-Pearson, N = 200): upper(S/N) = **0.0149** < 0.10, so SMALL; lower(S/N) = 0,
+    lower(R/N) = 0.
+  - **Validity:** Hard's distant |Δ| is exactly 0 on all 200 (the premise holds without rounding); unchanged controls
+    0 for both networks; Hard moved (> 1e-3) on **16 of 16** local controls (rule: at least 14), smallest 0.006;
+    no drop, no missing or non-finite unit.
+  - **By group (teacher, distant, descriptive):** no shift in any colour or ply third; median |Δ_T| 0.025 at plies
+    20-53, 0.009 at 54-87, 0.006 at 88-120; the largest (0.62) at red, plies 20-53.
+  - **Teacher top-1 among our legal moves** (400 distant positions): A 2, B 0, another cell 398.
+  - **Independent recount** from the raw unit files (not the analyser): teacher S = 0, R = 0, max |Δ| 0.6215; Hard
+    max |Δ| 0; local 16 / 16 above 1e-3; unchanged max 0. It agrees with the analyser.
+  - **Evidence:** `docs/superpowers/evidence/hard-context-sensitivity-score/` (`record.json` `8c06335d…`,
+    `lockstep.json` `d42e27c6…`, `admission.json` `0eb31d36…`, `order.json` `2dfd55b0…`, `hard_scores.json`
+    `b9d9e674…`, `teacher_scores.json` `c2f0abe3…`, and each subprocess's stdout and stderr) and `-score-run/`
+    (wrapper, `outer.json`, `preflight.txt`, idle and BOINC checks, `pgid.txt`, stdout, stderr).
+- **Did it match the prediction?** The Hard premise did (|Δ_H| exactly 0). The teacher did not: median |Δ_T| 0.010
+  against about 0.15, S/N 0 against about 0.15, R/N 0 against about 0.04; the verdict was SMALL, which I had put at
+  about 0.20 against CONTEXT_SIGNAL at about 0.40.
+  - **What the measurement shows, without a derived cause:** one distant opponent move changed the teacher's raw gap
+    between two nearby candidates by a median of 0.01 nats, and never by log 2. Even a nearby change moved it by a
+    median of only 0.17 nats (1 of 16 local controls reached log 2). The model-free candidates were rarely the
+    teacher's own choice (top-1 A or B in 2 of 400 positions).
+  - **What it does not show:** why. The prediction had no measurement behind it. Whether the teacher's sensitivity is
+    larger for its own preferred moves, for other kinds of distant change, or on positions from strong play is not
+    tested here; this card does not permit testing it by re-drawing the candidates (#265).
+- **Conclusion / status:** **SMALL — the line stops** (card §4: no architecture fit on this evidence). Read as card §6:
+  one distant opponent move rarely moves the teacher's preference by a factor of 2 between nearby model-free
+  candidates; not evidence that whole-board context never matters, and nothing about strength.
+  - The narrow #52/#195 exception is spent. All `HCS_*` gates are closed in hdef; the gate-open commits `d4ca4224`,
+    `45e85376` and `4a15440e` stay in their launch trees, unmerged.
+  - The deployed Hard keeps running; everything is local; not pushed. See #265.

@@ -1,0 +1,4 @@
+ONNX model loaded: /Users/bill/projects/TwixT_Game-hcs-score/models/627c8d774df838a8/model.onnx
+  Inputs: board, move_rows, move_cols, move_mask
+  Outputs: policy_logits, value
+hard units 464, runs 928
