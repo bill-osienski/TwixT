@@ -37,8 +37,10 @@ EV = "docs/superpowers/evidence"
 RUN_REL = {"smoke": f"{EV}/hard-same-position-smoke", "generate": f"{EV}/hard-same-position-generate",
            "measure": f"{EV}/hard-same-position-measure", "adjudicate": f"{EV}/hard-same-position-adjudicate",
            "analyse": f"{EV}/hard-same-position-analysis"}
-BUILD_TESTS_REL = f"{EV}/hard-same-position-build/build_tests.txt"
-WIRING_REL = f"{EV}/hard-same-position-build/wiring.json"
+# Revision-2 build records (after the two pricing / allowance fixes, ledger entry 104); the first records
+# (build_tests.txt, wiring.json at e9589074) stay committed and are not read by any stage.
+BUILD_TESTS_REL = f"{EV}/hard-same-position-build/build_tests_r2.txt"
+WIRING_REL = f"{EV}/hard-same-position-build/wiring_r2.json"
 GATE = {"smoke": "HSP_SMOKE_AUTHORIZED", "generate": "HSP_GENERATE_AUTHORIZED", "measure": "HSP_MEASURE_AUTHORIZED",
         "adjudicate": "HSP_ADJUDICATE_AUTHORIZED"}
 CAP_S = {"smoke": 10800, "generate": 28800, "measure": 3600, "adjudicate": 14400}
@@ -171,14 +173,20 @@ def _mean(xs: Sequence[float]) -> Optional[float]:
 
 def price_generation(slots: Sequence[Mapping[str, Any]], startup_s: float, quota_per_subcell: Mapping[str, int] = None) -> Dict[str, Any]:
     """P_gen for the study from the smoke's slots: per-ply time from POSITION slots; per (stage, role) yield at its
-    one-sided 95% lower bound (both colours pooled); a failed attempt costs the stage's mean TERMINAL/DUPLICATE time."""
+    one-sided 95% lower bound (both colours pooled); a failed attempt costs the stage's mean TERMINAL/DUPLICATE time.
+
+    Missing data is never priced (user's smoke approval 2026-12-01): a required (stage, role) group with no attempt or
+    no usable position, or no per-ply time at all, leaves that group's projection, its role's projection and the total
+    UNESTABLISHED (None), named in `unestablished`, and launch_ok False."""
     q = quota_per_subcell or {st: 40 for st in S.STAGES}
     pos = [s for s in slots if s["status"] == "POSITION"]
     plies = sum(s["target_ply"] - 4 for s in pos)
     tau = sum(s["seconds"] for s in pos) / plies if plies else None
-    out: Dict[str, Any] = {"per_ply_s": tau, "groups": {}, "by_role": {}}
+    out: Dict[str, Any] = {"per_ply_s": tau, "groups": {}, "by_role": {}, "unestablished": []}
     total = startup_s
-    established = tau is not None
+    if tau is None:
+        out["unestablished"].append("per-ply time: no usable position")
+    role_ok = {role: tau is not None for role in S.ROLES}
     for st, (lo, hi) in S.STAGES.items():
         fails = [s["seconds"] for s in slots if s["status"] != "POSITION" and s["subcell"].startswith(st + "/")]
         for role in S.ROLES:
@@ -192,50 +200,102 @@ def price_generation(slots: Sequence[Mapping[str, Any]], startup_s: float, quota
                 succ = (tau or 0.0) * mean_plies
                 fail = _mean(fails) if fails else succ
                 if y_lb <= 0:
-                    established = False
                     continue
                 cost += q[st] * succ + (q[st] / y_lb - q[st]) * fail
+            ok = tau is not None and n_pos > 0 and y_lb > 0
+            if not ok:
+                role_ok[role] = False
+                out["unestablished"].append(f"{st}/{role}: " + ("no attempt" if not grp else "no usable position"
+                                                                   if n_pos == 0 else "no per-ply time"))
             out["groups"][f"{st}/{role}"] = {"attempts": len(grp), "positions": n_pos,
                                             "yield": n_pos / len(grp) if grp else None, "yield_lower95": y_lb,
-                                            "projected_s": cost if y_lb > 0 else None}
+                                            "projected_s": cost if ok else None}
             out["by_role"].setdefault(role, 0.0)
             out["by_role"][role] += cost
             total += cost
+    for role in S.ROLES:
+        if not role_ok[role]:
+            out["by_role"][role] = None
+    established = not out["unestablished"]
+    out["established"] = established
     out["projection_s"] = total if established else None
-    out["launch_ok"] = established and LAUNCH_FACTOR * total <= CAP_S["generate"]
+    out["launch_ok"] = bool(established and LAUNCH_FACTOR * total <= CAP_S["generate"])
     return out
 
 
 def price_measurement(per_position: Sequence[Mapping[str, Any]], teacher_s: float, n_smoke: int, startup_s: float) -> Dict[str, Any]:
-    hal = _mean([p["seconds"] for p in per_position if p["ply"] >= 20]) or 0.0
-    puct = _mean([p["seconds"] for p in per_position if p["ply"] < 20]) or 0.0
-    t_per = teacher_s / max(n_smoke, 1)
-    proj = startup_s + 320 * hal + 160 * puct + 480 * t_per + 10 * hal + 10 * hal / 2 + 20 * t_per
-    return {"halving_s": hal, "puct_s": puct, "teacher_per_position_s": t_per, "projection_s": proj,
-            "launch_ok": LAUNCH_FACTOR * proj <= CAP_S["measure"]}
+    """P_meas. A search mode (halving at ply >= 20, PUCT below) with no timed smoke position, or no scored position
+    for the teacher, is UNESTABLISHED (None, named in `unestablished`): the projection is None and launch_ok False;
+    a missing time is never read as zero (user's smoke approval 2026-12-01)."""
+    hal = _mean([p["seconds"] for p in per_position if p["ply"] >= 20])
+    puct = _mean([p["seconds"] for p in per_position if p["ply"] < 20])
+    t_per = teacher_s / n_smoke if n_smoke > 0 else None
+    unest = [name for name, v in (("halving search (ply >= 20): no timed position", hal),
+                                  ("PUCT search (ply < 20): no timed position", puct),
+                                  ("teacher: no scored position", t_per)) if v is None]
+    proj = None if unest else startup_s + 320 * hal + 160 * puct + 480 * t_per + 10 * hal + 10 * hal / 2 + 20 * t_per
+    return {"halving_s": hal, "puct_s": puct, "teacher_per_position_s": t_per,
+            "timed_positions": {"halving": sum(1 for p in per_position if p["ply"] >= 20),
+                                "puct": sum(1 for p in per_position if p["ply"] < 20)},
+            "unestablished": unest, "established": not unest, "projection_s": proj,
+            "launch_ok": bool(proj is not None and LAUNCH_FACTOR * proj <= CAP_S["measure"])}
+
+
+ADJ_UNESTABLISHED = "ADJ_UNESTABLISHED"
+STUDY_LABELS = ("T", "S")          # the moves the study adjudicates (T != S); the smoke's "T=S" moves price only
 
 
 def price_adjudication(tasks: Sequence[Mapping[str, Any]], statuses: Sequence[str], wiring_s: float, n_moves: int = 640) -> Dict[str, Any]:
-    """Per-move cost = the sum of a move's task times (both implementations, refutation and win; a timeout counts at
-    the 900 s cap); worst case 640 moves on 8 workers, plus the wiring controls."""
-    per: Dict[Tuple[str, str], float] = {}
+    """Per-move cost = the sum over both implementations of that implementation's time on the move. An
+    implementation's two checks of a move SHARE one 900 s allowance; if either was stopped by the allowance, by the
+    stage deadline or never started, the implementation is charged the whole allowance (its time is not known to be
+    less). Worst case 640 moves on 8 workers, plus the wiring controls.
+
+    A move REACHED adjudication when, for both implementations, its refutation check ran to an end of its own (a
+    result, the node cap, the allowance or an error), not cut or skipped by the stage deadline. With no study move
+    (label T or S) reached, the projection is UNESTABLISHED (None) and the class ADJ_UNESTABLISHED: missing data never
+    gives ADJ_OK (user's smoke approval 2026-12-01). Completions are counted per implementation over moves only: no
+    count by check kind (win checks run only for unrefuted moves, so their number would be a verdict)."""
+    cut = ("timeout", "deadline")
+    per_impl: Dict[Tuple[str, str, str], List[Mapping[str, Any]]] = {}
     for t in tasks:
         if t["id"].endswith("/L3"):
             continue                               # wiring controls are priced separately
-        s = ADJ.PER_MOVE_CAP_S if t["outcome"] == "timeout" else t["seconds"]
-        per[(t["id"], t["label"])] = per.get((t["id"], t["label"]), 0.0) + s
-    c = _mean(list(per.values())) or 0.0
-    proj = n_moves * c / ADJ.WORKERS + wiring_s
+        per_impl.setdefault((t["id"], t["label"], t["impl"]), []).append(t)
+    per: Dict[Tuple[str, str], float] = {}
+    reached: Dict[Tuple[str, str], bool] = {}
+    completion = {impl: {"finished": 0, "node_cap": 0, "allowance": 0, "deadline": 0, "error": 0} for impl in ("py", "js")}
+    for (i, lab, impl), ts in per_impl.items():
+        outs = {t["outcome"] for t in ts}
+        s = float(ADJ.PER_MOVE_CAP_S) if outs & set(cut) else sum(float(t["seconds"]) for t in ts)
+        per[(i, lab)] = per.get((i, lab), 0.0) + s
+        ref = [t for t in ts if t["kind"] == "refute"]
+        ok = bool(ref) and ref[0]["outcome"] != "deadline"
+        reached[(i, lab)] = reached.get((i, lab), True) and ok
+        key = ("deadline" if "deadline" in outs else "allowance" if "timeout" in outs
+               else "error" if "error" in outs else "node_cap" if "capped" in outs else "finished")
+        completion[impl][key] += 1
+    for k in per:
+        reached.setdefault(k, False)
+    n_reached = {lab: sum(1 for (i, l), r in reached.items() if r and l == lab) for lab in ("T", "S", "T=S")}
+    study_reached = sum(n_reached[lab] for lab in STUDY_LABELS)
+    vals = [per[k] for k, r in reached.items() if r]
+    c = _mean(vals)
     unknown = sum(1 for s in statuses if s in ADJ.UNKNOWN)
-    cls = "ADJ_TOO_COSTLY" if LAUNCH_FACTOR * proj > CAP_S["adjudicate"] else ("ADJ_WEAK" if unknown else "ADJ_OK")
-    times = sorted(per.values())
-    return {"moves": len(per), "per_move_mean_s": c, "per_move_max_s": times[-1] if times else None,
+    unest = [] if study_reached and c is not None else ["no study move (T or S) reached adjudication"]
+    proj = None if unest else n_moves * c / ADJ.WORKERS + wiring_s
+    if proj is None:
+        cls = ADJ_UNESTABLISHED
+    else:
+        cls = "ADJ_TOO_COSTLY" if LAUNCH_FACTOR * proj > CAP_S["adjudicate"] else ("ADJ_WEAK" if unknown else "ADJ_OK")
+    times = sorted(vals)
+    return {"moves": len(per), "moves_reached": n_reached, "per_move_mean_s": c, "per_move_max_s": times[-1] if times else None,
             "unknown_moves": unknown, "capped": sum(s == "CAPPED" for s in statuses),
             "unverified": sum(s == "UNVERIFIED" for s in statuses), "disputed": sum(s == "DISPUTED" for s in statuses),
-            "worst_case_moves": n_moves, "projection_s": proj, "class": cls,
-            "timeouts": sum(1 for t in tasks if t["outcome"] == "timeout"),
-            "py_task_max_s": max([t["seconds"] for t in tasks if t["impl"] == "py"], default=None),
-            "js_task_max_s": max([t["seconds"] for t in tasks if t["impl"] == "js"], default=None)}
+            "worst_case_moves": n_moves, "projection_s": proj, "unestablished": unest, "established": not unest,
+            "class": cls, "completion_by_impl": completion,
+            "py_task_max_s": max([t["seconds"] for t in tasks if t["impl"] == "py" and not t["id"].endswith("/L3")], default=None),
+            "js_task_max_s": max([t["seconds"] for t in tasks if t["impl"] == "js" and not t["id"].endswith("/L3")], default=None)}
 
 
 # ───────────────────────────────────────────── subprocess stages ─────────────────────────────────────────────
@@ -357,7 +417,10 @@ def run_smoke(a, root: pathlib.Path = ROOT, gate=S.gate_open) -> Dict[str, Any]:
         }
         pricing["proceed"] = {"generation_launch_ok": pricing["generation"]["launch_ok"],
                               "measurement_launch_ok": pricing["measurement"]["launch_ok"],
-                              "adjudication_class": pricing["adjudication"]["class"]}
+                              "adjudication_class": pricing["adjudication"]["class"],
+                              "unestablished": [*(f"generation: {u}" for u in pricing["generation"]["unestablished"]),
+                                                *(f"measurement: {u}" for u in pricing["measurement"]["unestablished"]),
+                                                *(f"adjudication: {u}" for u in pricing["adjudication"]["unestablished"])]}
         rec.update(status="COMPLETED", seconds=time.monotonic() - t0, proceed=pricing["proceed"])
         out.mkdir(parents=True)
         with open(out / "pricing.json", "x") as fh:
@@ -453,6 +516,8 @@ def run_adjudicate(a, root: pathlib.Path = ROOT, gate=S.gate_open) -> Dict[str, 
     hard = AN.load_hard(m / "hard" / "hard.jsonl")
     items = adjudication_items(doc, teacher, hard, smoke=False)
     pr = json.loads((root / RUN_REL["smoke"] / "pricing.json").read_text())["adjudication"]
+    if pr.get("class") != "ADJ_OK" or pr.get("projection_s") is None or pr.get("per_move_mean_s") is None:
+        raise Refused(f"the smoke's adjudication pricing is {pr.get('class')} (study adjudication needs an established ADJ_OK)")
     proj = len(items) * pr["per_move_mean_s"] / ADJ.WORKERS + pr["wiring_seconds"]
     if LAUNCH_FACTOR * proj > CAP_S["adjudicate"]:
         raise Refused(f"1.5 x P_adj = {LAUNCH_FACTOR * proj:.0f} s exceeds {CAP_S['adjudicate']} s ({len(items)} moves)")

@@ -341,6 +341,168 @@ def test_price_generation_by_role_and_unestablished_yield():
     assert g2["projection_s"] is None and g2["launch_ok"] is False
 
 
+# ── fix 1 (user's smoke approval 2026-12-01): missing data is UNESTABLISHED, never LAUNCH_OK or ADJ_OK ──
+
+def _gen_slots():
+    slots = []
+    for st, t in (("opening", 12), ("middle", 30), ("late", 50)):
+        for co in S.COLOURS:
+            for ro in S.ROLES:
+                slots.append({"subcell": f"{st}/{co}/{ro}", "status": "POSITION", "target_ply": t, "seconds": 0.01 * (t - 4)})
+    return slots
+
+
+def test_price_generation_cheap_and_complete_is_launch_ok():
+    g = R.price_generation(_gen_slots(), 30.0)
+    assert g["established"] and g["unestablished"] == [] and g["launch_ok"] is True
+    assert all(v is not None for v in g["by_role"].values())
+
+
+@pytest.mark.parametrize("drop, reason", [
+    (lambda s: s["subcell"].startswith("middle/") and s["subcell"].endswith("/hard"), "middle/hard: no attempt"),
+    (lambda s: s["subcell"].startswith("opening/") and s["subcell"].endswith("/teacher") and s["status"] == "POSITION", None),
+])
+def test_price_generation_missing_group_is_unestablished_even_when_cheap(drop, reason):
+    slots = _gen_slots()
+    if reason is None:     # attempts but no usable position: replace the group's positions with TERMINAL slots
+        slots = [({**s, "status": "TERMINAL", "seconds": 1.0} if drop(s) else s) for s in slots]
+        reason = "opening/teacher: no usable position"
+    else:
+        slots = [s for s in slots if not drop(s)]
+    g = R.price_generation(slots, 30.0)
+    assert reason in g["unestablished"]
+    assert g["projection_s"] is None and g["launch_ok"] is False and g["established"] is False
+    role = reason.split(":")[0].split("/")[1]
+    assert g["by_role"][role] is None and g["groups"][reason.split(":")[0]]["projected_s"] is None
+    other = "teacher" if role == "hard" else "hard"
+    assert g["by_role"][other] is not None
+
+
+def test_price_generation_no_positions_at_all_is_unestablished():
+    slots = [{**s, "status": "TERMINAL", "seconds": 1.0} for s in _gen_slots()]
+    g = R.price_generation(slots, 30.0)
+    assert g["per_ply_s"] is None and "per-ply time: no usable position" in g["unestablished"]
+    assert g["projection_s"] is None and g["launch_ok"] is False
+    assert R.price_generation([], 30.0)["launch_ok"] is False
+
+
+def test_price_measurement_missing_mode_or_teacher_is_unestablished():
+    both = [{"ply": 30, "seconds": 1.0}, {"ply": 10, "seconds": 0.5}]
+    ok = R.price_measurement(both, 4.0, 2, 60.0)
+    assert ok["established"] and ok["projection_s"] > 0 and ok["launch_ok"] is True
+    for rows, n, reason in ((both[1:], 2, "halving"), (both[:1], 2, "PUCT"), ([], 0, "teacher")):
+        m = R.price_measurement(rows, 4.0, n, 60.0)
+        assert any(u.startswith(reason) for u in m["unestablished"]), m["unestablished"]
+        assert m["projection_s"] is None and m["launch_ok"] is False
+
+
+def _task(i, lab, impl, kind, s, outcome="done"):
+    return {"id": i, "label": lab, "impl": impl, "kind": kind, "seconds": s, "outcome": outcome}
+
+
+def test_price_adjudication_no_study_move_reached_is_unestablished():
+    ctrl = [_task("black/game 6/L3", "control A", i, "refute", 1.0) for i in ("py", "js")]
+    tes = [_task("p0", "T=S", i, "refute", 1.0) for i in ("py", "js")]
+    cut = [_task("p1", lab, i, "refute", 0.0, "deadline") for lab in ("T", "S") for i in ("py", "js")]
+    half = [_task("p2", "T", "py", "refute", 1.0), _task("p2", "T", "js", "refute", 3.0, "deadline")]
+    for tasks in ([], ctrl, tes, ctrl + tes, cut, tes + cut, half):
+        a = R.price_adjudication(tasks, [], 100.0)
+        assert a["class"] == R.ADJ_UNESTABLISHED and a["projection_s"] is None and a["established"] is False
+        assert a["unestablished"] == ["no study move (T or S) reached adjudication"]
+    good = [_task("p3", "S", i, "refute", 2.0) for i in ("py", "js")]
+    a = R.price_adjudication(tes + cut + good, [], 100.0)
+    assert a["class"] == "ADJ_OK" and a["moves_reached"] == {"T": 0, "S": 1, "T=S": 1}
+    assert a["per_move_mean_s"] == 3.0       # (T=S 2.0 + S 4.0) / 2: the deadline-cut moves are not priced
+
+
+def test_price_adjudication_charges_one_shared_allowance_per_implementation():
+    tasks = [_task("p0", "T", "py", "refute", 1.0), _task("p0", "T", "py", "win", 2.0),
+             _task("p0", "T", "js", "refute", 300.0), _task("p0", "T", "js", "win", 600.0, "timeout")]
+    a = R.price_adjudication(tasks, ["UNREFUTED_F12"], 0.0)
+    assert a["per_move_mean_s"] == 3.0 + ADJ.PER_MOVE_CAP_S          # js charged 900 in all, not 300 + 900
+    assert a["completion_by_impl"]["py"]["finished"] == 1 and a["completion_by_impl"]["js"]["allowance"] == 1
+    assert set(a["completion_by_impl"]["js"]) == {"finished", "node_cap", "allowance", "deadline", "error"}
+
+
+def test_unestablished_pricing_refuses_generation_and_study_adjudication(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "common_preconditions", lambda *a, **k: None)
+    monkeypatch.setattr(R, "committed_unchanged", lambda *a, **k: [])
+    monkeypatch.setattr(R, "_frozen", lambda root: (None, {"positions": []}))
+    smoke = tmp_path / R.RUN_REL["smoke"]
+    smoke.mkdir(parents=True)
+    pricing = {"proceed": {"generation_launch_ok": True, "measurement_launch_ok": True,
+                           "adjudication_class": R.ADJ_UNESTABLISHED},
+               "adjudication": {"class": R.ADJ_UNESTABLISHED, "projection_s": None, "per_move_mean_s": None,
+                                "wiring_seconds": 100.0}}
+    (smoke / "pricing.json").write_text(json.dumps(pricing))
+    a = type("A", (), {"q1_only": False, "node": "node"})()
+    with pytest.raises(R.Refused, match="ADJ_UNESTABLISHED"):
+        R.run_generate(a, root=tmp_path)
+    m = tmp_path / R.RUN_REL["measure"]
+    (m / "hard").mkdir(parents=True)
+    (m / "record.json").write_text(json.dumps({"status": "COMPLETED"}))
+    (m / "teacher.json").write_text(json.dumps({"scores": {}}))
+    (m / "hard" / "hard.jsonl").write_text("")
+    with pytest.raises(R.Refused, match="needs an established ADJ_OK"):
+        R.run_adjudicate(a, root=tmp_path)
+    pricing["adjudication"].update({"class": "ADJ_WEAK", "projection_s": 900.0, "per_move_mean_s": 10.0})
+    (smoke / "pricing.json").write_text(json.dumps(pricing))
+    with pytest.raises(R.Refused, match="ADJ_WEAK"):
+        R.run_adjudicate(a, root=tmp_path)
+    assert not (tmp_path / R.RUN_REL["generate"]).exists() and not (tmp_path / R.RUN_REL["adjudicate"]).exists()
+
+
+# ── fix 2 (user's smoke approval 2026-12-01): one 900 s allowance per implementation per move ──
+
+def test_win_check_gets_only_the_allowance_the_refutation_left():
+    seen = []
+
+    def fake_run(jobs, cmd, **kw):
+        seen.append(jobs)
+        if jobs and jobs[0]["kind"] == "refute":
+            return [{"refuted": False, "seconds": 100.0 if j["impl"] == "js" else 2.0} for j in jobs]
+        return [{"timeout": True, "seconds": j["cap_s"]} for j in jobs]
+    items = [{"id": "p0", "label": "T", "moves": [], "move": [1, 1]}]
+    res = ADJ.adjudicate_moves(items, run=fake_run, cap_s=900)
+    caps = {j["impl"]: j["cap_s"] for j in seen[1]}
+    assert caps == {"py": 898.0, "js": 800.0}
+    assert all("cap_s" not in j for j in seen[0])
+    r = res["results"][0]
+    assert (r["status"], r["win"], r["py"], r["js"]) == ("UNREFUTED_F12", "UNKNOWN", "UNREFUTED_F12", "UNREFUTED_F12")
+    assert [t["outcome"] for t in res["tasks"]] == ["done", "done", "timeout", "timeout"]
+
+
+def test_run_queue_per_job_cap_spent_cap_and_deadline_marks(tmp_path):
+    code = {"ok": "import json; print(json.dumps({'refuted': False}))", "slow": "import time; time.sleep(5)"}
+    cmd = lambda j: [sys.executable, "-c", code[j["c"]]]  # noqa: E731
+    out = ADJ.run_queue([{"c": "slow", "cap_s": 0.5}, {"c": "ok", "cap_s": 0.0}, {"c": "ok"}], cmd, workers=3,
+                        cap_s=60.0, root=tmp_path)
+    assert out[0].get("timeout") and not out[0].get("deadline") and out[0]["seconds"] < 3
+    assert out[1] == {"timeout": True, "not_started": True, "seconds": 0.0}
+    assert out[2]["refuted"] is False
+    t = [0.0]
+    out2 = ADJ.run_queue([{"c": "ok"}], cmd, deadline=0.0, clock=lambda: t[0], root=tmp_path)
+    assert out2[0].get("deadline") and out2[0].get("not_started")
+
+
+def test_shared_allowance_end_to_end_preserves_the_refutation_result(tmp_path):
+    """Real processes: the refutation finishes in ~0.6 s of a 1.5 s allowance; the win check would take 5 s and is
+    killed at the ~0.9 s left. The completed refutation result stands; the implementation's total stays near 1.5 s."""
+    code = {"refute": "import json, time; time.sleep(0.6); print(json.dumps({'refuted': False}))",
+            "win": "import time; time.sleep(5)"}
+
+    def run(jobs, make_cmd, **kw):
+        return ADJ.run_queue(jobs, lambda j: [sys.executable, "-c", code[j["kind"]]], root=tmp_path, **kw)
+    items = [{"id": "p0", "label": "S", "moves": [], "move": [3, 3]}]
+    res = ADJ.adjudicate_moves(items, run=run, cap_s=1.5)
+    r = res["results"][0]
+    assert (r["status"], r["win"]) == ("UNREFUTED_F12", "UNKNOWN")
+    for impl in ("py", "js"):
+        ts = [t for t in res["tasks"] if t["impl"] == impl]
+        assert [t["outcome"] for t in ts] == ["done", "timeout"]
+        assert sum(t["seconds"] for t in ts) < 1.5 + 0.5
+
+
 @pytest.mark.parametrize("stage", ["smoke", "generate", "measure", "adjudicate"])
 def test_every_stage_refuses_with_its_gate_closed_and_writes_nothing(stage, capsys):
     argv = [stage, "--teacher-python", "x", "--clone-root", "y"]
@@ -449,8 +611,10 @@ def test_wrapper_library_checks_and_never_stops_the_product():
     lib = LIB.read_text()
     for needle in ("HEAD is not the one-line opening", "the tree is not clean", "idle_gate wait", "background_compute check",
                    "onnxruntime-node resolves outside this tree", "the teacher clone is not at", "UnrealEditor",
-                   S.CARD_SHA256, "4143d1dd", "PREV_PIN", "build_tests.txt", "wiring.json"):
+                   S.CARD_SHA256, "4143d1dd", "PREV_PIN", "TESTS_REL=$BUILD_REL/build_tests_r2.txt",
+                   "WIRING_REL=$BUILD_REL/wiring_r2.json"):
         assert needle in lib, needle
+    assert R.BUILD_TESTS_REL.endswith("/build_tests_r2.txt") and R.WIRING_REL.endswith("/wiring_r2.json")
     assert not re.search(r"\b(pkill|killall|lsof)\b", lib)
     for line in lib.splitlines():
         if "server/index" in line:

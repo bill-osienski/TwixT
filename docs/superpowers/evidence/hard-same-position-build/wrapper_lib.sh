@@ -14,8 +14,9 @@ PLAN_REL=docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.
 PLAN_SHA256=4143d1dd6e136a2261f638bf4dd4129c3f0556d6bd0e834b72a2997f6c013a07
 GATE_REL=scripts/GPU/alphazero/hsp_authorization.py
 BUILD_REL=docs/superpowers/evidence/hard-same-position-build
-TESTS_REL=$BUILD_REL/build_tests.txt
-WIRING_REL=$BUILD_REL/wiring.json
+# The revision-2 build records (ledger entry 104: the pricing and shared-allowance fixes); the first records stay committed, unread.
+TESTS_REL=$BUILD_REL/build_tests_r2.txt
+WIRING_REL=$BUILD_REL/wiring_r2.json
 MODEL_DIR_REL=models/627c8d774df838a8
 MANIFEST_SHA256=abf3931d920f788de146cf8dafbd213581f682a754b65df1520d42eae954071d
 GRAPH_SHA256=3beaeed15a97f28c69e639b6c5ab2466f961a1aa75f232755e581d592fcb55af
@@ -120,10 +121,10 @@ git ls-files --error-unmatch "$PLAN_REL" > /dev/null 2>&1 || refuse "$PLAN_REL i
 for f in $BUILD_FILES "$TESTS_REL" "$WIRING_REL"; do
   git ls-files --error-unmatch "$f" > /dev/null 2>&1 || refuse "$f is not committed"
 done
-grep -q "pytest exit 0" "$TESTS_REL" || refuse "pytest did not exit 0 in build_tests.txt"
-grep -q "node exit 0" "$TESTS_REL" || refuse "node --test did not exit 0 in build_tests.txt"
-grep -q "teacher-venv preflight exit 0" "$TESTS_REL" || refuse "the teacher-venv preflight did not exit 0 in build_tests.txt"
-grep -q '"ok": true' "$WIRING_REL" || refuse "the build's wiring.json is not ok"
+grep -q "pytest exit 0" "$TESTS_REL" || refuse "pytest did not exit 0 in $TESTS_REL"
+grep -q "node exit 0" "$TESTS_REL" || refuse "node --test did not exit 0 in $TESTS_REL"
+grep -q "teacher-venv preflight exit 0" "$TESTS_REL" || refuse "the teacher-venv preflight did not exit 0 in $TESTS_REL"
+grep -q '"ok": true' "$WIRING_REL" || refuse "the build's $WIRING_REL is not ok"
 # THE PREVIOUS STAGE (§9.3): its record pinned by a one-line commit at this stage's approval, and a clean completion.
 case "$PREV_PIN" in
   NONE) ;;
