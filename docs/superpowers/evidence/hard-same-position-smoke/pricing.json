@@ -1,0 +1,211 @@
+{
+ "adjudication": {
+  "capped": 0,
+  "class": "ADJ_OK",
+  "completion_by_impl": {
+   "js": {
+    "allowance": 0,
+    "deadline": 0,
+    "error": 0,
+    "finished": 38,
+    "node_cap": 0
+   },
+   "py": {
+    "allowance": 0,
+    "deadline": 0,
+    "error": 0,
+    "finished": 38,
+    "node_cap": 0
+   }
+  },
+  "disputed": 0,
+  "established": true,
+  "js_task_max_s": 11.375,
+  "moves": 38,
+  "moves_reached": {
+   "S": 11,
+   "T": 11,
+   "T=S": 16
+  },
+  "per_move_max_s": 11.751,
+  "per_move_mean_s": 1.035842105263158,
+  "projection_s": 188.89922692068018,
+  "py_task_max_s": 0.376,
+  "unestablished": [],
+  "unknown_moves": 0,
+  "unverified": 0,
+  "wiring_ok": true,
+  "wiring_seconds": 106.03185849962756,
+  "worst_case_moves": 640
+ },
+ "generation": {
+  "by_role": {
+   "hard": 34694.41408088324,
+   "teacher": 31138.30220965472
+  },
+  "by_subcell": {
+   "late/black/hard": {
+    "DUPLICATE": 0,
+    "TERMINAL": 31,
+    "attempts": 32,
+    "positions": 1,
+    "quota": 4
+   },
+   "late/black/teacher": {
+    "DUPLICATE": 0,
+    "TERMINAL": 10,
+    "attempts": 14,
+    "positions": 4,
+    "quota": 4
+   },
+   "late/red/hard": {
+    "DUPLICATE": 0,
+    "TERMINAL": 5,
+    "attempts": 9,
+    "positions": 4,
+    "quota": 4
+   },
+   "late/red/teacher": {
+    "DUPLICATE": 0,
+    "TERMINAL": 30,
+    "attempts": 32,
+    "positions": 2,
+    "quota": 4
+   },
+   "middle/black/hard": {
+    "DUPLICATE": 0,
+    "TERMINAL": 2,
+    "attempts": 6,
+    "positions": 4,
+    "quota": 4
+   },
+   "middle/black/teacher": {
+    "DUPLICATE": 0,
+    "TERMINAL": 0,
+    "attempts": 4,
+    "positions": 4,
+    "quota": 4
+   },
+   "middle/red/hard": {
+    "DUPLICATE": 0,
+    "TERMINAL": 1,
+    "attempts": 5,
+    "positions": 4,
+    "quota": 4
+   },
+   "middle/red/teacher": {
+    "DUPLICATE": 0,
+    "TERMINAL": 6,
+    "attempts": 10,
+    "positions": 4,
+    "quota": 4
+   },
+   "opening/black/hard": {
+    "DUPLICATE": 0,
+    "TERMINAL": 0,
+    "attempts": 2,
+    "positions": 2,
+    "quota": 2
+   },
+   "opening/black/teacher": {
+    "DUPLICATE": 0,
+    "TERMINAL": 0,
+    "attempts": 2,
+    "positions": 2,
+    "quota": 2
+   },
+   "opening/red/hard": {
+    "DUPLICATE": 0,
+    "TERMINAL": 0,
+    "attempts": 2,
+    "positions": 2,
+    "quota": 2
+   },
+   "opening/red/teacher": {
+    "DUPLICATE": 0,
+    "TERMINAL": 0,
+    "attempts": 2,
+    "positions": 2,
+    "quota": 2
+   }
+  },
+  "established": true,
+  "groups": {
+   "late/hard": {
+    "attempts": 41,
+    "positions": 5,
+    "projected_s": 30589.62376348128,
+    "yield": 0.12195121951219512,
+    "yield_lower95": 0.04930392175463122
+   },
+   "late/teacher": {
+    "attempts": 46,
+    "positions": 6,
+    "projected_s": 26006.61103651545,
+    "yield": 0.13043478260869565,
+    "yield_lower95": 0.05836072309843348
+   },
+   "middle/hard": {
+    "attempts": 11,
+    "positions": 8,
+    "projected_s": 3111.839281113671,
+    "yield": 0.7272727272727273,
+    "yield_lower95": 0.43562581171076953
+   },
+   "middle/teacher": {
+    "attempts": 14,
+    "positions": 8,
+    "projected_s": 4138.740136850988,
+    "yield": 0.5714285714285714,
+    "yield_lower95": 0.325028481603775
+   },
+   "opening/hard": {
+    "attempts": 4,
+    "positions": 4,
+    "projected_s": 992.9510362882859,
+    "yield": 1.0,
+    "yield_lower95": 0.47287080450158797
+   },
+   "opening/teacher": {
+    "attempts": 4,
+    "positions": 4,
+    "projected_s": 992.9510362882859,
+    "yield": 1.0,
+    "yield_lower95": 0.47287080450158797
+   }
+  },
+  "launch_ok": false,
+  "per_ply_s": 0.6904964049416578,
+  "projection_s": 65834.25630270496,
+  "smoke_positions": 35,
+  "smoke_slots": 120,
+  "smoke_status": "STOP_ATTEMPTS",
+  "unestablished": []
+ },
+ "integrity": {
+  "i1": 5,
+  "i2_and_i3_teacher": "passed",
+  "i3_hard": 5,
+  "lockstep_dropped": 0
+ },
+ "measurement": {
+  "established": true,
+  "halving_s": 2.5515874120370374,
+  "launch_ok": true,
+  "projection_s": 1446.6838892235228,
+  "puct_s": 2.7096656041250005,
+  "teacher_per_position_s": 0.1967112190622304,
+  "timed_positions": {
+   "halving": 27,
+   "puct": 8
+  },
+  "unestablished": []
+ },
+ "proceed": {
+  "adjudication_class": "ADJ_OK",
+  "generation_launch_ok": false,
+  "measurement_launch_ok": true,
+  "unestablished": []
+ },
+ "schema": "hard-same-position-pricing/1"
+}

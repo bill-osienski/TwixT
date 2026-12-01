@@ -371,6 +371,7 @@ knob) is not a new hypothesis.
 > **Hard–teacher same-position divergence: card REVISED to revision 1 after the user's review, proposal only (decision note, 2026-11-30).** Card revision 1 (`4143d1dd…`; revision 0 `38e425e7…`). Position source, cells and T / P / S unchanged. (1) At the ranking that drops T, the whole entering candidate set is reranked by backed-up q alone (same survivor count; ties: q, visits, (row, col)): PRIOR_TERM if T would survive, LOW_Q if not, each with T's visits at the drop (3 / 9 / 21 / ~49). LOW_Q is a search observation, not a value-head finding; revision 0's VALUE / RANKING withdrawn. (2) Per-move statuses PROVEN_WIN / REFUTED_F12 / UNREFUTED_F12 / CAPPED / UNVERIFIED / DISPUTED; counted case HARD_REFUTED_TEACHER_UNREFUTED_F12; reverse and proven wins separate; NO_TACTICAL_ROUTE iff upper95((K + U)/N) < 0.02 with possible-positive unknowns U (K + U <= 2 at N = 320), else UNRESOLVED; 3+ disputes VOID. (3) Smoke of 40 positions prices generation, measurement and adjudication (per-move JS cap 900 s; the defence verifier's slowest reply took 6.5 h); ADJ_OK / ADJ_WEAK / ADJ_TOO_COSTLY; written proceed evidence per stage; follow-up table for an inconclusive Q2 (at most one games-judged card: root ranking for PRIOR_TERM_LED, opening readout for READOUT_LED; none for LOW_Q_LED, CUT_LED or MIXED). (4) Prefix replays kept as explicit integrity evaluations I1-I3 in the permissions and budget. Prediction restated for the new classes: LOW_Q_LED ~50%, MIXED ~40%; Q2 UNRESOLVED ~60%. Nothing built, loaded or played; not pushed. See #267.
 > **Same-position divergence study: MODEL-FREE BUILD COMPLETE under card revision 1, not run; returned for the smoke decision (Post-closure entry 103, 2026-11-30/12-01).** Build `e9589074`; test record and wiring at the next commit. Three clarifications from the user's build approval are recorded in the entry: opening selection probabilities from the shipped sampler's own weights with T classed per seed (UNVISITED / MINOR / LEADER / CO_LEADER, the last split by the row/column tie-break) and READOUT_LED on what a deterministic tie rule would remove; the q-only comparison holds the recorded values and candidates, equalizes the priors and uses the shipped (row, col) tie-break; quotas per colour x stage x role (40 each) with yield and cost per role. Also recorded: the card's wiring controls were wrong (A replies of L1/L2 fixtures survive only their class horizon), so the 12 controls come from the L3 stratum; tests 43 + 13 passed, teacher-venv preflight ok (network tripwired), wiring 24/24 in 102 s, schedule reproduced (8,397 excluded positions incl. the benchmarks' openings re-derived in memory). Gates closed; nothing generated, loaded or played; not pushed. See #268.
 > **Same-position divergence study: TWO FIXES BEFORE THE SMOKE, gates closed (Post-closure entry 104, 2026-12-01).** Fix commit `30c98ae5`. (1) Missing data is UNESTABLISHED, never LAUNCH_OK or ADJ_OK: a (stage, role) generation group with no attempt or no usable position, a search mode with no timed position, a teacher with no scored position, or no study move (T or S) whose refutation checks ended on their own leaves that projection None; the adjudication class is then ADJ_UNESTABLISHED (a fourth label), and study adjudication refuses unless the smoke's class is an established ADJ_OK. (2) One 900 s allowance per implementation per move, shared by the refutation and the optional win check; a win check that runs out leaves the completed refutation result. Tests 54 + 13 passed, 9 mutants caught, preflight ok, wiring 24/24 in 106 s (revision-2 records). Next: the user-approved smoke, once. See #269.
+> **Same-position divergence study: SMOKE RUN ONCE — adjudication ADJ_OK, measurement LAUNCH_OK, generation NOT LAUNCH_OK (Post-closure entry 105, 2026-12-01).** Launch tree gate-open `31805229` (HSP_SMOKE_AUTHORIZED only; not merged); outer COMPLETED, exit 0/0, 2,449 s, gate restored, no survivors, deployed Hard 16291/16299 before and after. Generation STOP_ATTEMPTS at 120 slots with 35 of 40 positions; per-ply 0.69 s; projection 65,834 s (18.3 h) against the 19,200 s launch limit (1.5 x P_gen <= 28,800 s); the late band is 56,596 s of it (late yields 5/41 and 6/46, lower95 0.049 / 0.058; the card planned ~0.35). Measurement 1,447 s (launch limit 2,400 s). Adjudication 38 moves, all finished by both implementations (no node cap, allowance, deadline or error), mean 1.04 s / move, max 11.8 s; projection 189 s; 0 unknown; wiring ok. I1 5, I2/I3 passed, lockstep 0 dropped. Card prediction ADJ_OK ~45% matched its most likely class; the generation planning (4.2 h) did not. A pricing field written by entry 104's fix (moves_reached by label) reveals the smoke's T = S count, which card §9.1 kept inside the process: disclosed, not used. Generation returns to the user (card §9.3: reducing N is the user's decision). See #270.
 
 ## Historical proposal check — programme now closed
 
@@ -2278,6 +2279,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 267. **The same-position divergence card is revised to revision 1 and not approved (2026-11-30, decision note).** In addition to #233-#266, do **not**: build, run the smoke, generate, load either engine, play a prefix, adjudicate or score under it before the user approves that stage and grants the new narrow #52/#195 exception; read LOW_Q, PRIOR_TERM or CUT as a value-head or policy-head finding, or LOW_Q as showing T was the better move; cite revision 0's VALUE / RANKING classes or its fate prediction; count an UNKNOWN (CAPPED, UNVERIFIED, DISPUTED) move as UNREFUTED, or declare NO_TACTICAL_ROUTE while possible-positive unknowns could move the bound across 0.02; change the q-only reranking's survivor count or tie rule, the 900 s per-move cap, the ADJ classes or the §9.3 proceed evidence after any smoke figure is seen; report from the smoke anything but pricing; score any position outside the frozen file except the listed I1-I3 integrity evaluations, or use their outputs for any readout; reduce N without the user's decision; justify a product change, or more than one games-judged card, from a descriptive result; or push.
 268. **The same-position divergence study is built and only the build is approved (2026-11-30/12-01, Post-closure entry 103).** In addition to #233-#267, do **not**: open any HSP_* gate, run the smoke, generate, load either engine, play a prefix, adjudicate or analyse before the user approves that stage; pin a later wrapper's PREV_PIN before its stage's approval; run generation with --q1-only, or propose the full run, without first returning the case for Q1 alone if the smoke prices adjudication ADJ_WEAK or ADJ_TOO_COSTLY; read any benchmark evidence (the benchmark openings enter only as in-memory re-derivations); change the clarified definitions (per-seed opening classes with co-leaders and the removable share; equal-prior reranking with the (row, col) tie-break; role quotas), the L3 wiring controls, the intervals, the caps or the pricing rules after any smoke figure is seen; report from the smoke anything but its record and pricing; or push.
 269. **The same-position study's pricing and allowance were fixed before any smoke figure (2026-12-01, Post-closure entry 104).** In addition to #233-#268, do **not**: read a missing time, group or move set as zero or as passing (an unestablished projection is never LAUNCH_OK or ADJ_OK, and ADJ_UNESTABLISHED never permits generation without the user's Q1-only approval); give an implementation more than one 900 s allowance per move, or discard a completed refutation result because its win check ran out; price a move cut or skipped by the stage deadline from its partial time; report check completions by check kind (win checks run only for unrefuted moves); run the smoke more than once or retry it; run any stage from the pre-fix records (`build_tests.txt`, `wiring.json`); or push.
+270. **The same-position smoke ran once; generation's projection failed (2026-12-01, Post-closure entry 105).** In addition to #233-#269, do **not**: rerun or extend the smoke, or open HSP_GENERATE_AUTHORIZED, before the user's decision on N (card §9.3); pass --q1-only or change the pricing rule, the yield bound, the role pooling or the 120-attempt limit to make generation LAUNCH_OK; plan N, the late quota or Q1 power from the smoke's T = S count (the `moves_reached` field, a disclosed breach of card §9.1; smoke positions are never study positions); read the TERMINAL counts by Hard's colour as game outcomes or strength; read ADJ_OK from 38 smoke moves as showing the study's moves will finish (0 unknown of 38 allows an unknown rate up to ~7.6%, upper95); or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -16867,3 +16869,58 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
 - **Did it match the prediction:** none stated.
 - **Status:** next is the user-approved smoke, once, from a clean launch tree with only `HSP_SMOKE_AUTHORIZED` opened.
   The 120-attempt limit and the 10,800 s wrapper ceiling are unchanged. Deployed Hard untouched; not pushed. See #269.
+
+#### Post-closure entry 105 — Same-position divergence study: SMOKE run once; adjudication ADJ_OK, measurement LAUNCH_OK, generation NOT LAUNCH_OK; returned for the user's decision on N (2026-12-01)
+
+- **Test:** the one approved smoke (user's approval 2026-12-01: #52/#195 exception limited to the smoke's stopped
+  prefixes, scoring and listed integrity checks; Hard read-only in the launch tree; 120-attempt limit, 10,800 s ceiling).
+  Pricing only: generation, measurement and adjudication projections for the 480-position study, and the ADJ class.
+- **Hypothesis:** the card's planning (§9.4) and smoke prediction (§8).
+- **Prediction on record** (card revision 1 §8, before any build): smoke adjudication ADJ_OK ~45%, ADJ_WEAK ~40%,
+  ADJ_TOO_COSTLY ~15%. Planning (§9.4): generation ~15,000 s (4.2 h) with late yield ~0.35; measurement ~1,500 s.
+- **What ran:**
+  - launch tree `/Users/bill/projects/TwixT_Game-hsp-smoke`, branch `hsp-smoke-launch`, gate-open `31805229` over
+    `6f56d3c6` (HSP_SMOKE_AUTHORIZED only; not merged); `node_modules` APFS-cloned, onnxruntime-node 1.23.2 resolved
+    inside the tree;
+  - before the gate: every stage command line was checked with the gate closed (all seven parse and refuse at the gate,
+    exit 4);
+  - wrapper `docs/superpowers/evidence/hard-same-position-smoke-run/01_wrapper.sh`: idle gate held 60 s, BOINC clear
+    (podman exempt), Unreal not running, teacher-venv preflight ok, Hard pins ok;
+  - outer.json (`8e08efd2…`): inner 0, COMPLETED, outer 0, gate restored, no survivors, record by script, 2,449 s;
+    deployed Hard 16291/16299 before and after;
+  - `docs/superpowers/evidence/hard-same-position-smoke/record.json` (`da445dd8…`) and `pricing.json` (`7cc5f963…`),
+    copied byte-identical from the launch tree.
+- **Result — generation: NOT LAUNCH_OK.**
+  - STOP_ATTEMPTS: 120 slots, 35 of 40 positions; per-ply time 0.69 s (planning 0.64).
+  - Coverage by subcell (positions / attempts; quota 2 / 4 / 4): opening all 2/2; middle red/hard 4/5, black/teacher
+    4/4, black/hard 4/6, red/teacher 4/10; late red/hard 4/9, black/teacher 4/14, black/hard 1/32, red/teacher 2/32.
+    The two late subcells short of quota are those with Hard as black. TERMINAL counts are prefix lengths, not
+    outcomes; nothing here is read as strength.
+  - Groups (stage x role, colours pooled, the frozen rule): late/hard 5/41 (lower95 0.049) 30,590 s; late/teacher
+    6/46 (0.058) 26,007 s; middle/hard 8/11 3,112 s; middle/teacher 8/14 4,139 s; opening 4/4 each 993 s.
+  - Projection 65,834 s (18.3 h): by role hard 34,694 s, teacher 31,138 s. Launch needs 1.5 x P_gen <= 28,800 s, i.e.
+    P_gen <= 19,200 s. The late band is 56,596 s; everything else, with start-up, 9,238 s.
+  - Derived from the same rule (cost is linear in the quota): the projection passes with a late quota of at most 7 per
+    subcell (5: 16,313 s; 7: 19,142 s; 10: 23,387 s fails); without the late band, 9,238 s. Reference only; no rule
+    or quota was changed.
+- **Result — measurement: LAUNCH_OK.** Halving 2.55 s / position (27 timed), PUCT 2.71 s (8 timed), teacher 0.20 s;
+  projection 1,447 s against the 2,400 s launch limit.
+- **Result — adjudication: ADJ_OK.** 38 smoke moves reached adjudication; both implementations finished all 38 (no
+  node cap, allowance, deadline or error); mean 1.04 s per move (both implementations), max 11.8 s; JS task max 11.4 s,
+  Python 0.38 s; 0 capped, 0 unverified, 0 disputed; worst-case projection (640 moves, 8 workers, plus wiring 106 s)
+  189 s against the 9,600 s launch limit. Wiring ok.
+- **Integrity:** I1 5 byte-equal; I2 and teacher I3 passed; Hard I3 5; lockstep dropped 0.
+- **Disclosure — a §9.1 breach introduced by entry 104's fix.** `pricing.json` has `moves_reached` by label (T, S,
+  T = S), and `moves`. Together with the timed halving count, they give the number of ply >= 20 smoke positions where
+  T = S, which card §9.1 says does not leave the process. I added the field in entry 104 without checking it against
+  §9.1. The record is committed unchanged. The figure is not cited or used for planning (#270); smoke positions are
+  never study positions. No move, status, fate or verdict was written.
+- **Did it match the prediction:** adjudication ADJ_OK, the card's most likely class (~45%). Generation did not: the
+  planning assumed ~35% of late prefixes reach plies 40-59 (from entry 65's old student's median game length 35); the
+  smoke's late yields were 12-13% (point), with lower bounds of 5-6% priced by the frozen rule. Even at the point
+  yields the projection would be about 9.6 h (approximate, derived from the record's group costs), above the limit.
+  Measurement matched (1,447 vs ~1,500 s).
+- **Conclusion / status:** adjudication is cheap and complete on this smoke, so the Q1-only case the user asked for
+  under ADJ_WEAK / ADJ_TOO_COSTLY does not arise. Generation cannot launch at 480 under the frozen rule; per card §9.3
+  the stage returns and reducing N (or the late quota) is the user's decision. HSP_GENERATE_AUTHORIZED stays closed;
+  the launch tree keeps its gate-open commit, not merged. Deployed Hard untouched; not pushed. See #270.

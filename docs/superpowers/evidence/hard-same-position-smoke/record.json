@@ -1,0 +1,12 @@
+{
+ "proceed": {
+  "adjudication_class": "ADJ_OK",
+  "generation_launch_ok": false,
+  "measurement_launch_ok": true,
+  "unestablished": []
+ },
+ "schema": "hard-same-position-smoke/1",
+ "seconds": 2448.8347249999642,
+ "status": "COMPLETED",
+ "written_by": "script"
+}
