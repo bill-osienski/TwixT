@@ -368,6 +368,7 @@ knob) is not a new hypothesis.
 > **Hard context-sensitivity probe: construction deadline fix, then CONSTRUCTION run once — FROZEN 200 / 16 / 16 (Post-closure entry 101, 2026-11-30).** Build `569f3962`: the card's 30-minute cap now binds construction's JS checks (remaining-budget timeouts, pre-freeze re-check; a run reaching the cap is STOP_CAP and freezes nothing; fake-clock regression shows a late final JS batch cannot produce FROZEN); the committed FEASIBLE record and the feasibility wrapper's clean outer.json are verified; the 12 development and 60 pilot items seed the dedup set. Tests 54 + 8 passed (`72011ef4`). Run (gate-open `45e85376`, launch tree only; gate restored; deployed Hard untouched): 204 / 16 / 16 games, no JS rejections, no duplicates, wall 49.3 s of 1,800. Frozen `items.json` `7ce64cd8…`; scoring code and analyser hashed in `record.json` (`0d6dbfdb…`). Both model loads and scoring held. See #264.
 > **Hard context-sensitivity probe: SCORED once — SMALL; the line stops (Post-closure entry 102, 2026-11-30).** Scoring wrapper `e430606f` (frozen code and analyser unchanged; tests 57 + 8 and a model-free teacher-venv lockstep preflight, `eb403f4a`); gate-open `4a15440e`, launch tree only, gate restored, deployed Hard untouched; wall 127 s. Lockstep 232/232 with no network loaded; admitted N = 200, no drops; every control passed (unchanged |Δ| = 0 for both networks; Hard moved on 16/16 local controls; Hard's distant |Δ| = 0 exactly). Teacher S = 0, R = 0 of 200: upper95(S/N) = 0.0149 < 0.10, lower bounds 0. Teacher distant |Δ| median 0.010 nats, max 0.62 (< log 2). Mirror-averaged order flips 0 for both (descriptive). 928 ONNX runs and 928 teacher evaluations. Prediction (CONTEXT_SIGNAL about 0.40, median |Δ_T| about 0.15) did not match. No architecture fit on this evidence. See #265.
 > **Hard–teacher same-position divergence: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.md` (revision 0, `38e425e7…`). The context-sensitivity line stays closed under #265. On 480 fresh positions from Hard-vs-teacher game prefixes (fresh openings; each game stopped at a pre-drawn ply, so no engine acts on the sampled position and no winner is computed; 2 colours × opening 6-19 / middle 20-39 / late 40-59 × 80), compare the teacher's greedy move T, Hard's shipped-prior top P and Hard's 200-simulation choice S, and trace T through Hard's search. Primary (Q1): T's fate where S ≠ T at ply ≥ 20 — CUT / VALUE (Hard's q preferred others) / RANKING (the halving prior term removed it); VALUE_LED, RANKING_LED or CUT_LED iff that class's CP95 lower bound ≥ 0.50, else MIXED; opening READOUT_LED separately. Q2: an exact rules-only F12 check by the Python solver and the independent JS rules on every ply ≥ 20 disagreement; TACTICAL_ROUTE iff lower95(T_SAFE_S_LOST / N) ≥ 0.02, NO_TACTICAL_ROUTE iff upper95 < 0.02. Narrow by design: most disagreements will be UNDECIDED. Prediction VALUE_LED ~55%, NO_TACTICAL_ROUTE ~45%. Generation ~4.2 h (cap 8 h). Needs a new narrow #52/#195 exception, Hard read-only loads, a #232/#195 clarification (benchmark openings re-derived only as exclusions) and per-stage gates. Nothing built, loaded or played; not pushed. See #266.
+> **Hard–teacher same-position divergence: card REVISED to revision 1 after the user's review, proposal only (decision note, 2026-11-30).** Card revision 1 (`4143d1dd…`; revision 0 `38e425e7…`). Position source, cells and T / P / S unchanged. (1) At the ranking that drops T, the whole entering candidate set is reranked by backed-up q alone (same survivor count; ties: q, visits, (row, col)): PRIOR_TERM if T would survive, LOW_Q if not, each with T's visits at the drop (3 / 9 / 21 / ~49). LOW_Q is a search observation, not a value-head finding; revision 0's VALUE / RANKING withdrawn. (2) Per-move statuses PROVEN_WIN / REFUTED_F12 / UNREFUTED_F12 / CAPPED / UNVERIFIED / DISPUTED; counted case HARD_REFUTED_TEACHER_UNREFUTED_F12; reverse and proven wins separate; NO_TACTICAL_ROUTE iff upper95((K + U)/N) < 0.02 with possible-positive unknowns U (K + U <= 2 at N = 320), else UNRESOLVED; 3+ disputes VOID. (3) Smoke of 40 positions prices generation, measurement and adjudication (per-move JS cap 900 s; the defence verifier's slowest reply took 6.5 h); ADJ_OK / ADJ_WEAK / ADJ_TOO_COSTLY; written proceed evidence per stage; follow-up table for an inconclusive Q2 (at most one games-judged card: root ranking for PRIOR_TERM_LED, opening readout for READOUT_LED; none for LOW_Q_LED, CUT_LED or MIXED). (4) Prefix replays kept as explicit integrity evaluations I1-I3 in the permissions and budget. Prediction restated for the new classes: LOW_Q_LED ~50%, MIXED ~40%; Q2 UNRESOLVED ~60%. Nothing built, loaded or played; not pushed. See #267.
 
 ## Historical proposal check — programme now closed
 
@@ -2272,6 +2273,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 264. **The Hard context-sensitivity construction is spent: FROZEN, exactly 200 / 16 / 16 items (2026-11-30, Post-closure entry 101).** In addition to #233-#263, do **not**: rerun, extend, top up, re-draw or edit the construction or the frozen `hard-context-sensitivity-sample/items.json` (sha256 `7ce64cd8f47e3952…`), or replace, add or remove an item after any score is seen; score any position not in that file, or use the development, test or feasibility pilot items in scoring or any evaluation; change the scoring code or analyser whose sha256 the sample record holds (any change needs a new card revision and approval before scoring); open `HCS_SCORE_AUTHORIZED`, build or run the scoring wrapper, or load the teacher or Hard's network before the user approves scoring; relax construction's deadline handling (remaining-budget JS timeouts, the pre-freeze re-check, STOP_CAP) or its wrapper's TERM 1,890 / KILL 1,900; change the 14-of-16 local rule, the sample size, margins or thresholds; merge the gate-open commit `45e85376`; stop or restart the deployed Hard; or push.
 265. **The Hard context-sensitivity probe is scored and CLOSED: SMALL (2026-11-30, Post-closure entry 102).** In addition to #233-#264, do **not**: rerun, re-score, top up or extend the probe, or score any position again; change the margins (log 2, 0.2), the bounds, N, the controls or tolerances, or re-run the analyser on other rules to rescue a signal; re-draw A and B (for example from the teacher's or Hard's preferred moves), change the distant-change rule or the window and re-run under this card; use the 232 frozen items, their scores or positions for training, as an evaluation set or for any fit; draft an architecture-fit card on this evidence (SMALL permits none); read SMALL as evidence that whole-board context never matters, or as evidence about strength; extend the narrow #52/#195 teacher exception beyond this one run (it is spent); merge the gate-open commit `4a15440e`; stop or restart the deployed Hard; or push. A new question about whole-board context needs its own card and approval.
 266. **The Hard–teacher same-position divergence card is drafted and not approved (2026-11-30, decision note).** In addition to #233-#265, do **not**: build, generate, load either engine, play a prefix or score a position under it before the user approves that stage and grants the new narrow #52/#195 exception; read any benchmark evidence, game record, outcome field or analysis (#232, #253) — the benchmark openings may enter only as exclusions re-derived from the committed generators, and only after the user's clarification; compute or record any prefix game's winner; change the cells, bands, the 80-per-cell quota, the stop-at-ply rule, the exclusions, the fate classes, the VALUE/RANKING split, the 0.50 and 0.02 thresholds, the n_d ≥ 60 floor, the F12 family, the node cap or the wiring controls after any position, score or verdict is seen; top up a short cell or run generation twice; read an UNDECIDED pair as either move being better, teacher agreement as strength, or any outcome as showing that the divergence causes the score gap; use the positions or scores for training or as a fit's evaluation set; use the #265 items or #260 material; stop or restart the deployed Hard; or push.
+267. **The same-position divergence card is revised to revision 1 and not approved (2026-11-30, decision note).** In addition to #233-#266, do **not**: build, run the smoke, generate, load either engine, play a prefix, adjudicate or score under it before the user approves that stage and grants the new narrow #52/#195 exception; read LOW_Q, PRIOR_TERM or CUT as a value-head or policy-head finding, or LOW_Q as showing T was the better move; cite revision 0's VALUE / RANKING classes or its fate prediction; count an UNKNOWN (CAPPED, UNVERIFIED, DISPUTED) move as UNREFUTED, or declare NO_TACTICAL_ROUTE while possible-positive unknowns could move the bound across 0.02; change the q-only reranking's survivor count or tie rule, the 900 s per-move cap, the ADJ classes or the §9.3 proceed evidence after any smoke figure is seen; report from the smoke anything but pricing; score any position outside the frozen file except the listed I1-I3 integrity evaluations, or use their outputs for any readout; reduce N without the user's decision; justify a product change, or more than one games-judged card, from a descriptive result; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -16633,3 +16635,74 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   figures again. They are not used in the card, which cites entry 85 only as NOT SHOWN.
 - **Status:** returned for review. Nothing built, generated, loaded, played or scored; no gate exists; the deployed
   Hard is running; not pushed. See #266.
+
+#### Decision note — Hard–teacher same-position divergence: card REVISED to revision 1 after the user's review, proposal only (2026-11-30, the user's review)
+
+- **Review (summarised):** keep the fresh stopped prefixes and the T / P / S comparison; the goal is to find which
+  differences are worth testing as explanations of the gap. (1) Separate search attribution from model diagnosis:
+  at the ranking that drops T, rerank the whole candidate set by backed-up q alone with the same survivor count and a
+  fixed tie rule, and report whether T survives and its visits; a low q after few visits is a search observation, not
+  a value-head defect; update the follow-up rules. (2) Name the tactical verdict for what the solver proves, report the
+  reverse and proven wins separately, and count capped, unverified and disputed cases as possible positives for
+  NO_TACTICAL_ROUTE. (3) Price adjudication before committing to 480 positions (the JS verifier took 6.5 h on one
+  hard reply), define the evidence each stage needs, and state which follow-up a descriptive result justifies when
+  Q2 is inconclusive. (4) Remove the prefix re-evaluations or list them as integrity checks in the permissions and
+  budget.
+- **Card:** `docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.md`, revision 1, sha256
+  `4143d1dd6e136a2261f638bf4dd4129c3f0556d6bd0e834b72a2997f6c013a07` (revision 0 `38e425e725cb46dcc717edfcb4ca9e355be6a4c2c8de602822f100437713357d`, unchanged in git at
+  `ec4ccd06`).
+- **Changes:**
+  1. **Q1 attribution (§5.2).** At the ranking that dropped T, every candidate entering it is reranked by q alone
+     (from the root player's side), keeping the schedule's count (ceil(n/2); 1 at FINAL); ties by higher q, more
+     visits, lower (row, col); the prior does not enter. PRIOR_TERM: T would survive; LOW_Q: it would not. Visits at
+     the drop are fixed by the schedule (3, 9, 21, about 49 at m = 16) and equal across a ranking, and are reported
+     with T's q-only rank. Rule: PRIOR_TERM_LED / LOW_Q_LED / CUT_LED iff that class's CP95 lower bound >= 0.50
+     (n_d >= 60), else MIXED. Revision 0's VALUE / RANKING (q compared with one survivor) are withdrawn: they could
+     misattribute a drop, and VALUE implied a value-head reading the measurement cannot support.
+  2. **Q2 statuses and rule (§6).** Each move: PROVEN_WIN, REFUTED_F12, UNREFUTED_F12, or unknown (CAPPED at the
+     200,000-node cap, UNVERIFIED past the 900 s per-move JS cap or the stage cap, DISPUTED between implementations).
+     Counted verdict HARD_REFUTED_TEACHER_UNREFUTED_F12 (K); TEACHER_REFUTED_HARD_UNREFUTED_F12, BOTH_REFUTED_F12 and
+     the proven-win table reported separately. U = unknown positions that could be positives. TACTICAL_ROUTE iff
+     lower95(K/N) >= 0.02 (K >= 12 at N = 320); NO_TACTICAL_ROUTE iff upper95((K + U)/N) < 0.02 (K + U <= 2);
+     otherwise UNRESOLVED. 3 or more disputes VOID; 1-2 count in U. Refutation checks run before proven-win checks.
+  3. **Pricing and proceed evidence (§9).** One smoke (KILL 10,800 s, own namespace) generates 40 positions (4 per
+     opening cell, 8 per middle and late cell, at most 120 attempts), measures them, and adjudicates T and S at every
+     ply >= 20 smoke position (about 50 moves) plus the 12 wiring controls, with 8 JS workers. It writes pricing
+     only. Proceed evidence is written for each step:
+     - generation needs 1.5 × P_gen <= 28,800 s, with yields at their 95% lower bounds;
+     - measurement needs 1.5 × P_meas <= 3,600 s;
+     - adjudication is classed at the smoke as ADJ_OK, ADJ_WEAK (any unknown smoke move; a negative verdict is then
+       unlikely to be reachable) or ADJ_TOO_COSTLY, and is re-priced with the actual n_d before its gate (1.5 ×
+       P_adj <= 14,400 s);
+     - under ADJ_WEAK or ADJ_TOO_COSTLY, generation proceeds only if the user approves Q1 with Q2 reduced or dropped.
+
+     The smoke cannot guarantee a reachable negative verdict: 0 unknowns in 50 moves still allows 5.8% per move
+     (upper95). A failed 480 projection returns to the user. At 240 positions, NO_TACTICAL_ROUTE would need K + U = 0
+     and TACTICAL_ROUTE K >= 7.
+  4. **Follow-ups (§7).** A descriptive result never justifies a product change; it can justify at most one
+     games-judged test card, and only for a specific, unclosed change. When Q2 is inconclusive:
+     - PRIOR_TERM_LED justifies one root-ranking card (needs a new #62-scope exception);
+     - READOUT_LED justifies one opening-readout card;
+     - LOW_Q_LED, CUT_LED and MIXED justify none (#249 already studied budget; value or policy questions need
+       independent labels or a named mechanism).
+
+     TACTICAL_ROUTE adds a deeper tactical-check card as a candidate. NO_TACTICAL_ROUTE rules out proposing a
+     tactical guard.
+  5. **Integrity evaluations (§4.3).** I1, Hard determinism: 10 frozen positions in a fresh session. I2, teacher
+     repeat: 10 frozen positions. I3, generation replay: 10 Hard and 10 teacher prefix plies outside the frozen file,
+     drawn by hash and listed at the freeze, compared only with the recorded move. They are named in the exception and
+     the Hard-load permission. The budget: at most 1,000 raw teacher evaluations and 980 Hard searches in measurement.
+- **Prediction on record (revision 1, before any build; low confidence):**
+  - fate CUT ~0.10, PRIOR_TERM ~0.30, LOW_Q ~0.60;
+  - LOW_Q_LED ~50%, MIXED ~40%, PRIOR_TERM_LED ~8%, CUT_LED ~2%; READOUT_LED ~25%;
+  - Q2: K ~3, unknowns ~3-8; UNRESOLVED ~60%, NO_TACTICAL_ROUTE ~25%, TACTICAL_ROUTE ~15%;
+  - smoke ADJ_OK ~45%, ADJ_WEAK ~40%, ADJ_TOO_COSTLY ~15%.
+
+  The agreement predictions are unchanged. Revision 0's fate and Q2 predictions stay on record above; they were
+  restated because the classes changed, before anything ran.
+- **Runtime (planning):** smoke ~1-2.5 h (KILL 10,800 s); generation ~4.2 h (KILL 28,800 s); measurement ~25 min
+  (KILL 3,600 s); adjudication priced at the smoke and re-priced from n_d (cap 14,400 s).
+- **Permissions:** unchanged in kind from revision 0. The #52/#195 exception now names the smoke's prefixes and
+  scoring and I2 / I3, and the Hard loads name I1 / I3.
+- **Status:** returned for review. Nothing built, generated, loaded, played or scored; no gate exists; the deployed
+  Hard is running; not pushed. See #267.
