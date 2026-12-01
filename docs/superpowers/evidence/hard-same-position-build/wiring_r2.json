@@ -1,0 +1,969 @@
+{
+ "schema": "hard-same-position-wiring/1",
+ "ok": true,
+ "controls": [
+  {
+   "id": "black/game 6/L3",
+   "label": "control A",
+   "move": [
+    9,
+    10
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 6/L3",
+   "label": "control L",
+   "move": [
+    1,
+    0
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 34/L3",
+   "label": "control A",
+   "move": [
+    17,
+    9
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 34/L3",
+   "label": "control L",
+   "move": [
+    1,
+    0
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 381/L3",
+   "label": "control A",
+   "move": [
+    11,
+    8
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 381/L3",
+   "label": "control L",
+   "move": [
+    1,
+    0
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 140/L3",
+   "label": "control A",
+   "move": [
+    10,
+    18
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 140/L3",
+   "label": "control L",
+   "move": [
+    1,
+    1
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 413/L3",
+   "label": "control A",
+   "move": [
+    5,
+    6
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 413/L3",
+   "label": "control L",
+   "move": [
+    1,
+    1
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 315/L3",
+   "label": "control A",
+   "move": [
+    19,
+    9
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "black/game 315/L3",
+   "label": "control L",
+   "move": [
+    1,
+    0
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 597/L3",
+   "label": "control A",
+   "move": [
+    20,
+    1
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 597/L3",
+   "label": "control L",
+   "move": [
+    0,
+    1
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 168/L3",
+   "label": "control A",
+   "move": [
+    16,
+    21
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 168/L3",
+   "label": "control L",
+   "move": [
+    0,
+    1
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 333/L3",
+   "label": "control A",
+   "move": [
+    12,
+    16
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 333/L3",
+   "label": "control L",
+   "move": [
+    0,
+    1
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 457/L3",
+   "label": "control A",
+   "move": [
+    9,
+    3
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 457/L3",
+   "label": "control L",
+   "move": [
+    0,
+    1
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 223/L3",
+   "label": "control A",
+   "move": [
+    16,
+    4
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 223/L3",
+   "label": "control L",
+   "move": [
+    0,
+    1
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 385/L3",
+   "label": "control A",
+   "move": [
+    2,
+    21
+   ],
+   "expect": "UNREFUTED_F12",
+   "status": "UNREFUTED_F12",
+   "py": "UNREFUTED_F12",
+   "js": "UNREFUTED_F12",
+   "ok": true
+  },
+  {
+   "id": "red/game 385/L3",
+   "label": "control L",
+   "move": [
+    0,
+    1
+   ],
+   "expect": "REFUTED_F12",
+   "status": "REFUTED_F12",
+   "py": "REFUTED_F12",
+   "js": "REFUTED_F12",
+   "ok": true
+  }
+ ],
+ "tasks": [
+  {
+   "id": "black/game 6/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.253,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 6/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.065,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 6/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.312,
+   "nodes": 2,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 6/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.187,
+   "nodes": 2,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 34/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.31,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 34/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.121,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 34/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.306,
+   "nodes": 21,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 34/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 1.754,
+   "nodes": 21,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 381/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.253,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 381/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.124,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 381/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.313,
+   "nodes": 6,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 381/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.918,
+   "nodes": 6,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 140/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.303,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 140/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.066,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 140/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.3,
+   "nodes": 2,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 140/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.299,
+   "nodes": 2,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 413/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.301,
+   "nodes": 24,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 413/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 2.925,
+   "nodes": 24,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 413/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.308,
+   "nodes": 2,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 413/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.249,
+   "nodes": 2,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 315/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.49,
+   "nodes": 323,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 315/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 104.453,
+   "nodes": 323,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 315/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.305,
+   "nodes": 5,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 315/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 1.143,
+   "nodes": 5,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 597/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.299,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 597/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.124,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 597/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.29,
+   "nodes": 21,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 597/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 3.479,
+   "nodes": 21,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 168/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.296,
+   "nodes": 10,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 168/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 1.901,
+   "nodes": 10,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 168/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.3,
+   "nodes": 20,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 168/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 3.425,
+   "nodes": 20,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 333/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.306,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 333/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.06,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 333/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.292,
+   "nodes": 2,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 333/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.232,
+   "nodes": 2,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 457/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.471,
+   "nodes": 212,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 457/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 43.472,
+   "nodes": 212,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 457/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.299,
+   "nodes": 11,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 457/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 2.228,
+   "nodes": 11,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 223/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.285,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 223/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.12,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 223/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.349,
+   "nodes": 45,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 223/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 17.449,
+   "nodes": 45,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 385/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.293,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 385/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 0.123,
+   "nodes": 1,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 385/L3",
+   "label": "control L",
+   "impl": "py",
+   "kind": "refute",
+   "seconds": 0.413,
+   "nodes": 157,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 385/L3",
+   "label": "control L",
+   "impl": "js",
+   "kind": "refute",
+   "seconds": 42.88,
+   "nodes": 157,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 6/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.264,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 6/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.07,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 34/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.26,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 34/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.067,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 381/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.257,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 381/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.064,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 140/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.253,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 140/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.06,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 413/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.258,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 413/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.064,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 315/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.254,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "black/game 315/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.06,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 597/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.257,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 597/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.066,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 168/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.256,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 168/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.066,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 333/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.253,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 333/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.062,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 457/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.249,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 457/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.065,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 223/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.304,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 223/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.062,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 385/L3",
+   "label": "control A",
+   "impl": "py",
+   "kind": "win",
+   "seconds": 0.301,
+   "nodes": null,
+   "outcome": "done"
+  },
+  {
+   "id": "red/game 385/L3",
+   "label": "control A",
+   "impl": "js",
+   "kind": "win",
+   "seconds": 0.06,
+   "nodes": null,
+   "outcome": "done"
+  }
+ ],
+ "seconds": 105.962
+}

@@ -370,6 +370,7 @@ knob) is not a new hypothesis.
 > **Hard–teacher same-position divergence: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.md` (revision 0, `38e425e7…`). The context-sensitivity line stays closed under #265. On 480 fresh positions from Hard-vs-teacher game prefixes (fresh openings; each game stopped at a pre-drawn ply, so no engine acts on the sampled position and no winner is computed; 2 colours × opening 6-19 / middle 20-39 / late 40-59 × 80), compare the teacher's greedy move T, Hard's shipped-prior top P and Hard's 200-simulation choice S, and trace T through Hard's search. Primary (Q1): T's fate where S ≠ T at ply ≥ 20 — CUT / VALUE (Hard's q preferred others) / RANKING (the halving prior term removed it); VALUE_LED, RANKING_LED or CUT_LED iff that class's CP95 lower bound ≥ 0.50, else MIXED; opening READOUT_LED separately. Q2: an exact rules-only F12 check by the Python solver and the independent JS rules on every ply ≥ 20 disagreement; TACTICAL_ROUTE iff lower95(T_SAFE_S_LOST / N) ≥ 0.02, NO_TACTICAL_ROUTE iff upper95 < 0.02. Narrow by design: most disagreements will be UNDECIDED. Prediction VALUE_LED ~55%, NO_TACTICAL_ROUTE ~45%. Generation ~4.2 h (cap 8 h). Needs a new narrow #52/#195 exception, Hard read-only loads, a #232/#195 clarification (benchmark openings re-derived only as exclusions) and per-stage gates. Nothing built, loaded or played; not pushed. See #266.
 > **Hard–teacher same-position divergence: card REVISED to revision 1 after the user's review, proposal only (decision note, 2026-11-30).** Card revision 1 (`4143d1dd…`; revision 0 `38e425e7…`). Position source, cells and T / P / S unchanged. (1) At the ranking that drops T, the whole entering candidate set is reranked by backed-up q alone (same survivor count; ties: q, visits, (row, col)): PRIOR_TERM if T would survive, LOW_Q if not, each with T's visits at the drop (3 / 9 / 21 / ~49). LOW_Q is a search observation, not a value-head finding; revision 0's VALUE / RANKING withdrawn. (2) Per-move statuses PROVEN_WIN / REFUTED_F12 / UNREFUTED_F12 / CAPPED / UNVERIFIED / DISPUTED; counted case HARD_REFUTED_TEACHER_UNREFUTED_F12; reverse and proven wins separate; NO_TACTICAL_ROUTE iff upper95((K + U)/N) < 0.02 with possible-positive unknowns U (K + U <= 2 at N = 320), else UNRESOLVED; 3+ disputes VOID. (3) Smoke of 40 positions prices generation, measurement and adjudication (per-move JS cap 900 s; the defence verifier's slowest reply took 6.5 h); ADJ_OK / ADJ_WEAK / ADJ_TOO_COSTLY; written proceed evidence per stage; follow-up table for an inconclusive Q2 (at most one games-judged card: root ranking for PRIOR_TERM_LED, opening readout for READOUT_LED; none for LOW_Q_LED, CUT_LED or MIXED). (4) Prefix replays kept as explicit integrity evaluations I1-I3 in the permissions and budget. Prediction restated for the new classes: LOW_Q_LED ~50%, MIXED ~40%; Q2 UNRESOLVED ~60%. Nothing built, loaded or played; not pushed. See #267.
 > **Same-position divergence study: MODEL-FREE BUILD COMPLETE under card revision 1, not run; returned for the smoke decision (Post-closure entry 103, 2026-11-30/12-01).** Build `e9589074`; test record and wiring at the next commit. Three clarifications from the user's build approval are recorded in the entry: opening selection probabilities from the shipped sampler's own weights with T classed per seed (UNVISITED / MINOR / LEADER / CO_LEADER, the last split by the row/column tie-break) and READOUT_LED on what a deterministic tie rule would remove; the q-only comparison holds the recorded values and candidates, equalizes the priors and uses the shipped (row, col) tie-break; quotas per colour x stage x role (40 each) with yield and cost per role. Also recorded: the card's wiring controls were wrong (A replies of L1/L2 fixtures survive only their class horizon), so the 12 controls come from the L3 stratum; tests 43 + 13 passed, teacher-venv preflight ok (network tripwired), wiring 24/24 in 102 s, schedule reproduced (8,397 excluded positions incl. the benchmarks' openings re-derived in memory). Gates closed; nothing generated, loaded or played; not pushed. See #268.
+> **Same-position divergence study: TWO FIXES BEFORE THE SMOKE, gates closed (Post-closure entry 104, 2026-12-01).** Fix commit `30c98ae5`. (1) Missing data is UNESTABLISHED, never LAUNCH_OK or ADJ_OK: a (stage, role) generation group with no attempt or no usable position, a search mode with no timed position, a teacher with no scored position, or no study move (T or S) whose refutation checks ended on their own leaves that projection None; the adjudication class is then ADJ_UNESTABLISHED (a fourth label), and study adjudication refuses unless the smoke's class is an established ADJ_OK. (2) One 900 s allowance per implementation per move, shared by the refutation and the optional win check; a win check that runs out leaves the completed refutation result. Tests 54 + 13 passed, 9 mutants caught, preflight ok, wiring 24/24 in 106 s (revision-2 records). Next: the user-approved smoke, once. See #269.
 
 ## Historical proposal check — programme now closed
 
@@ -2276,6 +2277,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 266. **The Hard–teacher same-position divergence card is drafted and not approved (2026-11-30, decision note).** In addition to #233-#265, do **not**: build, generate, load either engine, play a prefix or score a position under it before the user approves that stage and grants the new narrow #52/#195 exception; read any benchmark evidence, game record, outcome field or analysis (#232, #253) — the benchmark openings may enter only as exclusions re-derived from the committed generators, and only after the user's clarification; compute or record any prefix game's winner; change the cells, bands, the 80-per-cell quota, the stop-at-ply rule, the exclusions, the fate classes, the VALUE/RANKING split, the 0.50 and 0.02 thresholds, the n_d ≥ 60 floor, the F12 family, the node cap or the wiring controls after any position, score or verdict is seen; top up a short cell or run generation twice; read an UNDECIDED pair as either move being better, teacher agreement as strength, or any outcome as showing that the divergence causes the score gap; use the positions or scores for training or as a fit's evaluation set; use the #265 items or #260 material; stop or restart the deployed Hard; or push.
 267. **The same-position divergence card is revised to revision 1 and not approved (2026-11-30, decision note).** In addition to #233-#266, do **not**: build, run the smoke, generate, load either engine, play a prefix, adjudicate or score under it before the user approves that stage and grants the new narrow #52/#195 exception; read LOW_Q, PRIOR_TERM or CUT as a value-head or policy-head finding, or LOW_Q as showing T was the better move; cite revision 0's VALUE / RANKING classes or its fate prediction; count an UNKNOWN (CAPPED, UNVERIFIED, DISPUTED) move as UNREFUTED, or declare NO_TACTICAL_ROUTE while possible-positive unknowns could move the bound across 0.02; change the q-only reranking's survivor count or tie rule, the 900 s per-move cap, the ADJ classes or the §9.3 proceed evidence after any smoke figure is seen; report from the smoke anything but pricing; score any position outside the frozen file except the listed I1-I3 integrity evaluations, or use their outputs for any readout; reduce N without the user's decision; justify a product change, or more than one games-judged card, from a descriptive result; or push.
 268. **The same-position divergence study is built and only the build is approved (2026-11-30/12-01, Post-closure entry 103).** In addition to #233-#267, do **not**: open any HSP_* gate, run the smoke, generate, load either engine, play a prefix, adjudicate or analyse before the user approves that stage; pin a later wrapper's PREV_PIN before its stage's approval; run generation with --q1-only, or propose the full run, without first returning the case for Q1 alone if the smoke prices adjudication ADJ_WEAK or ADJ_TOO_COSTLY; read any benchmark evidence (the benchmark openings enter only as in-memory re-derivations); change the clarified definitions (per-seed opening classes with co-leaders and the removable share; equal-prior reranking with the (row, col) tie-break; role quotas), the L3 wiring controls, the intervals, the caps or the pricing rules after any smoke figure is seen; report from the smoke anything but its record and pricing; or push.
+269. **The same-position study's pricing and allowance were fixed before any smoke figure (2026-12-01, Post-closure entry 104).** In addition to #233-#268, do **not**: read a missing time, group or move set as zero or as passing (an unestablished projection is never LAUNCH_OK or ADJ_OK, and ADJ_UNESTABLISHED never permits generation without the user's Q1-only approval); give an implementation more than one 900 s allowance per move, or discard a completed refutation result because its win check ran out; price a move cut or skipped by the stage deadline from its partial time; report check completions by check kind (win checks run only for unrefuted moves); run the smoke more than once or retry it; run any stage from the pre-fix records (`build_tests.txt`, `wiring.json`); or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -16800,3 +16802,68 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
 
   If its adjudication class is ADJ_WEAK or ADJ_TOO_COSTLY, the case for several hours of Q1 alone comes back before any
   full-run proposal. Deployed Hard untouched; not pushed. See #268.
+
+#### Post-closure entry 104 — Same-position divergence study: two fixes before the smoke (unestablished pricing; one shared 900 s allowance per move), gates closed (2026-12-01)
+
+- **Test:** the user's smoke approval (2026-12-01) accepted the L3 wiring-control substitution and the model-free
+  preflight, approved one smoke with a #52/#195 exception limited to its stopped prefixes, scoring and listed integrity
+  checks, and allowed Hard to load read-only in the launch tree. Before the gate opens, it asked for two fixes, tested
+  and recorded here.
+- **Hypothesis:** none; this is a build correction. **Prediction on record:** none for the fixes. The card's smoke
+  pricing prediction (§8: ADJ_OK ~45%, ADJ_WEAK ~40%, ADJ_TOO_COSTLY ~15%) stands unchanged.
+- **Why the fixes were needed (found by the user's review, not by a run):**
+  - `price_measurement` read a search mode with no timed smoke position as 0 s (`_mean(...) or 0.0`), and a teacher
+    with no scored position as 0 s per position. A smoke with no ply ≥ 20 position could have priced measurement LAUNCH_OK.
+  - `price_adjudication` took a mean of 0 s when no move was priced, so a smoke with no adjudicated move gave the
+    wiring time alone and could be ADJ_OK.
+  - `price_generation` already left the total unestablished for a group with no position. It did not name the group,
+    and it still reported a role total built from the other groups.
+  - Each implementation's refutation and win checks had separate 900 s caps, so one move could take 1,800 s per
+    implementation. Pricing charged a timed-out task the full 900 s on top of the other task's time.
+- **Fix 1 — missing data is UNESTABLISHED** (commit `30c98ae5`):
+  - **Generation.** Any (stage, role) group with no attempt or no usable position, or no per-ply time at all, is named
+    in `unestablished`. That group's projection, its role's projection and the total are None, and launch_ok is False.
+  - **Measurement.** The halving mode (ply ≥ 20) and the PUCT mode (ply < 20) each need at least one timed position,
+    and the teacher at least one scored position. Otherwise the projection is None and launch_ok is False.
+  - **Adjudication.**
+    - A move counts as reached when the refutation checks by both implementations ended on their own: a result, the
+      node cap, the allowance or an error. A check cut or never started by the stage deadline does not count.
+    - Only reached moves are priced.
+    - With no study move (label T or S) reached, the projection is None and the class is **ADJ_UNESTABLISHED**. This
+      is a fourth label beside the card's three, never ADJ_OK.
+    - T = S moves are smoke-only. They price per-move cost but do not by themselves establish it.
+  - **Proceed block.** The smoke's `proceed` block lists every unestablished item.
+  - **Study adjudication.** The stage now refuses unless the smoke's class is an established ADJ_OK. Before, an
+    unestablished pricing would have crashed it rather than refused it.
+- **Fix 2 — one 900 s allowance per implementation per move:**
+  - The win check gets the allowance minus the refutation check's wall seconds, and is not started if nothing is left.
+  - `run_queue` honours a per-job cap and marks stage-deadline cuts apart from allowance timeouts.
+  - A win check that runs out leaves the completed refutation result standing: UNREFUTED_F12, win UNKNOWN, as
+    `impl_status` already did.
+  - Pricing charges an implementation the whole allowance once, not per task, if either of its checks was stopped.
+  - This narrows the card's "per-move JS cap 900 s" to its stated meaning; Python follows the same rule. No smoke
+    figure had been seen (#267, #268).
+- **Report hygiene.** Completions are counted per implementation over moves, never by check kind: win checks run only
+  for unrefuted moves, so their count would be a verdict.
+- **Build records.** The driver and wrapper now read revision-2 records `build_tests_r2.txt` and `wiring_r2.json`. The
+  first records stay committed and unread.
+- **What ran** (branch `hard-defence-diagnostic`, worktree `TwixT_Game-hdef`; nothing gated):
+  - fix `30c98ae5`;
+  - `docs/superpowers/evidence/hard-same-position-build/build_tests_r2.txt` (sha256 `f739fac1…`):
+    - pytest tests/test_hsp.py 54 passed (43 plus 11 new);
+    - node tests/hdd/test_hsp.mjs 13 passed;
+    - teacher-venv preflight exit 0;
+    - schedule verify REPRODUCED;
+  - `docs/superpowers/evidence/hard-same-position-build/wiring_r2.json` (sha256 `3ae9cd73…`): 24 of 24 controls by
+    both implementations in 106 s; JS 229 s of task time (slowest 104 s), Python 11 s; no allowance reached.
+  - **Mutation checks.**
+    - Each fix was reverted in turn: a mode read as 0, a group ignored, T = S or controls counted as study moves,
+      deadline-cut moves priced, the win cap not shared, the per-job cap ignored, the allowance charged per task, and
+      the study-adjudication guard removed or reduced to the None check. All 9 were caught.
+    - One mutant at first was not a mutant: operator precedence left the None clause live. It was re-run correctly.
+  - **A record defect, corrected before commit.** The first `build_tests_r2.txt` printed a blank preflight exit code:
+    the shell was zsh, and `PIPESTATUS` is a bash variable. The uncommitted file was deleted and regenerated under bash.
+- **Result:** both fixes are built and tested. The gates are closed.
+- **Did it match the prediction:** none stated.
+- **Status:** next is the user-approved smoke, once, from a clean launch tree with only `HSP_SMOKE_AUTHORIZED` opened.
+  The 120-attempt limit and the 10,800 s wrapper ceiling are unchanged. Deployed Hard untouched; not pushed. See #269.
