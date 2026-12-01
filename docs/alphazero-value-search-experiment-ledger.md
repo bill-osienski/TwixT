@@ -369,6 +369,7 @@ knob) is not a new hypothesis.
 > **Hard context-sensitivity probe: SCORED once — SMALL; the line stops (Post-closure entry 102, 2026-11-30).** Scoring wrapper `e430606f` (frozen code and analyser unchanged; tests 57 + 8 and a model-free teacher-venv lockstep preflight, `eb403f4a`); gate-open `4a15440e`, launch tree only, gate restored, deployed Hard untouched; wall 127 s. Lockstep 232/232 with no network loaded; admitted N = 200, no drops; every control passed (unchanged |Δ| = 0 for both networks; Hard moved on 16/16 local controls; Hard's distant |Δ| = 0 exactly). Teacher S = 0, R = 0 of 200: upper95(S/N) = 0.0149 < 0.10, lower bounds 0. Teacher distant |Δ| median 0.010 nats, max 0.62 (< log 2). Mirror-averaged order flips 0 for both (descriptive). 928 ONNX runs and 928 teacher evaluations. Prediction (CONTEXT_SIGNAL about 0.40, median |Δ_T| about 0.15) did not match. No architecture fit on this evidence. See #265.
 > **Hard–teacher same-position divergence: card DRAFTED, proposal only (decision note, 2026-11-30).** Card `docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.md` (revision 0, `38e425e7…`). The context-sensitivity line stays closed under #265. On 480 fresh positions from Hard-vs-teacher game prefixes (fresh openings; each game stopped at a pre-drawn ply, so no engine acts on the sampled position and no winner is computed; 2 colours × opening 6-19 / middle 20-39 / late 40-59 × 80), compare the teacher's greedy move T, Hard's shipped-prior top P and Hard's 200-simulation choice S, and trace T through Hard's search. Primary (Q1): T's fate where S ≠ T at ply ≥ 20 — CUT / VALUE (Hard's q preferred others) / RANKING (the halving prior term removed it); VALUE_LED, RANKING_LED or CUT_LED iff that class's CP95 lower bound ≥ 0.50, else MIXED; opening READOUT_LED separately. Q2: an exact rules-only F12 check by the Python solver and the independent JS rules on every ply ≥ 20 disagreement; TACTICAL_ROUTE iff lower95(T_SAFE_S_LOST / N) ≥ 0.02, NO_TACTICAL_ROUTE iff upper95 < 0.02. Narrow by design: most disagreements will be UNDECIDED. Prediction VALUE_LED ~55%, NO_TACTICAL_ROUTE ~45%. Generation ~4.2 h (cap 8 h). Needs a new narrow #52/#195 exception, Hard read-only loads, a #232/#195 clarification (benchmark openings re-derived only as exclusions) and per-stage gates. Nothing built, loaded or played; not pushed. See #266.
 > **Hard–teacher same-position divergence: card REVISED to revision 1 after the user's review, proposal only (decision note, 2026-11-30).** Card revision 1 (`4143d1dd…`; revision 0 `38e425e7…`). Position source, cells and T / P / S unchanged. (1) At the ranking that drops T, the whole entering candidate set is reranked by backed-up q alone (same survivor count; ties: q, visits, (row, col)): PRIOR_TERM if T would survive, LOW_Q if not, each with T's visits at the drop (3 / 9 / 21 / ~49). LOW_Q is a search observation, not a value-head finding; revision 0's VALUE / RANKING withdrawn. (2) Per-move statuses PROVEN_WIN / REFUTED_F12 / UNREFUTED_F12 / CAPPED / UNVERIFIED / DISPUTED; counted case HARD_REFUTED_TEACHER_UNREFUTED_F12; reverse and proven wins separate; NO_TACTICAL_ROUTE iff upper95((K + U)/N) < 0.02 with possible-positive unknowns U (K + U <= 2 at N = 320), else UNRESOLVED; 3+ disputes VOID. (3) Smoke of 40 positions prices generation, measurement and adjudication (per-move JS cap 900 s; the defence verifier's slowest reply took 6.5 h); ADJ_OK / ADJ_WEAK / ADJ_TOO_COSTLY; written proceed evidence per stage; follow-up table for an inconclusive Q2 (at most one games-judged card: root ranking for PRIOR_TERM_LED, opening readout for READOUT_LED; none for LOW_Q_LED, CUT_LED or MIXED). (4) Prefix replays kept as explicit integrity evaluations I1-I3 in the permissions and budget. Prediction restated for the new classes: LOW_Q_LED ~50%, MIXED ~40%; Q2 UNRESOLVED ~60%. Nothing built, loaded or played; not pushed. See #267.
+> **Same-position divergence study: MODEL-FREE BUILD COMPLETE under card revision 1, not run; returned for the smoke decision (Post-closure entry 103, 2026-11-30/12-01).** Build `e9589074`; test record and wiring at the next commit. Three clarifications from the user's build approval are recorded in the entry: opening selection probabilities from the shipped sampler's own weights with T classed per seed (UNVISITED / MINOR / LEADER / CO_LEADER, the last split by the row/column tie-break) and READOUT_LED on what a deterministic tie rule would remove; the q-only comparison holds the recorded values and candidates, equalizes the priors and uses the shipped (row, col) tie-break; quotas per colour x stage x role (40 each) with yield and cost per role. Also recorded: the card's wiring controls were wrong (A replies of L1/L2 fixtures survive only their class horizon), so the 12 controls come from the L3 stratum; tests 43 + 13 passed, teacher-venv preflight ok (network tripwired), wiring 24/24 in 102 s, schedule reproduced (8,397 excluded positions incl. the benchmarks' openings re-derived in memory). Gates closed; nothing generated, loaded or played; not pushed. See #268.
 
 ## Historical proposal check — programme now closed
 
@@ -2274,6 +2275,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 265. **The Hard context-sensitivity probe is scored and CLOSED: SMALL (2026-11-30, Post-closure entry 102).** In addition to #233-#264, do **not**: rerun, re-score, top up or extend the probe, or score any position again; change the margins (log 2, 0.2), the bounds, N, the controls or tolerances, or re-run the analyser on other rules to rescue a signal; re-draw A and B (for example from the teacher's or Hard's preferred moves), change the distant-change rule or the window and re-run under this card; use the 232 frozen items, their scores or positions for training, as an evaluation set or for any fit; draft an architecture-fit card on this evidence (SMALL permits none); read SMALL as evidence that whole-board context never matters, or as evidence about strength; extend the narrow #52/#195 teacher exception beyond this one run (it is spent); merge the gate-open commit `4a15440e`; stop or restart the deployed Hard; or push. A new question about whole-board context needs its own card and approval.
 266. **The Hard–teacher same-position divergence card is drafted and not approved (2026-11-30, decision note).** In addition to #233-#265, do **not**: build, generate, load either engine, play a prefix or score a position under it before the user approves that stage and grants the new narrow #52/#195 exception; read any benchmark evidence, game record, outcome field or analysis (#232, #253) — the benchmark openings may enter only as exclusions re-derived from the committed generators, and only after the user's clarification; compute or record any prefix game's winner; change the cells, bands, the 80-per-cell quota, the stop-at-ply rule, the exclusions, the fate classes, the VALUE/RANKING split, the 0.50 and 0.02 thresholds, the n_d ≥ 60 floor, the F12 family, the node cap or the wiring controls after any position, score or verdict is seen; top up a short cell or run generation twice; read an UNDECIDED pair as either move being better, teacher agreement as strength, or any outcome as showing that the divergence causes the score gap; use the positions or scores for training or as a fit's evaluation set; use the #265 items or #260 material; stop or restart the deployed Hard; or push.
 267. **The same-position divergence card is revised to revision 1 and not approved (2026-11-30, decision note).** In addition to #233-#266, do **not**: build, run the smoke, generate, load either engine, play a prefix, adjudicate or score under it before the user approves that stage and grants the new narrow #52/#195 exception; read LOW_Q, PRIOR_TERM or CUT as a value-head or policy-head finding, or LOW_Q as showing T was the better move; cite revision 0's VALUE / RANKING classes or its fate prediction; count an UNKNOWN (CAPPED, UNVERIFIED, DISPUTED) move as UNREFUTED, or declare NO_TACTICAL_ROUTE while possible-positive unknowns could move the bound across 0.02; change the q-only reranking's survivor count or tie rule, the 900 s per-move cap, the ADJ classes or the §9.3 proceed evidence after any smoke figure is seen; report from the smoke anything but pricing; score any position outside the frozen file except the listed I1-I3 integrity evaluations, or use their outputs for any readout; reduce N without the user's decision; justify a product change, or more than one games-judged card, from a descriptive result; or push.
+268. **The same-position divergence study is built and only the build is approved (2026-11-30/12-01, Post-closure entry 103).** In addition to #233-#267, do **not**: open any HSP_* gate, run the smoke, generate, load either engine, play a prefix, adjudicate or analyse before the user approves that stage; pin a later wrapper's PREV_PIN before its stage's approval; run generation with --q1-only, or propose the full run, without first returning the case for Q1 alone if the smoke prices adjudication ADJ_WEAK or ADJ_TOO_COSTLY; read any benchmark evidence (the benchmark openings enter only as in-memory re-derivations); change the clarified definitions (per-seed opening classes with co-leaders and the removable share; equal-prior reranking with the (row, col) tie-break; role quotas), the L3 wiring controls, the intervals, the caps or the pricing rules after any smoke figure is seen; report from the smoke anything but its record and pricing; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -16706,3 +16708,95 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   scoring and I2 / I3, and the Hard loads name I1 / I3.
 - **Status:** returned for review. Nothing built, generated, loaded, played or scored; no gate exists; the deployed
   Hard is running; not pushed. See #267.
+
+#### Post-closure entry 103 — Same-position divergence study: MODEL-FREE BUILD COMPLETE under card revision 1, with the user's three clarifications; not run; returned for the smoke decision (2026-11-30/12-01)
+
+- **Test:** the user's approval of the model-free build for card revision 1
+  (`docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.md`, sha256 `4143d1dd…`). The approval
+  covers re-deriving the benchmark openings solely as exclusions and using the 12 defence fixtures for model-free
+  wiring tests. It asked for three clarifications, recorded here; the card text is unchanged.
+- **Hypothesis:** none; this is a build. **Prediction on record:** none stated in advance for the build. Card revision
+  1's study predictions stand unchanged.
+- **The user's three clarifications** (as built):
+  1. **Opening readout (§5.3).**
+     - The driver records, for every legal move and each seed pair, its exact selection probability under the shipped
+       sampler: `sampleByTemperature`'s own logs, exps, pySum and cumulative sums (`readoutProbabilities`). This
+       replaces the card's N(T)/200; the probabilities include the tiny weight of unvisited moves.
+     - T is classed per seed: UNVISITED (0 visits), MINOR, LEADER (the unique most-visited move) or CO_LEADER (tied
+       most-visited). CO_LEADER is split into TIE_T, where T is the lowest (row, col) of the tied leaders, and
+       TIE_OTHER.
+     - Each seed contributes d = 1 − p(T) to its class, and the two seeds are averaged.
+     - **READOUT_LED** iff the bootstrap lower bound of (LEADER + CO_LEADER TIE_T) / Σ d is ≥ 0.50. This is the
+       disagreement that a deterministic most-visited readout with the row/column tie-break could actually remove.
+       The co-leader cases are reported separately.
+  2. **The q-only comparison (§5.2).**
+     - At the last ranking T entered, the recorded candidate set and the recorded values are held fixed, and the
+       priors are equalized.
+     - Every score becomes log(c) + W, with W the recorded value term (C_VISIT + maxN) × C_SCALE × (q + 1) / 2. The
+       order is therefore W descending, then the shipped tie-break with equal priors, (row, col) ascending.
+     - The schedule's kept count is unchanged (1 at FINAL).
+     - PRIOR_TERM (T kept) is therefore a test of removing the prior at that ranking. LOW_Q keeps T's visits and stays
+       a search observation, not a value-head finding.
+  3. **Role balance (§3.2).**
+     - Quotas are per colour × stage × role subcell, where the role is the engine due to move: 40 each, 480 in all;
+       the smoke has 2 / 4 / 4 per subcell, 40 in all.
+     - Slots go round-robin to subcells not yet full, so a role whose prefixes end early more often takes more
+       attempts instead of ending under-filled.
+     - Yield and projected generation cost are reported per role.
+- **Other build decisions, disclosed:**
+  - **Wiring controls: the card was wrong.** The card's controls took A replies from L1 and L2 fixtures. Those survive
+    only their class horizon, not F12, so they could be refuted correctly and fail the control.
+    - The 12 controls are therefore L3-stratum fixtures, 6 per colour: those the first C2-JS run verified fastest
+      (recorded seconds, ties by id; pair records excluded).
+    - Each fixture gives its lowest (row, col) A reply, expected UNREFUTED_F12 (A survives F12 exactly).
+    - Each also gives its lowest (row, col) L reply after which the attacker has no immediate win, expected
+      REFUTED_F12. This choice used only the immediate-win rule.
+  - **Intervals.** §5 shares use two-sided 95% intervals: Clopper–Pearson with lower bound at the 2.5% point; the
+    bootstrap uses 10,000 resamples of positions, seed 20261130. §6.3 uses one-sided 95%, as the card states.
+  - **Generation pricing.**
+    - Each subcell's yield is the one-sided 95% lower bound of its stage × role group, with the two colours pooled.
+    - A failed attempt costs the stage's mean TERMINAL or DUPLICATE time.
+    - A group with no position leaves the projection unestablished (not LAUNCH_OK).
+  - **Measurement.** Below ply 20 the driver calls `protocolMove` itself; the sampled move is unused. At ply ≥ 20 it
+    uses the D2 tracer on a dedicated `RootSequentialHalvingMCTS`, whose self-checks must all hold.
+  - **Generation.** No prefix starts after 28,200 s (smoke 3,600 s), so the freeze precedes TERM.
+  - **Exclusions.**
+    - The schedule uses `hard_bench_schedule.exclusions()`, the benchmark card's §5.1 sources, as that build did. These
+      include the first four plies of the G3 games and the H-OP/H-MX opening files.
+    - It also uses the benchmark's smoke opening and 300 openings, re-derived in memory by `build_openings`.
+    - No benchmark evidence file is read.
+    - 8,397 positions are excluded. Drawing the 4,000 study and 400 smoke openings needed 0 skips.
+  - **Smoke.** The smoke's intermediate files live in a temporary directory that is removed. Only `record.json` and
+    `pricing.json` (counts, times, projections, the ADJ class) are written; I1–I3 run at 5 each.
+  - **Generation gate.** Generation refuses unless the smoke's class is ADJ_OK, or the driver is given `--q1-only`.
+    That flag is to be used only after the user approves Q1 alone. Per the user, under ADJ_WEAK or ADJ_TOO_COSTLY the
+    case for Q1 alone comes back before any full-run proposal.
+  - **Wrappers.** The later wrappers (generate, measure, adjudicate) carry `PREV_PIN=PENDING` and refuse until the
+    previous stage's record is pinned at their approval.
+  - **Teacher-venv preflight.** The preflight imports twixtbot's runtime modules (TensorFlow included) with the
+    network constructor and evaluator tripwired, as in the probe's build. No network was constructed.
+  - **Mutation checks.**
+    - Eight mutants were tried; seven were caught. The uncaught one, which removed the freeze's target and Hard-colour
+      check, led to two added tests; both mutants were then caught.
+    - One intermediate "caught" result was invalid: zsh did not split the command variable, so the test never ran.
+      It was re-run correctly.
+- **What ran** (branch `hard-defence-diagnostic`, worktree `TwixT_Game-hdef`; nothing gated):
+  - build `e9589074`;
+  - test record `docs/superpowers/evidence/hard-same-position-build/build_tests.txt` (sha256 `aadcd3d2…`):
+    - pytest tests/test_hsp.py 43 passed;
+    - node tests/hdd/test_hsp.mjs 13 passed;
+    - teacher-venv preflight exit 0 (5 units in lockstep, tampered unit caught, no tripwire, network not loaded);
+    - schedule verify REPRODUCED;
+  - wiring `docs/superpowers/evidence/hard-same-position-build/wiring.json` (sha256 `ec6168ab…`):
+    - 24 of 24 controls as expected by both implementations, in 102 s with 8 workers;
+    - the JavaScript checker took 223 s of task time against Python's 11 s, and its slowest single move took 101 s.
+  - Schedule `schedule.json` `9d2e4e8a…`, `exclusion_keys.txt` `d3107dcc…`.
+- **Result:** the build is complete. All four gates are closed. Nothing was generated, loaded, played or scored.
+- **Did it match the prediction:** none stated.
+- **Status:** returned for the user's smoke decision. The smoke would:
+  - open `HSP_SMOKE_AUTHORIZED` in a clean launch tree with APFS-cloned `node_modules`;
+  - run `docs/superpowers/evidence/hard-same-position-smoke-run/01_wrapper.sh` (TERM 10,790 / KILL 10,800 s);
+  - load both engines under the requested narrow #52/#195 exception.
+
+  If its adjudication class is ADJ_WEAK or ADJ_TOO_COSTLY, the case for several hours of Q1 alone comes back before any
+  full-run proposal. Deployed Hard untouched; not pushed. See #268.
