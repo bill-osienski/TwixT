@@ -1,0 +1,11 @@
+checked at 78ad86f99cd5d399e6bfd76e20da03847cfc94ba python 3.14.10 /Users/bill/projects/TwixT_Game/.venv/bin/python
+measure record.json 397ca1220e42f767ac0ddd1d73624772420fa94eb7e24a3683c8c1ff76af8d9b == PREV_PIN
+measure outer.json {'inner_exit': 0, 'outcome': 'COMPLETED', 'outer_exit': 0, 'gate_restored': True, 'survivors': '', 'record_by': 'script'} CLEAN
+measurement evidence hashes 9 of 9 match []
+committed unchanged: yes
+hard rows_sha256 == hard.jsonl: True ; hard positions_sha256 == frozen: True
+hsp_run._frozen ok (positions f492c1f9, 22 code hashes): True
+adjudication items 244 positions 122 labels ['S', 'T'] item fields ['id', 'label', 'move', 'moves']
+run_adjudicate projection 137.6 1.5x 206.4 cap 14400 class ADJ_OK
+limits: per-move 900 s, workers 8 , F 12
+tree clean after: True

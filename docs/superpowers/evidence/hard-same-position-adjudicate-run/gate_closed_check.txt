@@ -1,0 +1,2 @@
+REFUSED: HSP_ADJUDICATE_AUTHORIZED is closed
+driver exit 4
