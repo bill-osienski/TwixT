@@ -1,0 +1,8 @@
+REFUSED: HSP_MEASURE_AUTHORIZED is closed
+driver exit 4
+REFUSED: HSP_MEASURE_AUTHORIZED is closed
+teacher lockstep exit 4
+REFUSED: HSP_MEASURE_AUTHORIZED is closed
+teacher score exit 4
+REFUSED: HSP_MEASURE_AUTHORIZED is closed
+hard measure exit 4

@@ -1,0 +1,10 @@
+checked at 3b5ccf05c10a4ee21b42dbc09b118240fdad5d3a python 3.14.10 /Users/bill/projects/TwixT_Game/.venv/bin/python
+freeze record.json sha256 72a63e3763105de6d7caf91505e903529a35859b1973e26a659bfad7d27b8bb0 == PREV_PIN
+generation outer.json {'inner_exit': 0, 'outcome': 'COMPLETED', 'outer_exit': 0, 'gate_restored': True, 'survivors': '', 'record_by': 'script'} CLEAN
+freeze status FROZEN positions 480
+positions.json sha256 f492c1f9c1f0a5b667a032e677baf901d31dc79881bb5e26b1dbbebc71fab4c0 == record == f492c1f9...
+frozen code hashes 22 matching 22 differing [] extra []
+committed unchanged (record, positions): yes
+hsp_run._frozen: ok, 480 positions
+measurement pricing (pricing_r2.json): {'projection_s': 1446.6838892235228, 'launch_ok': True, 'established': True}
+tree clean after: True

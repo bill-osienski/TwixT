@@ -1,0 +1,20 @@
+$ /Users/bill/twixt-cache/htb-teacher/teacher-venv/bin/python -B -m scripts.GPU.alphazero.hsp_teacher lockstep --stage ...
+$ /Users/bill/twixt-cache/htb-teacher/teacher-venv/bin/python -B -m scripts.GPU.alphazero.hsp_teacher score --stage ...
+WARNING:tensorflow:From /Users/bill/twixt-cache/htb-teacher/twixtbot-ui/src/backend/nneval.py:21: load (from tensorflow.python.saved_model.loader_impl) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use `tf.saved_model.load` instead.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796183208.377063 31100643 mlir_graph_optimization_pass.cc:437] MLIR V1 optimization pass is not enabled
+$ /Users/bill/twixt-cache/htb-teacher/teacher-venv/bin/python -B -m scripts.GPU.alphazero.hsp_teacher score --stage ...
+WARNING:tensorflow:From /Users/bill/twixt-cache/htb-teacher/twixtbot-ui/src/backend/nneval.py:21: load (from tensorflow.python.saved_model.loader_impl) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use `tf.saved_model.load` instead.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796183253.965333 31101244 mlir_graph_optimization_pass.cc:437] MLIR V1 optimization pass is not enabled
+$ /usr/local/bin/node tests/hdd/hsp_measure.mjs run study --positions /Users/bill/projects/TwixT_Game-hsp-measure/docs/superpowers/evidence/hard-same-position-generate/positions.json ...
+ONNX model loaded: /Users/bill/projects/TwixT_Game-hsp-measure/models/627c8d774df838a8/model.onnx
+  Inputs: board, move_rows, move_cols, move_mask
+  Outputs: policy_logits, value
+ONNX model loaded: /Users/bill/projects/TwixT_Game-hsp-measure/models/627c8d774df838a8/model.onnx
+  Inputs: board, move_rows, move_cols, move_mask
+  Outputs: policy_logits, value
