@@ -17158,3 +17158,16 @@ loads; the frozen admission (lockstep drops at most 2% of positions, any I3 repl
   Stopped before adjudication and analysis (HSP_ADJUDICATE_AUTHORIZED closed; the adjudicate wrapper's PREV_PIN still
   PENDING; to pin: measure `record.json` `397ca122…`). Both models unloaded. #270 and #272 in force. The launch tree
   keeps its gate-open commit, not merged. Deployed Hard running; everything local; not pushed. See #273.
+
+**Note, 2026-12-02 — adjudication approval, recorded before any adjudication ran.** The user approved one
+adjudication run under card revision 2: measurement record `397ca122…` pinned in the adjudicate wrapper; clean
+measurement wrapper completion and the committed evidence hashes verified; a clean launch tree opening only
+HSP_ADJUDICATE_AUTHORIZED; the existing checker limits (900 s per move shared by an implementation's refutation and
+win checks, Python node cap 200,000, F12, 8 workers, stage TERM 14,390 / KILL 14,400 s with no task started after
+14,280 s); both networks stay unloaded. The 24 wiring controls first, then both rules-only checkers (Python
+`hdd_solver`, JavaScript `hsp_verify_move.mjs`) on the 244 moves (T and S) of the 122 disagreements at plies 20-39.
+Hard's raw M1 value fields stay in the original measurement evidence, unedited, and out of every readout.
+**Dispute count, stated before the run:** the card (§6.3, §11) makes the stage VOID at 3 or more DISPUTED
+*positions*; `hsp_run.run_adjudicate` writes VOID at 3 or more DISPUTED *moves*. Both counts will be reported; if
+they give different VOID decisions, the result is preserved as written and the line stops for the user's review.
+Stop before computing Q1 or Q2.
