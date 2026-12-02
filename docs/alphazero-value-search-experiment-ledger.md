@@ -17080,3 +17080,18 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   was needed or made. Stopped before measurement and adjudication (HSP_MEASURE_AUTHORIZED and HSP_ADJUDICATE_AUTHORIZED
   closed; both models unloaded). #270 stays in force. Deployed Hard 16291/16299 running; everything local; not pushed.
   See #272.
+
+**Note, 2026-12-01 — measurement approval and the scope of the #52/#195 exception for it (recorded before any
+measurement ran).** The user approved one measurement run under card revision 2. The #52/#195 exception for this run
+covers the pinned twixtbot teacher scoring the 480 frozen positions and the specified I2 (fresh-process re-score of the
+10 listed positions) and I3 (the 10 teacher prefix plies re-played from the generation) integrity checks; Hard
+`627c8d774df838a8` may load read-only. **Clarification:** the exception permits the existing adapter's internal value
+conversion and finiteness check — `htb_bench_teacher.BenchTeacher.mirror_policy` forms the mirror-averaged value
+`0.5 × (v + rv)` and stops on a non-finite probability or value — because that check is part of the frozen adapter.
+The value is used for nothing else: `hsp_teacher.teacher_move` discards it unread, the teacher records carry no value
+field, and values stay out of every readout and the analysis. Launch conditions as approved: freeze record
+`72a63e37…` pinned in the measure wrapper; clean generation completion, the sample hash `f492c1f9…` and all 22 frozen
+code hashes verified before launch; a clean launch tree opening only HSP_MEASURE_AUTHORIZED; TERM 3,590 s, KILL 3,600 s
+and the existing evaluation budgets (200 simulations, seed pairs 1 and 2); the teacher lockstep before either network
+loads; the frozen admission (lockstep drops at most 2% of positions, any I3 replay failure VOID) and integrity rules
+(I1, I2, I3; any failure VOID). Stop before adjudication and full analysis; #270 and #272 stay in force.
