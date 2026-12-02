@@ -1,5 +1,5 @@
 /**
- * Hard-teacher same-position divergence study: the GENERATOR (card revision 1, §3.3; ledger build clarification 3:
+ * Hard-teacher same-position divergence study: the GENERATOR (card revision 2, §3.2-§3.3; ledger build clarification 3:
  * accepted positions are balanced by the engine due to move, one quota per colour x stage x role subcell).
  *
  * Per slot, in schedule order: the next subcell that is not full (cyclic), its target ply, the slot's pool opening.
@@ -26,8 +26,8 @@ import { resolvePolicy } from '../../server/readout_policy.js';
 import { TeacherClient, canonDigest, teacherEnvProblems } from '../htb_integration/teacher_bench.mjs';
 import { finiteGuard, loadBase } from './hdd_measure.mjs';
 import {
-  CARD_REL, CARD_SHA256, HspRefusal, HspStop, NS, REPO_ROOT, SMOKE_MAX_ATTEMPTS, SUBCELLS, gateOpen, hardColour,
-  hardSeeds, key, loadSchedule, nextSubcell, poolEntryProblems, positionKeyOfState, quota, sha256, subcellName,
+  CARD_REL, CARD_REVISION, CARD_SHA256, HspRefusal, HspStop, NS, REPO_ROOT, SMOKE_MAX_ATTEMPTS, SUBCELLS, gateOpen, hardColour,
+  hardSeeds, initialFilled, key, loadSchedule, nextSubcell, poolEntryProblems, positionKeyOfState, quota, sha256, subcellName,
   targetPly, verifyHardPin,
 } from './hsp_common.mjs';
 
@@ -88,7 +88,7 @@ export async function playPrefix({ opening, target, hardCol, slot, hard, teacher
  */
 export async function generate({ kind, pool, hard, teacher, clock, softDeadlineS, maxAttempts = null, emit, play = playPrefix }) {
   const ns = NS[kind];
-  const filled = new Set();
+  const filled = initialFilled(kind);          // revision 2: quota-0 (late) subcells are never attempted
   const counts = SUBCELLS.map(() => 0);
   const attempts = SUBCELLS.map(() => 0);
   const reasons = SUBCELLS.map(() => ({ TERMINAL: 0, DUPLICATE: 0 }));
@@ -152,7 +152,7 @@ function parseArgs(argv) {
 export function preconditions(kind, opts, { root = REPO_ROOT, gate = gateOpen } = {}) {
   if (!gate(GATES[kind], root)) throw new HspRefusal(`${GATES[kind]} is closed`);
   for (const k of ['out', 'teacher-python', 'clone-root', 'soft-deadline-s']) if (!opts[k]) throw new HspRefusal(`missing --${k}`);
-  if (sha256(readFileSync(join(root, CARD_REL))) !== CARD_SHA256) throw new HspRefusal(`${CARD_REL} is not revision 1`);
+  if (sha256(readFileSync(join(root, CARD_REL))) !== CARD_SHA256) throw new HspRefusal(`${CARD_REL} is not revision ${CARD_REVISION}`);
   const { sched, excluded } = loadSchedule(root);
   const pool = sched.pools[kind];
   const problems = pool.flatMap((e) => poolEntryProblems(kind, e, excluded));

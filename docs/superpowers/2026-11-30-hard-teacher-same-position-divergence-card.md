@@ -1,8 +1,31 @@
-# WHERE DO HARD AND THE TEACHER PART WAYS ON THE SAME BOARD? — SAME-POSITION DIVERGENCE CARD (revision 1)
+# WHERE DO HARD AND THE TEACHER PART WAYS ON THE SAME BOARD? — SAME-POSITION DIVERGENCE CARD (revision 2)
 
 **Written 2026-11-30, at the user's request, after the context-sensitivity probe scored SMALL and its line closed
 (ledger Post-closure entry 102, #265). Revision 1 the same day, after the user's review, before anything is built
-(revision 0 was `38e425e7…`).** This card is a proposal only. Nothing is built, generated, loaded, played or scored.
+(revision 0 was `38e425e7…`). Revision 2 on 2026-12-01, at the user's direction after the smoke (ledger Post-closure
+entry 105, #270) and before any study play (revision 1 was `4143d1dd…`): the quotas change, nothing else is
+reopened.** The smoke ran under revision 1 and its evidence stands as written. Revision 1 was a proposal only when
+written; its text below is kept where revision 2 does not change it.
+
+**Changes in revision 2** (the user's amendment, 2026-12-01; questions, measurements, readouts, rules, caps and the
+1.5× launch margin are unchanged):
+
+1. **Quotas** (§3.2). The study keeps 480 positions: **40 per colour × engine-to-move group at plies 6-19** (160) and
+   **80 per group at plies 20-39** (320). **Plies 40-59 are dropped:** the late subcells have quota 0, are full from
+   the start and are never attempted. Ply ≥ 20 still means 320 positions, so §6.3's N = 320 thresholds, §9.2's
+   evaluation budget and §9.3's worst case (640 adjudicated moves) are unchanged.
+2. **Both Q1 and Q2 are kept**, including the independent tactical check, on plies 20-39 only. Q1's stage cells are
+   opening and middle. **Q2 now speaks only for plies 20-39** (§6, §7): a NO_TACTICAL_ROUTE there says nothing about
+   plies ≥ 40, where the defence diagnostic (#243) found Hard's tactical misses.
+3. **Generation is repriced from the committed smoke pricing only** (§9.3): the smoke's per-group projections
+   (`pricing.json`, `7cc5f963…`, priced at 40 per subcell in every stage) scaled to the revision-2 quotas, which is
+   exact under the frozen rule because a group's cost is linear in its quota. The yield bounds, role pooling, per-ply
+   time, 1.5× margin and caps are the frozen ones. The omitted late band adds no cost and cannot leave the projection
+   unestablished; a retained group with missing data still blocks launch. No smoke is rerun, and the smoke's T = S
+   count (#270) is not used.
+4. **Predictions are restated** (§8.2) before any study play; revision 1's stay on record (§8.1).
+
+**Revision 1 status line (kept as written then; since then the build and the smoke have run, ledger entries 103-105).** This card is a proposal only. Nothing is built, generated, loaded, played or scored.
 No gate exists for it yet. The deployed Hard (`627c8d774df838a8`, protocol; pids 16291/16299) keeps running and is
 never stopped, restarted or loaded through the product server. Each stage in §10 needs its own approval. Nothing is
 pushed.
@@ -91,11 +114,16 @@ relevance; no independent expert game source exists (R1 NO_GO).
   from the committed generators** (their namespaces and rules), not read from either benchmark's evidence. Every
   skip is recorded with its reason. The study and smoke openings are disjoint from each other. Within the study, a
   position equal under the symmetries to an earlier frozen position is a DUPLICATE.
-- **Cells:** side to move (Red at even ply, Black at odd) × stage — **opening** plies 6-19 (Hard's PUCT search and
-  T 1.0 readout), **middle** 20-39 and **late** 40-59 (root halving). Six cells, **80 positions each, 480 total.**
-  Within a cell, Hard's game colour alternates by slot, so 40 positions have Hard to move and 40 the teacher.
+- **Cells (revision 2):** side to move (Red at even ply, Black at odd) × engine to move (Hard or the teacher) ×
+  stage — **opening** plies 6-19 (Hard's PUCT search and T 1.0 readout), **40 positions per group, 160**; **middle**
+  plies 20-39 (root halving), **80 per group, 320**. **480 total.** Plies 40-59 (the revision-1 late band) are not
+  sampled: their subcells have quota 0 and never enter the rotation.
+  *(Revision 1 read: "**middle** 20-39 and **late** 40-59 (root halving). Six cells, 80 positions each, 480 total.
+  Within a cell, Hard's game colour alternates by slot, so 40 positions have Hard to move and 40 the teacher." The
+  smoke ran under it.)*
 - **Target ply** t for slot j: `band_lo + (h mod width)`, h from `sha256(f"{NS}/target/slot {j}")`, then the
-  cell's parity. Slots are assigned to cells round-robin; a filled cell drops out of the rotation.
+  cell's parity. Slots are assigned to cells round-robin; a filled cell drops out of the rotation, and a quota-0
+  cell is filled from the start.
 
 ### 3.3 Generation (model loads: both engines; no sampled position is scored)
 
@@ -215,6 +243,9 @@ vs the teacher to move); seed pair 2 changes.
 
 ## 6. Q2 — the independent check (frozen before generation)
 
+**Scope (revision 2):** every ply ≥ 20 position is now at plies 20-39. Every Q2 count, status and verdict describes
+plies 20-39 only and is never extended to plies ≥ 40.
+
 **Subset:** every ply ≥ 20 position with S ≠ T (seed pair 1), in frozen order; no selection by any score. The
 opening band is not adjudicated: every F12 attacker move must leave an immediate win, so the attacker needs a 12-peg
 chain, and no position of any F12 class exists before ply 21 (defence card revision 2, fact 7). Middle-band positions
@@ -307,7 +338,33 @@ closed. Q2 decides whether a tactical card is warranted.
 
 NO_TACTICAL_ROUTE also means: do not propose a tactical guard on the evidence of these positions.
 
-## 8. Prediction (revision 1; before any build; low confidence)
+**Revision 2 scope.** Every "Q2" cell above refers to plies 20-39. NO_TACTICAL_ROUTE there does not mean that no
+tactical route exists at plies ≥ 40 and does not reopen or contradict #243; TACTICAL_ROUTE there is a finding about
+plies 20-39 only.
+
+## 8. Prediction
+
+### 8.2 Revision 2 (2026-12-01; after the smoke, before any study play; low confidence)
+
+Basis: revision 1's reasoning, plus only the permitted committed smoke pricing (per-ply time, yields, per-group
+costs, measurement times, adjudication time and unknown counts). The smoke's T = S count is not used (#270).
+
+- **Generation:** repriced projection 16,489 s (launch limit 19,200 s). At the smoke's point yields instead of their
+  lower bounds the same rule gives about 9,500 s. Expected wall time **about 2.6-3.5 h**; **COMPLETED (all 480)
+  ~90%**, STOP_CAP ~10%.
+- **Q1 agreement and fate: unchanged from revision 1.** Revision 1 gave no stage split for a_S or the fate shares,
+  and nothing permitted bears on one. Pooled over plies 20-39: a_S about 0.45 (0.30-0.60); CUT about 0.10,
+  PRIOR_TERM about 0.30, LOW_Q about 0.60; LOW_Q_LED ~50%, MIXED ~40%, PRIOR_TERM_LED ~8%, CUT_LED ~2%. a_P about
+  0.55; mean q_T in the opening band about 0.30; READOUT_LED ~25% (the opening band is unchanged).
+- **Q2 (plies 20-39 only), revised.** No F12 class exists before ply 21 and middle-band positions near ply 20 are
+  mostly UNREFUTED for both moves (§6); the one-move-loss count (#256) found immediate losses rare even over all
+  plies ≥ 20. So positives and unknowns should both be rarer than revision 1 assumed for plies 20-59: K about 1
+  (0-4) of 320; reverse about 1; unknowns about 0-3 (the smoke had no unknown move). **NO_TACTICAL_ROUTE ~45%,
+  UNRESOLVED ~50%, TACTICAL_ROUTE ~5%.**
+- Measurement (1,447 s) and adjudication (ADJ_OK, worst case 189 s) pricing are unchanged: the counts they price did
+  not change.
+
+### 8.1 Revision 1 (on record; superseded where §8.2 differs)
 
 Revision 0's predictions stay on record in the ledger. The classes changed, so the fate prediction is restated
 here; nothing has run.
@@ -357,6 +414,7 @@ No move, status, fate, agreement or verdict leaves the process. Smoke positions 
 |---|---|
 | Build → smoke | Committed test record: fake-engine tests pass, including the stop-at-ply rule, exclusions re-derived byte-equal to both generators, the q-only reranking on hand-built rankings (ties included), the status table on the 12 wiring fixtures by both implementations, I1-I3 failure paths, refusals and VOID paths. |
 | Smoke → generation | Smoke COMPLETED, gate restored, no survivors, deployed Hard unchanged; the wiring controls and I1-I3 pass; **generation:** 1.5 × P_gen ≤ 28,800 s, with P_gen for 480 positions from the smoke's per-ply time and each cell's yield at its 95% lower bound; **measurement:** 1.5 × P_meas ≤ 3,600 s; **adjudication class** (below) recorded. |
+| Smoke → generation, **revision 2** | The smoke row above, except that **generation** is judged by the committed repricing record (`hsp_run reprice`, model-free): the smoke's committed per-group projections scaled from 40 per subcell to the revision-2 quotas; every retained (stage, role) group, the per-ply time and the smoke start-up must be established; the quota-0 late band is omitted and prices nothing; 1.5 × P_gen ≤ 28,800 s. **Measurement** and the **adjudication class** carry over from the smoke unchanged, because the study still has 320 positions at ply ≥ 20, 160 below and a 640-move worst case. |
 | Generation → measurement | `positions.json` and `record.json` committed (FROZEN, or STOP_CAP with what was frozen); no VOID; clean wrapper completion. |
 | Measurement → adjudication | Measurement COMPLETED; lockstep and I1-I3 pass; the actual disagreement count n_d; **P_adj = 2 n_d × the smoke's mean per-move JS time (unfinished moves counted at the 900 s cap) / 8 workers, plus the Python time;** 1.5 × P_adj ≤ 14,400 s. |
 | Adjudication → analysis | Adjudication COMPLETED or capped (unfinished moves UNVERIFIED and counted in U); wiring controls pass; fewer than 3 disputes. |
@@ -382,7 +440,8 @@ positions (N = 160 at ply ≥ 20), NO_TACTICAL_ROUTE needs K + U = 0 and TACTICA
 |---|---|---|---|
 | Model-free build | | | |
 | Smoke | generation ~1,500 s (0.64 s per ply from entry 65 arm P: 7,618 s / 220 games / 53.9 plies; late yield ~0.35); measurement ~200 s; adjudication ~50 moves, unknown tail bounded by the 900 s per-move cap and the 7,200 s stage cap | **~1-2.5 h** | KILL 10,800 s |
-| Generation, 480 positions | opening 160 × ~8.5 plies; middle ~213 attempts (~75% reach the band); late ~460 attempts (~35% reach 40-59; entry 65's median length 35, from the old student, planning only) | **~15,000 s (4.2 h)** | TERM 28,790 / KILL 28,800 s |
+| Generation, 480 positions (revision 1, superseded) | opening 160 × ~8.5 plies; middle ~213 attempts (~75% reach the band); late ~460 attempts (~35% reach 40-59; entry 65's median length 35, from the old student, planning only) | ~15,000 s (4.2 h) | TERM 28,790 / KILL 28,800 s |
+| **Generation, 480 positions (revision 2)** | the smoke's committed pricing repriced: opening 80 per role at its lower-bound yield, middle 160 per role at its lower-bound yield, no late band | **16,489 s priced (4.6 h); ~9,500 s at point yields** | TERM 28,790 / KILL 28,800 s |
 | Measurement | Hard 2 seed pairs × ~1.36 s (entry 95 traced) + M1; teacher ~0.071 s per evaluation (entry 102); lockstep ~0.24 s per position; integrity ~1 min | ~1,500 s | TERM 3,590 / KILL 3,600 s |
 | Adjudication | n_d about 160-180 → 320-360 moves; priced by the smoke | set at the measurement → adjudication step | 14,400 s (unfinished moves UNVERIFIED) |
 | Analysis | frozen analyser, twice, byte-equal | < 1 min | |

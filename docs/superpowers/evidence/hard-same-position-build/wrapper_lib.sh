@@ -1,7 +1,7 @@
 #!/bin/bash
 # SAME-POSITION DIVERGENCE STUDY -- the shared OUTER WRAPPER body (card
-# docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.md, revision 1, §9-§11; ledger build
-# clarifications 2026-11-30). Sourced by docs/superpowers/evidence/hard-same-position-<stage>-run/01_wrapper.sh, which
+# docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.md, revision 2, §9-§11; ledger build
+# clarifications 2026-11-30; the revision-2 quota amendment, ledger entry 106). Sourced by docs/superpowers/evidence/hard-same-position-<stage>-run/01_wrapper.sh, which
 # sets STAGE, GATE, TERM_S, KILL_S, RUN_REL, OUT_REL, PREV_PIN (NONE, PENDING or the sha256 of the previous stage's
 # record.json), PREV_RUN_REL, PREV_OUT_REL, NEEDS_TEACHER and NEEDS_HARD. A wrapper whose PREV_PIN is PENDING refuses:
 # the previous stage's record is pinned by its own one-line commit at this stage's approval, after that stage ran.
@@ -11,11 +11,12 @@
 # docs/superpowers/evidence/hard-context-sensitivity-score-run/01_wrapper.sh.
 set -u
 PLAN_REL=docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.md
-PLAN_SHA256=4143d1dd6e136a2261f638bf4dd4129c3f0556d6bd0e834b72a2997f6c013a07
+PLAN_SHA256=883da3ce3029a8875b0f34cb75719440632adbaee14e05e5af77db241a93c5fc
 GATE_REL=scripts/GPU/alphazero/hsp_authorization.py
 BUILD_REL=docs/superpowers/evidence/hard-same-position-build
-# The revision-2 build records (ledger entry 104: the pricing and shared-allowance fixes); the first records stay committed, unread.
-TESTS_REL=$BUILD_REL/build_tests_r2.txt
+# Build records: tests revision 3 (ledger entry 106: the quota amendment); wiring revision 2 (entry 104: the pricing and
+# shared-allowance fixes; no adjudication file changed since). Earlier records stay committed, unread.
+TESTS_REL=$BUILD_REL/build_tests_r3.txt
 WIRING_REL=$BUILD_REL/wiring_r2.json
 MODEL_DIR_REL=models/627c8d774df838a8
 MANIFEST_SHA256=abf3931d920f788de146cf8dafbd213581f682a754b65df1520d42eae954071d
@@ -27,7 +28,7 @@ TEACHER_SAVED_MODEL_SHA256=e0c2b882bc97c4661ac92af47ae5ef78443e57b42d0cb7c9c3a8c
 TEACHER_INDEX_SHA256=1d4073c4da30e515a984faef2c3cc9c8b8ba402353a01933c8bb80e1f279f8cd
 DRIVER=scripts.GPU.alphazero.hsp_run
 GRACE_S=10
-BUILD_FILES="scripts/GPU/alphazero/hsp_schedule.py scripts/GPU/alphazero/hsp_teacher.py scripts/GPU/alphazero/hsp_adjudicate.py scripts/GPU/alphazero/hsp_analyse.py scripts/GPU/alphazero/hsp_run.py scripts/GPU/alphazero/hsp_authorization.py tests/hdd/hsp_common.mjs tests/hdd/hsp_generate.mjs tests/hdd/hsp_measure.mjs tests/hdd/hsp_verify_move.mjs tests/test_hsp.py tests/hdd/test_hsp.mjs tests/hsp_teacher_venv_check.py docs/superpowers/evidence/hard-same-position-schedule/schedule.json docs/superpowers/evidence/hard-same-position-schedule/exclusion_keys.txt"
+BUILD_FILES="scripts/GPU/alphazero/hsp_schedule.py scripts/GPU/alphazero/hsp_teacher.py scripts/GPU/alphazero/hsp_adjudicate.py scripts/GPU/alphazero/hsp_analyse.py scripts/GPU/alphazero/hsp_run.py scripts/GPU/alphazero/hsp_authorization.py tests/hdd/hsp_common.mjs tests/hdd/hsp_generate.mjs tests/hdd/hsp_measure.mjs tests/hdd/hsp_verify_move.mjs tests/test_hsp.py tests/hdd/test_hsp.mjs tests/hsp_teacher_venv_check.py docs/superpowers/evidence/hard-same-position-schedule/schedule.json docs/superpowers/evidence/hard-same-position-schedule/schedule_r2.json docs/superpowers/evidence/hard-same-position-schedule/exclusion_keys.txt docs/superpowers/evidence/hard-same-position-reprice/pricing_r2.json"
 
 cd "$W" || exit 1
 status=1; inner=""; outcome="NOT_STARTED"; started=false; PRE=""; HEAD_C=""; PY=""; NODE=""; start=0; PRODUCT_BEFORE=""
@@ -116,7 +117,7 @@ done
 [ -e "$RUN_REL" ] && refuse "$RUN_REL exists (one-shot)"
 [ -x "$PY" ] || refuse "$PY is not executable"
 git ls-files --error-unmatch "$PLAN_REL" > /dev/null 2>&1 || refuse "$PLAN_REL is not committed"
-[ "$(shasum -a 256 "$PLAN_REL" | cut -d' ' -f1)" = "$PLAN_SHA256" ] || refuse "$PLAN_REL is not revision 1 (sha256 $PLAN_SHA256)"
+[ "$(shasum -a 256 "$PLAN_REL" | cut -d' ' -f1)" = "$PLAN_SHA256" ] || refuse "$PLAN_REL is not revision 2 (sha256 $PLAN_SHA256)"
 # THE BUILD, ITS TEST RECORD AND THE WIRING RECORD are committed (the tree being clean, unchanged).
 for f in $BUILD_FILES "$TESTS_REL" "$WIRING_REL"; do
   git ls-files --error-unmatch "$f" > /dev/null 2>&1 || refuse "$f is not committed"

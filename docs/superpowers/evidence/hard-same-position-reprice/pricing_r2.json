@@ -1,0 +1,114 @@
+{
+ "adjudication": {
+  "carried_from_smoke": true,
+  "class": "ADJ_OK",
+  "established": true,
+  "per_move_max_s": 11.751,
+  "per_move_mean_s": 1.035842105263158,
+  "projection_s": 188.89922692068018,
+  "unestablished": [],
+  "unknown_moves": 0,
+  "wiring_ok": true,
+  "wiring_seconds": 106.03185849962756,
+  "worst_case_moves": 640
+ },
+ "card": "docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.md",
+ "card_revision": 2,
+ "card_sha256": "883da3ce3029a8875b0f34cb75719440632adbaee14e05e5af77db241a93c5fc",
+ "generation": {
+  "by_role": {
+   "hard": 7216.629598515628,
+   "teacher": 9270.431309990263
+  },
+  "established": true,
+  "groups": {
+   "middle/hard": {
+    "attempts": 11,
+    "positions": 8,
+    "priced_s": 3111.839281113671,
+    "projected_s": 6223.678562227342,
+    "yield": 0.7272727272727273,
+    "yield_lower95": 0.43562581171076953
+   },
+   "middle/teacher": {
+    "attempts": 14,
+    "positions": 8,
+    "priced_s": 4138.740136850988,
+    "projected_s": 8277.480273701976,
+    "yield": 0.5714285714285714,
+    "yield_lower95": 0.325028481603775
+   },
+   "opening/hard": {
+    "attempts": 4,
+    "positions": 4,
+    "priced_s": 992.9510362882859,
+    "projected_s": 992.9510362882859,
+    "yield": 1.0,
+    "yield_lower95": 0.47287080450158797
+   },
+   "opening/teacher": {
+    "attempts": 4,
+    "positions": 4,
+    "priced_s": 992.9510362882859,
+    "projected_s": 992.9510362882859,
+    "yield": 1.0,
+    "yield_lower95": 0.47287080450158797
+   }
+  },
+  "launch_ok": true,
+  "omitted": [
+   "late"
+  ],
+  "per_ply_s": 0.6904964049416578,
+  "priced_quota_per_subcell": {
+   "late": 40,
+   "middle": 40,
+   "opening": 40
+  },
+  "projection_s": 16488.6009206729,
+  "quota_per_subcell": {
+   "late": 0,
+   "middle": 80,
+   "opening": 40
+  },
+  "startup_s": 1.5400121670099907,
+  "unestablished": []
+ },
+ "measurement": {
+  "carried_from_smoke": true,
+  "established": true,
+  "halving_s": 2.5515874120370374,
+  "launch_ok": true,
+  "projection_s": 1446.6838892235228,
+  "puct_s": 2.7096656041250005,
+  "teacher_per_position_s": 0.1967112190622304,
+  "unestablished": []
+ },
+ "proceed": {
+  "adjudication_class": "ADJ_OK",
+  "generation_launch_ok": true,
+  "measurement_launch_ok": true,
+  "unestablished": []
+ },
+ "schema": "hard-same-position-reprice/1",
+ "source": {
+  "pricing": "docs/superpowers/evidence/hard-same-position-smoke/pricing.json",
+  "sha256": "7cc5f96323f75a413ecae6e880dcd067018538c21b021c0f972102a69bd9ce00"
+ },
+ "study_counts": {
+  "by_stage": {
+   "late": 0,
+   "middle": 320,
+   "opening": 160
+  },
+  "halving": 320,
+  "puct": 160,
+  "worst_case_moves": 640
+ },
+ "study_quota_per_subcell": {
+  "late": 0,
+  "middle": 80,
+  "opening": 40
+ },
+ "written_by": "script"
+}

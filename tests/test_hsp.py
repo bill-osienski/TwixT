@@ -49,8 +49,21 @@ def test_all_four_gates_are_closed_and_exact():
 def test_schedule_reproduces_byte_for_byte():
     sched, keys = S.build()
     out = ROOT / S.OUT_REL
-    assert (out / "schedule.json").read_bytes() == sched
+    assert S.SCHEDULE_FILE == "schedule_r2.json"
+    assert (out / S.SCHEDULE_FILE).read_bytes() == sched
     assert (out / "exclusion_keys.txt").read_bytes() == keys
+
+
+def test_revision_2_schedule_keeps_the_revision_1_pools_and_the_smoke_schedule():
+    out = ROOT / S.OUT_REL
+    r1_bytes = (out / S.SCHEDULE_FILE_R1).read_bytes()
+    assert hashlib.sha256(r1_bytes).hexdigest().startswith("9d2e4e8a"), "the smoke's schedule.json is unchanged"
+    r1, r2 = json.loads(r1_bytes), S.load_schedule()
+    assert r2["pools"] == r1["pools"] and r2["skip_counts"] == r1["skip_counts"] and r2["exclusions"] == r1["exclusions"]
+    assert r1["card_sha256"] == S.CARD_SHA256_R1 and r2["card_sha256"] == S.CARD_SHA256 and r2["revision"] == 2
+    assert r2["quota"] == S.QUOTA and r1["quota"] == S.QUOTA_R1
+    assert r2["quota"]["smoke"] == r1["quota"]["smoke"]
+    assert r2["omitted_stages"] == {"study": ["late"], "smoke": []}
 
 
 def test_benchmark_openings_are_rederived_as_exclusions_only():
@@ -86,16 +99,47 @@ def test_subcells_targets_seeds_and_round_robin():
     assert sum(S.QUOTA["smoke"][sc[0]] for sc in S.SUBCELLS) == 40
 
 
+# ── card revision 2 (the user's quota amendment 2026-12-01): 40 / 80 / 0 per subcell ──
+
+def test_revision_2_quotas_keep_480_and_drop_plies_40_to_59():
+    assert S.CARD_REVISION == 2 and S.CARD_SHA256 != S.CARD_SHA256_R1
+    assert hashlib.sha256((ROOT / S.CARD_REL).read_bytes()).hexdigest() == S.CARD_SHA256
+    assert S.QUOTA["study"] == {"opening": 40, "middle": 80, "late": 0}
+    assert S.QUOTA["smoke"] == {"opening": 2, "middle": 4, "late": 4}, "the smoke ran under revision 1"
+    by_band = {st: sum(S.quota("study", sc) for sc in S.SUBCELLS if sc[0] == st) for st in S.STAGES}
+    assert by_band == {"opening": 160, "middle": 320, "late": 0} and R.STUDY_N == by_band
+    assert (R.N_HALVING, R.N_PUCT) == (320, 160) and 2 * R.N_HALVING == R.SMOKE_PRICED_COUNTS["worst_case_moves"]
+    for sc in S.SUBCELLS:                                  # 40 per colour x engine-to-move group at 6-19, 80 at 20-39
+        assert S.quota("study", sc) == {"opening": 40, "middle": 80, "late": 0}[sc[0]]
+    assert S.retained_stages("study") == ("opening", "middle") and S.omitted_stages("study") == ("late",)
+    assert S.omitted_stages("smoke") == () and S.initial_filled("smoke") == {}
+    assert sorted(S.initial_filled("study")) == [i for i, sc in enumerate(S.SUBCELLS) if sc[0] == "late"]
+
+
+def test_study_round_robin_never_visits_a_late_subcell_and_fills_480():
+    filled, counts, prev, visited = dict(S.initial_filled("study")), [0] * 12, -1, []
+    while (idx := S.next_subcell(prev, filled)) is not None:
+        sc = S.SUBCELLS[idx]
+        visited.append(sc[0])
+        counts[idx] += 1
+        if counts[idx] >= S.quota("study", sc):
+            filled[idx] = True
+        prev = idx
+    assert "late" not in visited and len(visited) == 480 and visited.count("opening") == 160
+    assert visited[:8] == ["opening"] * 4 + ["middle"] * 4 and visited[320:] == ["middle"] * 160
+    assert all(t >= 20 and t <= 39 for j in range(200) for t in [S.target_ply(S.NS_STUDY, j, S.SUBCELLS[4 + j % 4])])
+
+
 # ───────────────────────────────────────────── the freeze ─────────────────────────────────────────────
 
-def _fake_generation(tmp: pathlib.Path, n_slots: int = 8, terminal=(), tamper=None) -> pathlib.Path:
+def _fake_generation(tmp: pathlib.Path, n_slots: int = 8, terminal=(), tamper=None, kind: str = "smoke") -> pathlib.Path:
     sched = S.load_schedule()
-    pool = sched["pools"]["smoke"]
-    prev, filled, counts, slots = -1, {}, [0] * 12, []
+    pool = sched["pools"][kind]
+    prev, filled, counts, slots = -1, dict(S.initial_filled(kind)), [0] * 12, []
     for j in range(n_slots):
         idx = S.next_subcell(prev, filled)
         sc = S.SUBCELLS[idx]
-        t = S.target_ply(S.NS_SMOKE, j, sc)
+        t = S.target_ply(S.ns_of(kind), j, sc)
         rec = {"slot": j, "subcell": S.subcell_name(sc), "opening_index": pool[j]["index"],
                "hard_colour": S.hard_colour(sc), "target_ply": t, "seconds": 1.0 + j}
         if j in terminal:
@@ -110,7 +154,7 @@ def _fake_generation(tmp: pathlib.Path, n_slots: int = 8, terminal=(), tamper=No
                 st = st.apply_move(m)
             rec.update(status="POSITION", moves=moves, key_sha256=S.key_digest(moves))
             counts[idx] += 1
-            if counts[idx] >= S.quota("smoke", sc):
+            if counts[idx] >= S.quota(kind, sc):
                 filled[idx] = True
         slots.append(rec)
         prev = idx
@@ -152,6 +196,21 @@ def test_freeze_voids_on_any_inconsistency(tmp_path, name, tamper):
     d = _fake_generation(tmp_path, 8, terminal=(2,), tamper=tamper)
     with pytest.raises((R.Void, ValueError)):
         R.freeze("smoke", d)
+
+
+def test_study_freeze_follows_the_revision_2_rotation_and_voids_a_late_slot(tmp_path):
+    d = _fake_generation(tmp_path, 10, kind="study")
+    doc = R.freeze("study", d)
+    assert [p["stage"] for p in doc["positions"]] == ["opening"] * 4 + ["middle"] * 4 + ["opening"] * 2
+    assert all(p["ply"] < 40 for p in doc["positions"])
+    assert doc["by_subcell"]["late/red/hard"] == {"positions": 0}
+    (tmp_path / "x").mkdir()
+
+    def to_late(sl):        # slot 8 claims a late subcell at a late target: not the revision-2 rotation
+        sl[8].update(subcell="late/red/hard", target_ply=S.target_ply(S.NS_STUDY, 8, ("late", "red", "hard")))
+    d2 = _fake_generation(tmp_path / "x", 10, kind="study", tamper=to_late)
+    with pytest.raises(R.Void, match="not the schedule's subcell"):
+        R.freeze("study", d2)
 
 
 # ───────────────────────────────────────────── the analyser ─────────────────────────────────────────────
@@ -255,6 +314,11 @@ def test_analyse_end_to_end_on_synthetic_rows():
     assert res["fate"]["rule"]["classes"]["PRIOR_TERM"]["n"] == 3
     q = res["q2"]["rule"]
     assert (q["K"], q["U"], q["N"]) == (1, 2, 3)
+    # revision 2: cells are the retained stages only, and a position at plies 40-59 is refused, never reported
+    assert set(res["agreement"]) == {"opening/red", "opening/black", "middle/red", "middle/black", "pooled"}
+    positions[1]["ply"] = 45
+    with pytest.raises(ValueError, match="omitted stage"):
+        AN.analyse({"positions": positions}, {"scores": scores}, hard, {"results": adj, "wiring": {"ok": True}})
 
 
 # ───────────────────────────────────────────── adjudication ─────────────────────────────────────────────
@@ -333,12 +397,14 @@ def test_price_generation_by_role_and_unestablished_yield():
             for ro in S.ROLES:
                 slots.append({"subcell": f"{st}/{co}/{ro}", "status": "POSITION", "target_ply": t, "seconds": 0.64 * (t - 4)})
                 slots.append({"subcell": f"{st}/{co}/{ro}", "status": "TERMINAL", "target_ply": t, "seconds": 10.0})
-    g = R.price_generation(slots, 30.0)
+    g = R.price_generation(slots, 30.0, R.PRICED_QUOTA_R1)
     assert set(g["by_role"]) == {"hard", "teacher"} and g["projection_s"] > 0
     assert math.isclose(g["per_ply_s"], 0.64)
     late = [s for s in slots if not (s["subcell"].startswith("late/") and s["subcell"].endswith("/teacher") and s["status"] == "POSITION")]
-    g2 = R.price_generation(late, 30.0)
+    g2 = R.price_generation(late, 30.0, R.PRICED_QUOTA_R1)       # revision 1 required the late band
     assert g2["projection_s"] is None and g2["launch_ok"] is False
+    g3 = R.price_generation(late, 30.0)                          # revision 2 omits it
+    assert g3["established"] and g3["omitted"] == ["late"] and g3["projection_s"] is not None
 
 
 # ── fix 1 (user's smoke approval 2026-12-01): missing data is UNESTABLISHED, never LAUNCH_OK or ADJ_OK ──
@@ -424,20 +490,189 @@ def test_price_adjudication_charges_one_shared_allowance_per_implementation():
     assert set(a["completion_by_impl"]["js"]) == {"finished", "node_cap", "allowance", "deadline", "error"}
 
 
-def test_unestablished_pricing_refuses_generation_and_study_adjudication(tmp_path, monkeypatch):
+def _slots_with_fails(late=True, middle_hard=True):
+    slots = []
+    for st, t in (("opening", 12), ("middle", 30), ("late", 50)):
+        if st == "late" and not late:
+            continue
+        for co in S.COLOURS:
+            for ro in S.ROLES:
+                if st == "middle" and ro == "hard" and not middle_hard:
+                    continue
+                for k in range(3):
+                    slots.append({"subcell": f"{st}/{co}/{ro}", "status": "POSITION", "target_ply": t + 2 * (k % 2),
+                                  "seconds": 0.05 * (t + 2 * (k % 2) - 4)})
+                slots.append({"subcell": f"{st}/{co}/{ro}", "status": "TERMINAL", "target_ply": t, "seconds": 0.5})
+    return slots
+
+
+def _pricing_doc(slots=None, adj_class="ADJ_OK"):
+    """A pricing.json as run_smoke writes it, generation priced at the revision-1 quota (as the real smoke's was)."""
+    gen = R.price_generation(_slots_with_fails() if slots is None else slots, 2.0, R.PRICED_QUOTA_R1)
+    meas = R.price_measurement([{"ply": 30, "seconds": 2.5}, {"ply": 10, "seconds": 2.7}], 0.4, 2, 60.0)
+    adj = {"class": adj_class, "projection_s": 189.0 if adj_class == "ADJ_OK" else None, "per_move_mean_s": 1.0,
+           "per_move_max_s": 11.0, "unknown_moves": 0, "worst_case_moves": 640, "wiring_ok": True,
+           "wiring_seconds": 100.0, "established": adj_class != R.ADJ_UNESTABLISHED, "unestablished": [],
+           "moves": 38, "moves_reached": {"T": 1, "S": 1, "T=S": 1}}
+    return {"schema": "hard-same-position-pricing/1", "generation": {**gen, "smoke_status": "STOP_ATTEMPTS"},
+            "measurement": {**meas, "timed_positions": {"halving": 1, "puct": 1}}, "adjudication": adj,
+            "proceed": {"generation_launch_ok": gen["launch_ok"], "measurement_launch_ok": meas["launch_ok"],
+                        "adjudication_class": adj_class, "unestablished": []}}
+
+
+def _keys(o):
+    if isinstance(o, dict):
+        return set(o) | set().union(*(_keys(v) for v in o.values())) if o else set()
+    if isinstance(o, list):
+        return set().union(*(_keys(v) for v in o)) if o else set()
+    return set()
+
+
+def test_reprice_scales_exactly_to_a_direct_pricing_at_the_revision_2_quotas():
+    slots = _slots_with_fails()
+    committed = R.price_generation(slots, 2.0, R.PRICED_QUOTA_R1)
+    committed.pop("startup_s")                 # as in the real smoke record: start-up only via total - groups
+    rp = R.reprice_generation(committed, S.QUOTA["study"])
+    direct = R.price_generation(slots, 2.0, S.QUOTA["study"])
+    assert rp["established"] and direct["established"] and math.isclose(rp["startup_s"], 2.0)
+    assert set(rp["groups"]) == set(direct["groups"]) == {"opening/hard", "opening/teacher", "middle/hard", "middle/teacher"}
+    for name, g in direct["groups"].items():
+        assert math.isclose(rp["groups"][name]["projected_s"], g["projected_s"], rel_tol=1e-12), name
+    for role in S.ROLES:
+        assert math.isclose(rp["by_role"][role], direct["by_role"][role], rel_tol=1e-12)
+    assert math.isclose(rp["projection_s"], direct["projection_s"], rel_tol=1e-12)
+    assert rp["launch_ok"] == direct["launch_ok"] and rp["omitted"] == direct["omitted"] == ["late"]
+    assert math.isclose(rp["groups"]["middle/hard"]["projected_s"], 2 * committed["groups"]["middle/hard"]["projected_s"])
+    assert rp["groups"]["opening/hard"]["projected_s"] == committed["groups"]["opening/hard"]["projected_s"]
+
+
+@pytest.mark.parametrize("what", ["late absent", "late no position", "late only terminal teacher"])
+def test_reprice_the_omitted_late_band_is_excluded_from_pricing(what):
+    slots = _slots_with_fails()
+    if what == "late absent":
+        slots = [s for s in slots if not s["subcell"].startswith("late/")]
+    elif what == "late no position":
+        slots = [({**s, "status": "TERMINAL"} if s["subcell"].startswith("late/") else s) for s in slots]
+    else:
+        slots = [s for s in slots if not (s["subcell"].startswith("late/") and s["subcell"].endswith("/teacher") and s["status"] == "POSITION")]
+    committed = R.price_generation(slots, 2.0, R.PRICED_QUOTA_R1)
+    assert committed["launch_ok"] is False and any(u.startswith("late/") for u in committed["unestablished"])
+    rp = R.reprice_generation(committed, S.QUOTA["study"])
+    assert rp["established"] and rp["launch_ok"] is True and rp["omitted"] == ["late"]
+    assert not any("late" in u for u in rp["unestablished"]) and not any(k.startswith("late/") for k in rp["groups"])
+    full = R.reprice_generation(R.price_generation(_slots_with_fails(), 2.0, R.PRICED_QUOTA_R1), S.QUOTA["study"])
+    for name in rp["groups"]:       # every per-ply time here is 0.05 s, so the late band's slots change nothing at all
+        assert math.isclose(rp["groups"][name]["projected_s"], full["groups"][name]["projected_s"]), name
+    assert math.isclose(rp["projection_s"], full["projection_s"])
+
+
+@pytest.mark.parametrize("break_it, reason", [
+    (lambda c: c["groups"].pop("middle/hard"), "middle/hard: no attempt"),
+    (lambda c: c["groups"]["middle/teacher"].update(positions=0, projected_s=None, yield_lower95=0.0), "middle/teacher: no usable position"),
+    (lambda c: c["groups"]["opening/hard"].update(attempts=0), "opening/hard: no attempt"),
+    (lambda c: c.update(per_ply_s=None), "per-ply time: no usable position"),
+    (lambda c: (c.pop("startup_s"), c.update(projection_s=None)), "smoke start-up: not derivable from the committed record"),
+])
+def test_reprice_missing_data_in_a_retained_group_still_blocks_launch(break_it, reason):
+    committed = R.price_generation(_slots_with_fails(), 2.0, R.PRICED_QUOTA_R1)
+    assert R.reprice_generation(committed, S.QUOTA["study"])["launch_ok"] is True
+    break_it(committed)
+    rp = R.reprice_generation(committed, S.QUOTA["study"])
+    assert reason in rp["unestablished"], rp["unestablished"]
+    assert rp["projection_s"] is None and rp["launch_ok"] is False and rp["established"] is False
+
+
+def test_reprice_of_the_committed_smoke_pricing():
+    rp = R.build_reprice()
+    src = json.loads((ROOT / R.RUN_REL["smoke"] / "pricing.json").read_text())
+    assert rp["source"]["sha256"].startswith("7cc5f963") and rp["card_sha256"] == S.CARD_SHA256
+    g = rp["generation"]
+    assert g["established"] and g["launch_ok"] is True and g["omitted"] == ["late"]
+    assert math.isclose(g["projection_s"], 16488.6009, abs_tol=0.01) and R.LAUNCH_FACTOR * g["projection_s"] <= 28800
+    assert math.isclose(g["startup_s"], src["generation"]["projection_s"] - sum(x["projected_s"] for x in src["generation"]["groups"].values()))
+    for name, x in g["groups"].items():
+        assert math.isclose(x["projected_s"], src["generation"]["groups"][name]["projected_s"] * S.QUOTA["study"][name.split("/")[0]] / 40)
+    assert rp["proceed"] == {"generation_launch_ok": True, "measurement_launch_ok": True, "adjudication_class": "ADJ_OK",
+                             "unestablished": []}
+    assert rp["measurement"]["projection_s"] == src["measurement"]["projection_s"]
+    assert not _keys(rp) & {"moves", "moves_reached", "timed_positions", "completion_by_impl", "by_subcell"}, "no §9.1 leak"
+    assert (ROOT / R.RUN_REL["reprice"] / R.REPRICE_FILE).read_text() == R.reprice_text(), "the committed record reproduces"
+
+
+def _gen_root(tmp_path, doc, monkeypatch, write_reprice=True):
+    monkeypatch.setattr(R, "common_preconditions", lambda *a, **k: None)
+    monkeypatch.setattr(R, "committed_unchanged",
+                        lambda root, rels: [f"{r} is not committed" for r in rels if not (root / r).exists()])
+    smoke = tmp_path / R.RUN_REL["smoke"]
+    smoke.mkdir(parents=True, exist_ok=True)
+    (smoke / "record.json").write_text(json.dumps({"status": "COMPLETED"}))
+    (smoke / "pricing.json").write_text(json.dumps(doc))
+    if write_reprice:
+        (tmp_path / R.RUN_REL["reprice"]).mkdir(parents=True, exist_ok=True)
+        (tmp_path / R.RUN_REL["reprice"] / R.REPRICE_FILE).write_text(R.reprice_text(tmp_path))
+    return type("A", (), {"q1_only": False, "node": "node", "teacher_python": "x", "clone_root": "y"})()
+
+
+def test_generate_is_judged_by_the_reproducing_repricing_record(tmp_path, monkeypatch):
+    a = _gen_root(tmp_path, _pricing_doc(), monkeypatch, write_reprice=False)
+    with pytest.raises(R.Refused, match="pricing_r2.json is not committed"):
+        R.run_generate(a, root=tmp_path)
+    a = _gen_root(tmp_path, _pricing_doc(), monkeypatch)
+    rp = tmp_path / R.RUN_REL["reprice"] / R.REPRICE_FILE
+    good = rp.read_text()
+    for tamper in (lambda d: d["generation"].update(projection_s=1.0),
+                   lambda d: d.update(study_quota_per_subcell={"opening": 40, "middle": 40, "late": 40}),
+                   lambda d: d["proceed"].update(unestablished=["edited"]),
+                   lambda d: d.update(card_sha256=S.CARD_SHA256_R1)):
+        d = json.loads(good)
+        tamper(d)
+        rp.write_text(json.dumps(d, indent=1, sort_keys=True) + "\n")
+        if rp.read_text() == good:
+            continue
+        with pytest.raises(R.Refused, match="does not reproduce"):
+            R.run_generate(a, root=tmp_path)
+    rp.write_text(good)
+    with pytest.raises(AssertionError, match="tried to launch"):      # every refusal passed; the stage would start
+        R.run_generate(a, root=tmp_path)
+    assert json.loads(good)["proceed"]["generation_launch_ok"] is True
+
+
+def test_generate_refuses_a_failing_or_unestablished_repricing(tmp_path, monkeypatch):
+    slow = [({**s, "seconds": s["seconds"] * 400} if s["status"] == "POSITION" else s) for s in _slots_with_fails()]
+    a = _gen_root(tmp_path, _pricing_doc(slow), monkeypatch)
+    with pytest.raises(R.Refused, match="repriced projections do not permit"):
+        R.run_generate(a, root=tmp_path)
+    a = _gen_root(tmp_path / "b", _pricing_doc(_slots_with_fails(middle_hard=False)), monkeypatch)
+    rp = json.loads((tmp_path / "b" / R.RUN_REL["reprice"] / R.REPRICE_FILE).read_text())
+    assert "generation: middle/hard: no attempt" in rp["proceed"]["unestablished"]
+    with pytest.raises(R.Refused, match="repriced projections do not permit"):
+        R.run_generate(a, root=tmp_path / "b")
+    a = _gen_root(tmp_path / "c", _pricing_doc(adj_class=R.ADJ_UNESTABLISHED), monkeypatch)
+    with pytest.raises(R.Refused, match="ADJ_UNESTABLISHED"):
+        R.run_generate(a, root=tmp_path / "c")
+    for d in ("", "b", "c"):
+        assert not (tmp_path / d / R.RUN_REL["generate"]).exists()
+
+
+def test_reprice_carries_measurement_and_adjudication_only_while_the_counts_are_unchanged(tmp_path, monkeypatch):
+    _gen_root(tmp_path, _pricing_doc(), monkeypatch, write_reprice=False)
+    assert R.build_reprice(tmp_path)["proceed"]["measurement_launch_ok"] is True
+    monkeypatch.setattr(R, "N_HALVING", 300)
+    pr = R.build_reprice(tmp_path)["proceed"]
+    assert pr["measurement_launch_ok"] is False and pr["adjudication_class"] == R.ADJ_UNESTABLISHED
+    assert any("counts differ" in u for u in pr["unestablished"])
+
+
+def test_study_adjudication_still_needs_an_established_ADJ_OK(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "common_preconditions", lambda *a, **k: None)
     monkeypatch.setattr(R, "committed_unchanged", lambda *a, **k: [])
     monkeypatch.setattr(R, "_frozen", lambda root: (None, {"positions": []}))
     smoke = tmp_path / R.RUN_REL["smoke"]
     smoke.mkdir(parents=True)
-    pricing = {"proceed": {"generation_launch_ok": True, "measurement_launch_ok": True,
-                           "adjudication_class": R.ADJ_UNESTABLISHED},
-               "adjudication": {"class": R.ADJ_UNESTABLISHED, "projection_s": None, "per_move_mean_s": None,
+    pricing = {"adjudication": {"class": R.ADJ_UNESTABLISHED, "projection_s": None, "per_move_mean_s": None,
                                 "wiring_seconds": 100.0}}
     (smoke / "pricing.json").write_text(json.dumps(pricing))
     a = type("A", (), {"q1_only": False, "node": "node"})()
-    with pytest.raises(R.Refused, match="ADJ_UNESTABLISHED"):
-        R.run_generate(a, root=tmp_path)
     m = tmp_path / R.RUN_REL["measure"]
     (m / "hard").mkdir(parents=True)
     (m / "record.json").write_text(json.dumps({"status": "COMPLETED"}))
@@ -449,7 +684,7 @@ def test_unestablished_pricing_refuses_generation_and_study_adjudication(tmp_pat
     (smoke / "pricing.json").write_text(json.dumps(pricing))
     with pytest.raises(R.Refused, match="ADJ_WEAK"):
         R.run_adjudicate(a, root=tmp_path)
-    assert not (tmp_path / R.RUN_REL["generate"]).exists() and not (tmp_path / R.RUN_REL["adjudicate"]).exists()
+    assert not (tmp_path / R.RUN_REL["adjudicate"]).exists()
 
 
 # ── fix 2 (user's smoke approval 2026-12-01): one 900 s allowance per implementation per move ──
@@ -611,10 +846,11 @@ def test_wrapper_library_checks_and_never_stops_the_product():
     lib = LIB.read_text()
     for needle in ("HEAD is not the one-line opening", "the tree is not clean", "idle_gate wait", "background_compute check",
                    "onnxruntime-node resolves outside this tree", "the teacher clone is not at", "UnrealEditor",
-                   S.CARD_SHA256, "4143d1dd", "PREV_PIN", "TESTS_REL=$BUILD_REL/build_tests_r2.txt",
-                   "WIRING_REL=$BUILD_REL/wiring_r2.json"):
+                   S.CARD_SHA256, "PREV_PIN", "TESTS_REL=$BUILD_REL/build_tests_r3.txt",
+                   "WIRING_REL=$BUILD_REL/wiring_r2.json", "schedule_r2.json", "hard-same-position-reprice/pricing_r2.json"):
         assert needle in lib, needle
-    assert R.BUILD_TESTS_REL.endswith("/build_tests_r2.txt") and R.WIRING_REL.endswith("/wiring_r2.json")
+    assert S.CARD_SHA256_R1 not in lib
+    assert R.BUILD_TESTS_REL.endswith("/build_tests_r3.txt") and R.WIRING_REL.endswith("/wiring_r2.json")
     assert not re.search(r"\b(pkill|killall|lsof)\b", lib)
     for line in lib.splitlines():
         if "server/index" in line:

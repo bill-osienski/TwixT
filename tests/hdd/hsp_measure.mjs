@@ -29,7 +29,7 @@ import { resolvePolicy } from '../../server/readout_policy.js';
 import { tracedSearch } from './hdd_d2trace_tracer.mjs';
 import { MeasureVoid, finiteGuard, loadBase, measureM1, readoutProbabilities } from './hdd_measure.mjs';
 import {
-  CARD_REL, CARD_SHA256, HspRefusal, HspStop, NS, REPO_ROOT, gateOpen, key, measureSeeds, replay, sha256, unkey,
+  CARD_REL, CARD_REVISION, CARD_SHA256, HspRefusal, HspStop, NS, REPO_ROOT, gateOpen, key, measureSeeds, replay, sha256, unkey,
   verifyHardPin,
 } from './hsp_common.mjs';
 
@@ -96,7 +96,7 @@ export async function run(kind, opts, deps = {}) {
   const gate = deps.gate ?? gateOpen;
   if (!gate(GATES[kind], root)) throw new HspRefusal(`${GATES[kind]} is closed`);
   for (const k of ['positions', 'out']) if (!opts[k]) throw new HspRefusal(`missing --${k}`);
-  if (!deps.load && sha256(readFileSync(join(root, CARD_REL))) !== CARD_SHA256) throw new HspRefusal(`${CARD_REL} is not revision 1`);
+  if (!deps.load && sha256(readFileSync(join(root, CARD_REL))) !== CARD_SHA256) throw new HspRefusal(`${CARD_REL} is not revision ${CARD_REVISION}`);
   if (existsSync(opts.out)) throw new HspRefusal(`${opts.out} exists (one-shot)`);
   const doc = JSON.parse(readFileSync(opts.positions, 'utf8'));
   if (doc.kind !== kind) throw new HspRefusal(`positions are for ${doc.kind}, not ${kind}`);

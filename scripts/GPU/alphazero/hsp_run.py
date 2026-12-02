@@ -1,5 +1,8 @@
-"""Hard-teacher same-position divergence study: the stage driver (card revision 1, §3-§4, §6, §9; ledger build
-clarifications 2026-11-30). Each stage runs only through its wrapper, behind its gate, after the user's approval.
+"""Hard-teacher same-position divergence study: the stage driver (card revision 2, §3-§4, §6, §9; ledger build
+clarifications 2026-11-30; revision-2 quota amendment 2026-12-01, Post-closure entry 106). Each stage runs only
+through its wrapper, behind its gate, after the user's approval.
+
+    python -B -m scripts.GPU.alphazero.hsp_run reprice     # model-free, no gate: the committed smoke pricing at the revision-2 quotas
 
     python -B -m scripts.GPU.alphazero.hsp_run smoke      --teacher-python <py> --clone-root <dir> --node <node>
     python -B -m scripts.GPU.alphazero.hsp_run generate   --teacher-python <py> --clone-root <dir> --node <node> [--q1-only]
@@ -36,10 +39,10 @@ ROOT = S.ROOT
 EV = "docs/superpowers/evidence"
 RUN_REL = {"smoke": f"{EV}/hard-same-position-smoke", "generate": f"{EV}/hard-same-position-generate",
            "measure": f"{EV}/hard-same-position-measure", "adjudicate": f"{EV}/hard-same-position-adjudicate",
-           "analyse": f"{EV}/hard-same-position-analysis"}
-# Revision-2 build records (after the two pricing / allowance fixes, ledger entry 104); the first records
-# (build_tests.txt, wiring.json at e9589074) stay committed and are not read by any stage.
-BUILD_TESTS_REL = f"{EV}/hard-same-position-build/build_tests_r2.txt"
+           "analyse": f"{EV}/hard-same-position-analysis", "reprice": f"{EV}/hard-same-position-reprice"}
+# Build records: tests revision 3 (the quota amendment, ledger entry 106); wiring revision 2 (after the two pricing /
+# allowance fixes, entry 104; no adjudication file changed since). Earlier records stay committed and are not read.
+BUILD_TESTS_REL = f"{EV}/hard-same-position-build/build_tests_r3.txt"
 WIRING_REL = f"{EV}/hard-same-position-build/wiring_r2.json"
 GATE = {"smoke": "HSP_SMOKE_AUTHORIZED", "generate": "HSP_GENERATE_AUTHORIZED", "measure": "HSP_MEASURE_AUTHORIZED",
         "adjudicate": "HSP_ADJUDICATE_AUTHORIZED"}
@@ -48,7 +51,13 @@ LAUNCH_FACTOR = 1.5
 GEN_SOFT_S = {"smoke": 3600, "generate": 28200}        # no prefix starts after this (the freeze must precede TERM)
 SMOKE_ADJ_CAP_S = 7200
 N_INTEGRITY = {"smoke": 5, "study": 10}
-STUDY_N = {"opening": 160, "middle": 160, "late": 160}
+#: Study positions per stage (revision 2: 160 / 320 / 0), and per search mode: halving at ply >= 20, PUCT below.
+STUDY_N = {st: S.QUOTA["study"][st] * len(S.COLOURS) * len(S.ROLES) for st in S.STAGES}
+N_HALVING = sum(n for st, n in STUDY_N.items() if S.STAGES[st][0] >= 20)
+N_PUCT = sum(n for st, n in STUDY_N.items() if S.STAGES[st][1] < 20)
+#: The quota at which the smoke's committed pricing.json priced generation: price_generation's default per subcell at
+#: 6f56d3c6 (40 in every stage, card revision 1). The repricing scales from it.
+PRICED_QUOTA_R1 = {"opening": 40, "middle": 40, "late": 40}
 #: Every file the stages run, hashed at the freeze and re-checked by every later stage.
 CODE = (
     "scripts/GPU/alphazero/hsp_schedule.py", "scripts/GPU/alphazero/hsp_teacher.py",
@@ -106,7 +115,7 @@ def freeze(kind: str, gen_dir: pathlib.Path, root: pathlib.Path = ROOT, sched: O
         raise Void("generate", f"generation status {rec.get('status')}")
     slots = [json.loads(x) for x in (gen_dir / "slots.jsonl").read_text().splitlines() if x.strip()] \
         if (gen_dir / "slots.jsonl").exists() else []
-    filled: Dict[int, bool] = {}
+    filled: Dict[int, bool] = dict(S.initial_filled(kind))     # revision 2: quota-0 (late) subcells are never visited
     counts = [0] * len(S.SUBCELLS)
     prev = -1
     seen = set()
@@ -177,17 +186,26 @@ def price_generation(slots: Sequence[Mapping[str, Any]], startup_s: float, quota
 
     Missing data is never priced (user's smoke approval 2026-12-01): a required (stage, role) group with no attempt or
     no usable position, or no per-ply time at all, leaves that group's projection, its role's projection and the total
-    UNESTABLISHED (None), named in `unestablished`, and launch_ok False."""
-    q = quota_per_subcell or {st: 40 for st in S.STAGES}
+    UNESTABLISHED (None), named in `unestablished`, and launch_ok False.
+
+    Revision 2 (2026-12-01): the default quota is the study's (S.QUOTA["study"]). A stage with quota 0 is OMITTED: it
+    is listed in `omitted`, has no group, adds no cost and can never be unestablished. The per-ply time stays the one
+    pooled over every usable smoke position (the frozen estimator)."""
+    q = dict(S.QUOTA["study"] if quota_per_subcell is None else quota_per_subcell)
     pos = [s for s in slots if s["status"] == "POSITION"]
     plies = sum(s["target_ply"] - 4 for s in pos)
     tau = sum(s["seconds"] for s in pos) / plies if plies else None
-    out: Dict[str, Any] = {"per_ply_s": tau, "groups": {}, "by_role": {}, "unestablished": []}
+    out: Dict[str, Any] = {"per_ply_s": tau, "quota_per_subcell": q, "groups": {}, "by_role": {}, "unestablished": [],
+                           "omitted": [st for st in S.STAGES if q[st] == 0], "startup_s": startup_s}
     total = startup_s
     if tau is None:
         out["unestablished"].append("per-ply time: no usable position")
     role_ok = {role: tau is not None for role in S.ROLES}
+    for role in S.ROLES:
+        out["by_role"][role] = 0.0
     for st, (lo, hi) in S.STAGES.items():
+        if q[st] == 0:
+            continue
         fails = [s["seconds"] for s in slots if s["status"] != "POSITION" and s["subcell"].startswith(st + "/")]
         for role in S.ROLES:
             grp = [s for s in slots if s["subcell"].startswith(st + "/") and s["subcell"].endswith("/" + role)]
@@ -210,7 +228,6 @@ def price_generation(slots: Sequence[Mapping[str, Any]], startup_s: float, quota
             out["groups"][f"{st}/{role}"] = {"attempts": len(grp), "positions": n_pos,
                                             "yield": n_pos / len(grp) if grp else None, "yield_lower95": y_lb,
                                             "projected_s": cost if ok else None}
-            out["by_role"].setdefault(role, 0.0)
             out["by_role"][role] += cost
             total += cost
     for role in S.ROLES:
@@ -233,7 +250,8 @@ def price_measurement(per_position: Sequence[Mapping[str, Any]], teacher_s: floa
     unest = [name for name, v in (("halving search (ply >= 20): no timed position", hal),
                                   ("PUCT search (ply < 20): no timed position", puct),
                                   ("teacher: no scored position", t_per)) if v is None]
-    proj = None if unest else startup_s + 320 * hal + 160 * puct + 480 * t_per + 10 * hal + 10 * hal / 2 + 20 * t_per
+    proj = None if unest else (startup_s + N_HALVING * hal + N_PUCT * puct + (N_HALVING + N_PUCT) * t_per
+                               + 10 * hal + 10 * hal / 2 + 20 * t_per)
     return {"halving_s": hal, "puct_s": puct, "teacher_per_position_s": t_per,
             "timed_positions": {"halving": sum(1 for p in per_position if p["ply"] >= 20),
                                 "puct": sum(1 for p in per_position if p["ply"] < 20)},
@@ -296,6 +314,134 @@ def price_adjudication(tasks: Sequence[Mapping[str, Any]], statuses: Sequence[st
             "class": cls, "completion_by_impl": completion,
             "py_task_max_s": max([t["seconds"] for t in tasks if t["impl"] == "py" and not t["id"].endswith("/L3")], default=None),
             "js_task_max_s": max([t["seconds"] for t in tasks if t["impl"] == "js" and not t["id"].endswith("/L3")], default=None)}
+
+
+# ─────────────────────── repricing (card revision 2): committed smoke pricing at the new quotas ───────────────────────
+
+REPRICE_FILE = "pricing_r2.json"
+#: The study counts the smoke's committed measurement and adjudication projections priced (price_measurement and
+#: price_adjudication at 6f56d3c6): 320 halving positions, 160 PUCT positions, 640 worst-case moves.
+SMOKE_PRICED_COUNTS = {"halving": 320, "puct": 160, "worst_case_moves": 640}
+#: Only these fields are carried. Never `moves`, `moves_reached` or `timed_positions`: with each other they give the
+#: smoke's T = S count, which card §9.1 keeps inside the process (#270).
+CARRIED_MEAS = ("halving_s", "puct_s", "teacher_per_position_s", "projection_s", "launch_ok", "established", "unestablished")
+CARRIED_ADJ = ("class", "projection_s", "per_move_mean_s", "per_move_max_s", "unknown_moves", "worst_case_moves",
+               "wiring_ok", "wiring_seconds", "established", "unestablished")
+
+
+def reprice_generation(committed: Mapping[str, Any], quota_new: Mapping[str, int],
+                       quota_priced: Mapping[str, int] = PRICED_QUOTA_R1) -> Dict[str, Any]:
+    """P_gen at `quota_new` from a COMMITTED price_generation output priced at `quota_priced`, using nothing else.
+
+    Exact under the frozen rule: a group's cost is quota x (success cost + (1 / lower95 yield - 1) x failure cost),
+    summed over colours, so it scales by quota_new / quota_priced; the smoke's start-up is the committed total minus
+    its groups (or its recorded startup_s). A stage with quota_new 0 is OMITTED: listed, unpriced, and never unestablished, whatever the committed
+    record says about it. Every retained (stage, role) group needs a committed attempt, a usable position and a priced
+    projection; the per-ply time and the start-up must be established. Otherwise the group (and its role, and the
+    total) is UNESTABLISHED and launch_ok is False (the user's rule 2026-12-01, kept by the amendment)."""
+    q = {st: int(quota_new[st]) for st in S.STAGES}
+    groups = committed.get("groups") or {}
+    out: Dict[str, Any] = {"per_ply_s": committed.get("per_ply_s"), "quota_per_subcell": q,
+                           "priced_quota_per_subcell": dict(quota_priced),
+                           "omitted": [st for st in S.STAGES if q[st] == 0], "groups": {},
+                           "by_role": {role: 0.0 for role in S.ROLES}, "unestablished": []}
+    if committed.get("per_ply_s") is None:
+        out["unestablished"].append("per-ply time: no usable position")
+    total_c = committed.get("projection_s")
+    startup = committed.get("startup_s")          # recorded since revision 2; the smoke's record predates it
+    if startup is None and total_c is not None and all(g.get("projected_s") is not None for g in groups.values()):
+        startup = total_c - sum(g["projected_s"] for g in groups.values())
+        if startup < -1e-6:
+            startup = None
+    if startup is None:
+        out["unestablished"].append("smoke start-up: not derivable from the committed record")
+    out["startup_s"] = startup
+    role_ok = {role: True for role in S.ROLES}
+    total = startup or 0.0
+    for st in S.STAGES:
+        if q[st] == 0:
+            continue
+        for role in S.ROLES:
+            name = f"{st}/{role}"
+            g = groups.get(name) or {}
+            if not g.get("attempts"):
+                reason = "no attempt"
+            elif not g.get("positions") or not (g.get("yield_lower95") or 0) > 0 or g.get("projected_s") is None:
+                reason = "no usable position"
+            elif not quota_priced.get(st, 0) > 0:
+                reason = "not priced at the smoke"
+            else:
+                reason = None
+            cost = None if reason else g["projected_s"] * q[st] / quota_priced[st]
+            if reason:
+                role_ok[role] = False
+                out["unestablished"].append(f"{name}: {reason}")
+            else:
+                out["by_role"][role] += cost
+                total += cost
+            out["groups"][name] = {"attempts": g.get("attempts", 0), "positions": g.get("positions", 0),
+                                   "yield": g.get("yield"), "yield_lower95": g.get("yield_lower95"),
+                                   "priced_s": g.get("projected_s"), "projected_s": cost}
+    for role in S.ROLES:
+        if not role_ok[role]:
+            out["by_role"][role] = None
+    established = not out["unestablished"]
+    out["established"] = established
+    out["projection_s"] = total if established else None
+    out["launch_ok"] = bool(established and LAUNCH_FACTOR * total <= CAP_S["generate"])
+    return out
+
+
+def build_reprice(root: pathlib.Path = ROOT) -> Dict[str, Any]:
+    """The revision-2 pricing record from the committed smoke pricing.json alone (no model, no gate, no smoke rerun).
+    Measurement and the adjudication class carry over only while the study's counts equal the ones they priced."""
+    src_rel = f"{RUN_REL['smoke']}/pricing.json"
+    text = (root / src_rel).read_bytes()
+    pr = json.loads(text)
+    gen = reprice_generation(pr["generation"], S.QUOTA["study"])
+    counts = {"halving": N_HALVING, "puct": N_PUCT, "worst_case_moves": 2 * N_HALVING}
+    same = counts == SMOKE_PRICED_COUNTS and pr["adjudication"].get("worst_case_moves") == counts["worst_case_moves"]
+    meas = {k: pr["measurement"].get(k) for k in CARRIED_MEAS}
+    adj = {k: pr["adjudication"].get(k) for k in CARRIED_ADJ}
+    unest = [f"generation: {u}" for u in gen["unestablished"]]
+    if not same:
+        unest.append("measurement and adjudication: the study's counts differ from the ones the smoke priced")
+    unest += [f"measurement: {u}" for u in meas.get("unestablished") or []]
+    unest += [f"adjudication: {u}" for u in adj.get("unestablished") or []]
+    return {"schema": "hard-same-position-reprice/1", "written_by": "script", "card": S.CARD_REL,
+            "card_revision": S.CARD_REVISION, "card_sha256": S.CARD_SHA256,
+            "source": {"pricing": src_rel, "sha256": _sha(text)}, "study_quota_per_subcell": dict(S.QUOTA["study"]),
+            "study_counts": {"by_stage": STUDY_N, **counts}, "generation": gen,
+            "measurement": {**meas, "carried_from_smoke": True}, "adjudication": {**adj, "carried_from_smoke": True},
+            "proceed": {"generation_launch_ok": gen["launch_ok"],
+                        "measurement_launch_ok": bool(same and meas.get("launch_ok")),
+                        "adjudication_class": adj.get("class") if same else ADJ_UNESTABLISHED,
+                        "unestablished": unest}}
+
+
+def reprice_text(root: pathlib.Path = ROOT) -> str:
+    return json.dumps(build_reprice(root), indent=1, sort_keys=True) + "\n"
+
+
+def run_reprice(a, root: pathlib.Path = ROOT) -> Dict[str, Any]:
+    """Model-free; needs no gate. Writes REPRICE_FILE once (create-only), or with --verify re-derives and compares."""
+    if _sha((root / S.CARD_REL).read_bytes()) != S.CARD_SHA256:
+        raise Refused(f"the card is not revision {S.CARD_REVISION}")
+    smoke = [f"{RUN_REL['smoke']}/record.json", f"{RUN_REL['smoke']}/pricing.json"]
+    p = committed_unchanged(root, smoke)
+    if p:
+        raise Refused("; ".join(p))
+    if json.loads((root / smoke[0]).read_text()).get("status") != "COMPLETED":
+        raise Refused("the smoke is not COMPLETED")
+    text = reprice_text(root)
+    path = root / RUN_REL["reprice"] / REPRICE_FILE
+    if getattr(a, "verify", False):
+        same = path.exists() and path.read_text() == text
+        return {"status": "REPRODUCED" if same else "DIFFERS"}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "x") as fh:
+        fh.write(text)
+    return {"status": "WRITTEN", "sha256": _sha(text.encode())}
 
 
 # ───────────────────────────────────────────── subprocess stages ─────────────────────────────────────────────
@@ -365,7 +511,7 @@ def common_preconditions(stage: str, root: pathlib.Path, gate=S.gate_open) -> No
     if not gate(GATE[stage], root):
         raise Refused(f"{GATE[stage]} is closed")
     if _sha((root / S.CARD_REL).read_bytes()) != S.CARD_SHA256:
-        raise Refused("the card is not revision 1")
+        raise Refused(f"the card is not revision {S.CARD_REVISION}")
     p = committed_unchanged(root, [BUILD_TESTS_REL, WIRING_REL, *CODE])
     if p:
         raise Refused("; ".join(p[:3]))
@@ -437,14 +583,19 @@ def run_smoke(a, root: pathlib.Path = ROOT, gate=S.gate_open) -> Dict[str, Any]:
 
 
 def run_generate(a, root: pathlib.Path = ROOT, gate=S.gate_open) -> Dict[str, Any]:
+    """Card revision 2: launch is judged by the committed repricing record (the smoke's pricing at the revision-2
+    quotas), which must reproduce from the committed smoke pricing; the smoke's own generation verdict priced the
+    revision-1 quotas and is not read."""
     common_preconditions("generate", root, gate)
-    smoke = root / RUN_REL["smoke"]
-    p = committed_unchanged(root, [f"{RUN_REL['smoke']}/record.json", f"{RUN_REL['smoke']}/pricing.json"])
+    rp_rel = f"{RUN_REL['reprice']}/{REPRICE_FILE}"
+    p = committed_unchanged(root, [f"{RUN_REL['smoke']}/record.json", f"{RUN_REL['smoke']}/pricing.json", rp_rel])
     if p:
         raise Refused("; ".join(p))
-    pr = json.loads((smoke / "pricing.json").read_text())["proceed"]
+    if (root / rp_rel).read_text() != reprice_text(root):
+        raise Refused(f"{rp_rel} does not reproduce from the committed smoke pricing at the current quotas and card")
+    pr = json.loads((root / rp_rel).read_text())["proceed"]
     if not pr["generation_launch_ok"] or not pr["measurement_launch_ok"]:
-        raise Refused(f"the smoke's projections do not permit the run: {pr}")
+        raise Refused(f"the repriced projections do not permit the run: {pr}")
     if pr["adjudication_class"] != "ADJ_OK" and not a.q1_only:
         raise Refused(f"adjudication is {pr['adjudication_class']}: generation needs the user's Q1-only approval")
     out = root / RUN_REL["generate"]
@@ -564,17 +715,18 @@ def run_analyse(a, root: pathlib.Path = ROOT) -> Dict[str, Any]:
 
 def main(argv=None, root: pathlib.Path = ROOT) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["smoke", "generate", "measure", "adjudicate", "analyse"])
+    ap.add_argument("stage", choices=["smoke", "generate", "measure", "adjudicate", "analyse", "reprice"])
     ap.add_argument("--teacher-python")
     ap.add_argument("--clone-root")
     ap.add_argument("--node", default="node")
     ap.add_argument("--q1-only", action="store_true")
+    ap.add_argument("--verify", action="store_true", help="reprice only: re-derive and compare with the committed record")
     a = ap.parse_args(argv)
     try:
         if a.stage in ("smoke", "generate", "measure") and not (a.teacher_python and a.clone_root):
             raise Refused("--teacher-python and --clone-root are required")
         fn = {"smoke": run_smoke, "generate": run_generate, "measure": run_measure, "adjudicate": run_adjudicate,
-              "analyse": run_analyse}[a.stage]
+              "analyse": run_analyse, "reprice": run_reprice}[a.stage]
         rec = fn(a, root)
     except Refused as e:
         print(f"REFUSED: {e}", file=sys.stderr)
@@ -583,6 +735,8 @@ def main(argv=None, root: pathlib.Path = ROOT) -> int:
         print(f"VOID: {e}", file=sys.stderr)
         return 3
     print(json.dumps({"status": rec.get("status")}))
+    if rec.get("status") == "DIFFERS":
+        return 1
     return 0 if rec.get("status") not in ("VOID",) else 3
 
 

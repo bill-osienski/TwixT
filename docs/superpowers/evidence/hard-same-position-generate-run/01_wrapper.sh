@@ -1,5 +1,5 @@
 #!/bin/bash
-# SAME-POSITION DIVERGENCE STUDY, GENERATE, ONCE -- OUTER WRAPPER (card revision 1, §9-§11). Opens only HSP_GENERATE_AUTHORIZED
+# SAME-POSITION DIVERGENCE STUDY, GENERATE, ONCE -- OUTER WRAPPER (card revision 2, §9-§11). Opens only HSP_GENERATE_AUTHORIZED
 # (its one-line gate-open commit in a clean launch tree, after the user's approval of this stage). TERM at 28790 s, KILL
 # 10 s later. The body is docs/superpowers/evidence/hard-same-position-build/wrapper_lib.sh.
 # PREV_PIN is PENDING: this wrapper refuses until the smoke stage's record.json is pinned here by a one-line commit at

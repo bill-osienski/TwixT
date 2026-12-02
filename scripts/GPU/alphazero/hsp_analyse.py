@@ -1,5 +1,7 @@
-"""Hard-teacher same-position divergence study: the FROZEN analyser (card revision 1, §5-§7, §9) with the build
+"""Hard-teacher same-position divergence study: the FROZEN analyser (card revision 2, §5-§7, §9) with the build
 clarifications recorded in the ledger (2026-11-30 decision note). Model-free; reads only the committed stage outputs.
+Revision 2 (quota amendment 2026-12-01): cells are the study's retained stages (opening, middle) x colour; a position
+in an omitted stage (plies 40-59) is refused, never reported; Q2 therefore covers plies 20-39 only.
 
 Definitions (each position: T = the teacher's move; P = argmax of Hard's shipped prior, ties to the lower (row, col);
 S = Hard's seed-pair-1 halving choice at ply >= 20):
@@ -34,6 +36,8 @@ import pathlib
 import random
 import sys
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+
+from . import hsp_schedule as S
 
 N_BOOT = 10_000
 BOOT_SEED = 20261130
@@ -228,6 +232,8 @@ def analyse(positions: Mapping[str, Any], teacher: Mapping[str, Any], hard: Mapp
         order = prior_order(h["m1"])
         rec = {"id": p["id"], "ply": p["ply"], "stage": STAGE_OF(p["ply"]), "colour": p["colour"], "role": p["role"],
                "T": T, "P": order[0], "T_prior_rank": 1 + order.index(T)}
+        if rec["stage"] not in S.retained_stages("study"):
+            raise ValueError(f"{p['id']}: ply {p['ply']} is in an omitted stage ({rec['stage']})")
         if p["ply"] >= 20:
             s1 = h["search"][1]
             rec["S"] = _k(s1["choice"])
@@ -240,7 +246,7 @@ def analyse(positions: Mapping[str, Any], teacher: Mapping[str, Any], hard: Mapp
 
     def cells(f):
         out = {}
-        for st in ("opening", "middle", "late"):
+        for st in S.retained_stages("study"):
             for co in ("red", "black"):
                 sub = [r for r in rows if r["stage"] == st and r["colour"] == co]
                 out[f"{st}/{co}"] = f(sub)

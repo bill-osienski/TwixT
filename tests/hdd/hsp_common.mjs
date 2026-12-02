@@ -12,10 +12,13 @@ import { canonical } from '../htb_integration/teacher_bench.mjs';
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const CARD_REL = 'docs/superpowers/2026-11-30-hard-teacher-same-position-divergence-card.md';
-export const CARD_SHA256 = '4143d1dd6e136a2261f638bf4dd4129c3f0556d6bd0e834b72a2997f6c013a07';
+/** Card revision 2 (the user's quota amendment 2026-12-01, ledger Post-closure entry 106); revision 1 was 4143d1dd. */
+export const CARD_REVISION = 2;
+export const CARD_SHA256 = '883da3ce3029a8875b0f34cb75719440632adbaee14e05e5af77db241a93c5fc';
 export const GATE_REL = 'scripts/GPU/alphazero/hsp_authorization.py';
-export const SCHEDULE_REL = 'docs/superpowers/evidence/hard-same-position-schedule/schedule.json';
-export const SCHEDULE_SHA256 = '9d2e4e8afd980a9e7da85047657a7338aaac879318fcaf0a4626d3efde106d02';
+/** schedule_r2.json: the revision-2 quotas; its pools are byte-identical to schedule.json's (revision 1, 9d2e4e8a, the smoke's). */
+export const SCHEDULE_REL = 'docs/superpowers/evidence/hard-same-position-schedule/schedule_r2.json';
+export const SCHEDULE_SHA256 = '268e5a473f17313dafa0d8f4fde143242eee8645ea3d3dba9607c79f58ed4538';
 export const KEYS_REL = 'docs/superpowers/evidence/hard-same-position-schedule/exclusion_keys.txt';
 export const KEYS_SHA256 = 'd3107dcc5e9645aebe2fb991324b2a090e025a9a961789262755b5a2bd1e5bc5';
 export const NS = Object.freeze({ study: 'hard-same-position/20261130', smoke: 'hard-same-position/20261130/smoke' });
@@ -23,7 +26,8 @@ export const STAGES = Object.freeze({ opening: [6, 19], middle: [20, 39], late: 
 export const COLOURS = Object.freeze(['red', 'black']);
 export const ROLES = Object.freeze(['hard', 'teacher']);
 export const SUBCELLS = Object.freeze(Object.keys(STAGES).flatMap((st) => COLOURS.flatMap((co) => ROLES.map((ro) => Object.freeze([st, co, ro])))));
-export const QUOTA = Object.freeze({ study: { opening: 40, middle: 40, late: 40 }, smoke: { opening: 2, middle: 4, late: 4 } });
+/** Revision 2: the study drops plies 40-59 (late quota 0) and takes 80 per subcell at plies 20-39; the smoke is unchanged. */
+export const QUOTA = Object.freeze({ study: { opening: 40, middle: 80, late: 0 }, smoke: { opening: 2, middle: 4, late: 4 } });
 export const SMOKE_MAX_ATTEMPTS = 120;
 export const ORT_VERSION = '1.23.2';
 /** The deployed Hard pin and its verifier are the defence measurement's (tests/hdd/hdd_measure.mjs), unchanged. */
@@ -38,6 +42,8 @@ export const subcellName = (sc) => `${sc[0]}/${sc[1]}/${sc[2]}`;
 export const other = (c) => (c === 'red' ? 'black' : 'red');
 export const hardColour = (sc) => (sc[2] === 'hard' ? sc[1] : other(sc[1]));
 export const quota = (kind, sc) => QUOTA[kind][sc[0]];
+/** Quota-0 subcells are full before the first slot, so the round-robin never visits them (hsp_schedule.initial_filled). */
+export const initialFilled = (kind) => new Set(SUBCELLS.flatMap((sc, i) => (quota(kind, sc) === 0 ? [i] : [])));
 
 export class HspRefusal extends Error {}
 export class HspStop extends Error {

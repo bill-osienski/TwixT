@@ -1,6 +1,6 @@
 /**
- * Build tests for the same-position divergence study's Node side (card revision 1; ledger build clarifications
- * 2026-11-30). FAKE engines only: no model, no teacher, no gate opened. Run: node --test tests/hdd/test_hsp.mjs
+ * Build tests for the same-position divergence study's Node side (card revision 2; ledger build clarifications
+ * 2026-11-30; the revision-2 quota amendment, ledger entry 106). FAKE engines only: no model, no teacher, no gate opened. Run: node --test tests/hdd/test_hsp.mjs
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -17,8 +17,8 @@ import { canonDigest } from '../htb_integration/teacher_bench.mjs';
 import { SaltedFake } from './hdd_d2trace_fake.mjs';
 import { finiteGuard } from './hdd_measure.mjs';
 import {
-  GATE_REL, HspRefusal, HspStop, NS, QUOTA, REPO_ROOT, SUBCELLS, gateOpen, hardColour, hardSeeds, key, loadSchedule,
-  measureSeeds, nextSubcell, poolEntryProblems, positionKey, subcellName, targetPly,
+  CARD_REL, CARD_SHA256, GATE_REL, HspRefusal, HspStop, NS, QUOTA, REPO_ROOT, SUBCELLS, gateOpen, hardColour, hardSeeds, initialFilled, key, loadSchedule,
+  measureSeeds, nextSubcell, poolEntryProblems, positionKey, sha256, subcellName, targetPly,
 } from './hsp_common.mjs';
 import { generate, makeHard, playPrefix, preconditions } from './hsp_generate.mjs';
 import { run as measureRun } from './hsp_measure.mjs';
@@ -78,6 +78,7 @@ test('cross-language: target plies, seeds, measurement seeds, position keys and 
   assert.deepEqual(q.measure.map(([k, id, s]) => measureSeeds(NS[k], id, s)), py.measure);
   assert.deepEqual(q.keys.map((m) => positionKey(m)), py.keys);
   assert.deepEqual(q.next.map(([prev, f]) => nextSubcell(prev, new Set(f))), py.next);
+  assert.deepEqual({ study: [...initialFilled('study')], smoke: [...initialFilled('smoke')] }, py.initial);
 });
 
 test('subcells: 12 in the fixed order; Hard plays the side to move only in a hard subcell; target parity and band', () => {
@@ -177,6 +178,42 @@ test('generate: role-balanced quotas, the round-robin order, TERMINAL and DUPLIC
   const late = await generate({ kind: 'smoke', pool, hard: null, teacher: null, clock: () => c, softDeadlineS: 3, maxAttempts: 120, emit: () => { c += 1; }, play });
   assert.equal(late.status, 'STOP_CAP');
   assert.equal(late.slots, 3);
+});
+
+test('revision 2: the study fills 40 / 80 per subcell, never attempts plies 40-59, and pins the revision-2 card', async () => {
+  assert.equal(sha256(readFileSync(join(REPO_ROOT, CARD_REL))), CARD_SHA256);
+  assert.deepEqual(QUOTA.study, { opening: 40, middle: 80, late: 0 });
+  assert.deepEqual(QUOTA.smoke, { opening: 2, middle: 4, late: 4 });
+  assert.deepEqual([...initialFilled('study')], SUBCELLS.flatMap((sc, i) => (sc[0] === 'late' ? [i] : [])));
+  assert.equal(initialFilled('smoke').size, 0);
+  const { sched } = loadSchedule();
+  assert.equal(sched.revision, 2);
+  const pool = sched.pools.study;
+  const play = async ({ opening, target, slot }) => {
+    let s = new TwixtState();
+    const moves = opening.map((m) => [...m]);
+    for (const m of moves) s = s.applyMove(m);
+    while (s.ply < target) {
+      const legal = s.legalMoves().map(([r, c]) => [r, c]).sort(cmp);
+      const m = legal[(slot * 13 + s.ply * 7) % legal.length];
+      moves.push(m);
+      s = s.applyMove(m);
+    }
+    if (s.isTerminal()) return { status: 'TERMINAL' };
+    return { status: 'POSITION', moves, state: s };
+  };
+  const recs = [];
+  const res = await generate({ kind: 'study', pool, hard: null, teacher: null, clock: () => 0, softDeadlineS: 1e9, emit: (r) => recs.push(r), play });
+  assert.equal(res.status, 'COMPLETED');
+  assert.equal(res.positions, 480);
+  for (const sc of SUBCELLS) {
+    const b = res.by_subcell[subcellName(sc)];
+    assert.equal(b.quota, QUOTA.study[sc[0]]);
+    assert.equal(b.positions, { opening: 40, middle: 80, late: 0 }[sc[0]], subcellName(sc));
+    if (sc[0] === 'late') assert.equal(b.attempts, 0, 'a late subcell was attempted');
+  }
+  assert.ok(recs.every((r) => !r.subcell.startsWith('late/') && r.target_ply >= 6 && r.target_ply <= 39));
+  assert.equal(recs.filter((r) => r.status === 'POSITION' && r.target_ply >= 20).length, 320);
 });
 
 test('generate: a repeated position is DUPLICATE and does not count', async () => {
