@@ -3,5 +3,5 @@ divergence-card.md, revision 1, §10). Each is opened only by its own one-line g
 after the user's approval of that stage; read as text at call time (hsp_schedule.gate_open, tests/hdd/hsp_common.mjs)."""
 HSP_SMOKE_AUTHORIZED = False
 HSP_GENERATE_AUTHORIZED = False
-HSP_MEASURE_AUTHORIZED = False
+HSP_MEASURE_AUTHORIZED = True
 HSP_ADJUDICATE_AUTHORIZED = False
