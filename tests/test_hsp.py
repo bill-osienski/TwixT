@@ -858,7 +858,11 @@ def test_wrapper_library_checks_and_never_stops_the_product():
 
 
 def test_later_wrappers_refuse_until_their_previous_stage_is_pinned():
-    for st in ("generate", "measure", "adjudicate"):
+    for st in ("measure", "adjudicate"):
         assert re.search(r"^PREV_PIN=PENDING$", WRAP[st].read_text(), re.M), st
+    # generation approved 2026-12-01 (card revision 2): the committed smoke record is pinned (da445dd8...)
+    smoke_rec = hashlib.sha256((ROOT / R.RUN_REL["smoke"] / "record.json").read_bytes()).hexdigest()
+    assert smoke_rec.startswith("da445dd8")
+    assert re.search(rf"^PREV_PIN={smoke_rec}$", WRAP["generate"].read_text(), re.M)
     assert re.search(r"^PREV_PIN=NONE$", WRAP["smoke"].read_text(), re.M)
     assert 'PENDING) refuse' in LIB.read_text()
