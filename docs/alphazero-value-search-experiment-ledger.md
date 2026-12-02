@@ -373,6 +373,7 @@ knob) is not a new hypothesis.
 > **Same-position divergence study: TWO FIXES BEFORE THE SMOKE, gates closed (Post-closure entry 104, 2026-12-01).** Fix commit `30c98ae5`. (1) Missing data is UNESTABLISHED, never LAUNCH_OK or ADJ_OK: a (stage, role) generation group with no attempt or no usable position, a search mode with no timed position, a teacher with no scored position, or no study move (T or S) whose refutation checks ended on their own leaves that projection None; the adjudication class is then ADJ_UNESTABLISHED (a fourth label), and study adjudication refuses unless the smoke's class is an established ADJ_OK. (2) One 900 s allowance per implementation per move, shared by the refutation and the optional win check; a win check that runs out leaves the completed refutation result. Tests 54 + 13 passed, 9 mutants caught, preflight ok, wiring 24/24 in 106 s (revision-2 records). Next: the user-approved smoke, once. See #269.
 > **Same-position divergence study: SMOKE RUN ONCE — adjudication ADJ_OK, measurement LAUNCH_OK, generation NOT LAUNCH_OK (Post-closure entry 105, 2026-12-01).** Launch tree gate-open `31805229` (HSP_SMOKE_AUTHORIZED only; not merged); outer COMPLETED, exit 0/0, 2,449 s, gate restored, no survivors, deployed Hard 16291/16299 before and after. Generation STOP_ATTEMPTS at 120 slots with 35 of 40 positions; per-ply 0.69 s; projection 65,834 s (18.3 h) against the 19,200 s launch limit (1.5 x P_gen <= 28,800 s); the late band is 56,596 s of it (late yields 5/41 and 6/46, lower95 0.049 / 0.058; the card planned ~0.35). Measurement 1,447 s (launch limit 2,400 s). Adjudication 38 moves, all finished by both implementations (no node cap, allowance, deadline or error), mean 1.04 s / move, max 11.8 s; projection 189 s; 0 unknown; wiring ok. I1 5, I2/I3 passed, lockstep 0 dropped. Card prediction ADJ_OK ~45% matched its most likely class; the generation planning (4.2 h) did not. A pricing field written by entry 104's fix (moves_reached by label) reveals the smoke's T = S count, which card §9.1 kept inside the process: disclosed, not used. Generation returns to the user (card §9.3: reducing N is the user's decision). See #270.
 > **Same-position divergence study: CARD REVISION 2 — quota amendment built and repriced model-free; generation LAUNCH_OK on the repricing; returned for generation approval (Post-closure entry 106, 2026-12-01).** The user's amendment keeps 480 positions: 40 per colour x engine-to-move subcell at plies 6-19 (160) and 80 at plies 20-39 (320); plies 40-59 dropped (late quota 0, never attempted). Q1 and Q2 kept, Q2 for plies 20-39 only. Card `883da3ce` (revision 1 `4143d1dd`); commit `0a21165c`; schedule_r2.json `268e5a47` (pools byte-identical to revision 1's); repricing `pricing_r2.json` `96b2b2b7` from the committed smoke pricing `7cc5f963` alone, scaled linearly from 40 per subcell: P_gen 16,489 s (opening 993 s per role, middle 6,224 s Hard / 8,277 s teacher, start-up 1.5 s) against the 19,200 s launch limit (1.5 x 16,489 = 24,733 <= 28,800 s); measurement 1,447 s and ADJ_OK carried (counts unchanged). Tests (`build_tests_r3.txt` `32e9d08c`): pytest 71 passed, node 14 passed, teacher-venv preflight 0, schedule and repricing REPRODUCED; 14 of 14 mutants caught. No smoke rerun; the smoke's T = S count unused; nothing generated, loaded or played; every gate closed. See #271.
+> **Same-position divergence study: GENERATION RUN ONCE under card revision 2 — COMPLETED and FROZEN, 480 of 480, no shortfall (Post-closure entry 107, 2026-12-01).** Launch tree `TwixT_Game-hsp-generate`, gate-open `26cdda57` on pin commit `437c9f51` (smoke record `da445dd8` = PREV_PIN; schedule and repricing REPRODUCED with Python 3.14.10 before launch); only HSP_GENERATE_AUTHORIZED opened, restored after; TERM 28,790 / KILL 28,800 s. Outcome COMPLETED, exits 0/0, no survivors, wall 8,114 s (2.25 h; start-up 1.6 s) against P_gen 16,489 s. Positions 160 at plies 6-19 (40 per colour x engine-to-move subcell) and 320 at plies 20-39 (80 per subcell), each stopped at its scheduled ply; 606 attempts, 126 TERMINAL (bookkeeping, not outcomes), 0 DUPLICATE; schedule exclusions 8,397 positions, 0 skips. Freeze: positions.json `f492c1f9`, freeze record.json `72a63e37`, generation record.json `90e49ef8`; 22 code files match the branch. Wall below the predicted 2.6-3.5 h; COMPLETED as predicted (~90%). Nothing measured or adjudicated; gates closed; deployed Hard 16291/16299 running; not pushed. See #272.
 
 ## Historical proposal check — programme now closed
 
@@ -2282,6 +2283,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 269. **The same-position study's pricing and allowance were fixed before any smoke figure (2026-12-01, Post-closure entry 104).** In addition to #233-#268, do **not**: read a missing time, group or move set as zero or as passing (an unestablished projection is never LAUNCH_OK or ADJ_OK, and ADJ_UNESTABLISHED never permits generation without the user's Q1-only approval); give an implementation more than one 900 s allowance per move, or discard a completed refutation result because its win check ran out; price a move cut or skipped by the stage deadline from its partial time; report check completions by check kind (win checks run only for unrefuted moves); run the smoke more than once or retry it; run any stage from the pre-fix records (`build_tests.txt`, `wiring.json`); or push.
 270. **The same-position smoke ran once; generation's projection failed (2026-12-01, Post-closure entry 105).** In addition to #233-#269, do **not**: rerun or extend the smoke, or open HSP_GENERATE_AUTHORIZED, before the user's decision on N (card §9.3); pass --q1-only or change the pricing rule, the yield bound, the role pooling or the 120-attempt limit to make generation LAUNCH_OK; plan N, the late quota or Q1 power from the smoke's T = S count (the `moves_reached` field, a disclosed breach of card §9.1; smoke positions are never study positions); read the TERMINAL counts by Hard's colour as game outcomes or strength; read ADJ_OK from 38 smoke moves as showing the study's moves will finish (0 unknown of 38 allows an unknown rate up to ~7.6%, upper95); or push.
 271. **The same-position study was amended to revision 2 and repriced model-free; only the amendment is approved (2026-12-01, Post-closure entry 106).** In addition to #233-#270, do **not**: open HSP_GENERATE_AUTHORIZED or run generation before the user's generation approval; rerun the smoke, or reprice from anything but the committed smoke pricing.json (`7cc5f963`); edit pricing_r2.json, schedule_r2.json or the card without a new revision (run_generate refuses a repricing record that does not reproduce); change the yield bounds, role pooling, per-ply time, 1.5x margin or caps to move the projection; restore a late quota, sample plies 40-59, or add positions beyond 480 under revision 2; read any Q2 result as covering plies >= 40 (a NO_TACTICAL_ROUTE on plies 20-39 does not reopen or contradict #243); use the smoke's T = S count or its `moves` / `timed_positions` fields for planning (#270); carry those fields into any new record; or push.
+272. **The same-position study's 480 positions are generated and frozen once under revision 2 (2026-12-01, Post-closure entry 107).** In addition to #233-#271, do **not**: open HSP_MEASURE_AUTHORIZED or HSP_ADJUDICATE_AUTHORIZED, or measure, adjudicate or analyse, before the user's approval of that stage; regenerate, top up, retry, extend or replace any position, or edit positions.json (`f492c1f9`) or either generation record (any new generation needs a new card revision and approval); read the TERMINAL counts by subcell (126 in all) as game outcomes, strength or Hard-teacher evidence, or use them to choose, weight or drop positions (they are the generator's replacement bookkeeping); merge the launch tree's gate-open commit `26cdda57`; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -17005,3 +17007,76 @@ probability where they differ. Card: `docs/superpowers/2026-11-24-hard-teacher-b
   with a 14% margin under the projection limit. Returned for the user's generation approval (one run, HSP_GENERATE_
   AUTHORIZED only, TERM 28,790 / KILL 28,800 s; the generate wrapper's PREV_PIN still PENDING until then). All gates
   closed; both models unloaded; deployed Hard 16291/16299 untouched; not pushed. See #271.
+
+#### Post-closure entry 107 — Same-position divergence study: GENERATION run once under card revision 2 — COMPLETED and FROZEN, 480 of 480, no shortfall (2026-12-01)
+
+- **Test:** the user's generation approval (2026-12-01): one generation run under card revision 2; the #52/#195
+  exception covers only the pinned twixtbot teacher playing the stopped prefixes for this run; Hard read-only in the
+  launch tree. Pin the committed smoke record in the generation wrapper; verify clean smoke completion and reproduce the
+  revised schedule and pricing with the wrapper's Python 3.14 interpreter; from a clean launch tree open only
+  HSP_GENERATE_AUTHORIZED; TERM 28,790 s, KILL 28,800 s. Generate and freeze 160 positions at plies 6-19 and 320 at plies
+  20-39, balanced within each band by colour and engine due to move, each prefix stopped at its scheduled ply; preserve
+  any shortfall without top-up or retry; restore the gate; stop before measurement or adjudication.
+- **Hypothesis:** the frozen generator, at the revision-2 quotas, fills all eight retained subcells within the cap, as
+  the repricing (entry 106, P_gen 16,489 s, LAUNCH_OK) projected.
+- **Why it was plausible:** the repricing used lower-95% yield bounds from the smoke (opening 4 of 4 per role, lower
+  0.473; middle Hard 8 of 11, lower 0.436; middle teacher 8 of 14, lower 0.325) and the committed per-ply time, with a
+  1.5x margin under the 28,800 s cap.
+- **Prediction on record** (card §8.2, written before any study play, entry 106): generation wall about 2.6-3.5 h;
+  COMPLETED (all 480) ~90%, STOP_CAP ~10%.
+- **What ran** (branch `hard-defence-diagnostic`):
+  - pin commit `437c9f51`: generate wrapper PREV_PIN = smoke `record.json` sha256 `da445dd8…`.
+  - pre-launch check (`docs/superpowers/evidence/hard-same-position-generate-run/reproduce_check.txt`, `172036fa`): the
+    smoke record's sha equals PREV_PIN; the smoke `outer.json` is clean; `hsp_schedule verify` and `hsp_run reprice
+    --verify` both REPRODUCED under `/Users/bill/projects/TwixT_Game/.venv/bin/python` (3.14.10); tree clean after.
+  - launch tree `/Users/bill/projects/TwixT_Game-hsp-generate`, branch `hsp-generate-launch` from `437c9f51`,
+    node_modules APFS-cloned (onnxruntime-node 1.23.2 resolved in the tree); every stage command checked with the gate
+    closed first (refused, exit 4); gate-open commit `26cdda57` changing only `HSP_GENERATE_AUTHORIZED = True`.
+  - wrapper `01_wrapper.sh` (byte-identical to the branch): idle gate held 60 s (load < 3.0), BOINC clear (podman VM
+    exempt), teacher-venv preflight ok (network not loaded), process group 88002.
+  - generator (`hsp_generate.mjs run study`, node v24.22.0): Hard `627c8d774df838a8` as shipped (protocol, 200 sims,
+    T 1.0); teacher twixtbot-ui `83749f23`, artifacts as pinned (TensorFlow 2.21.0, teacher Python 3.13.15).
+- **Result:**
+  - `outer.json` (`b95a4bce`): inner exit 0, outcome **COMPLETED**, outer exit 0, gate restored, no survivors, record
+    written by the script, wall 8,114 s; deployed Hard 16291/16299 before and after. The launch tree's working tree has
+    the gate False (restored by the wrapper); its gate-open commit stays on the launch branch, not merged.
+  - Freeze **FROZEN**: 480 positions, 480 distinct position keys; every position's ply equals its slot's scheduled
+    ply and its prefix length; plies 6-39 only (late band never attempted).
+  - Counts by group (positions / attempts / TERMINAL / DUPLICATE):
+
+    | subcell | quota | positions | attempts | TERMINAL | DUPLICATE |
+    |---|---|---|---|---|---|
+    | opening/red/hard | 40 | 40 | 40 | 0 | 0 |
+    | opening/red/teacher | 40 | 40 | 40 | 0 | 0 |
+    | opening/black/hard | 40 | 40 | 40 | 0 | 0 |
+    | opening/black/teacher | 40 | 40 | 40 | 0 | 0 |
+    | middle/red/hard | 80 | 80 | 85 | 5 | 0 |
+    | middle/red/teacher | 80 | 80 | 126 | 46 | 0 |
+    | middle/black/hard | 80 | 80 | 147 | 67 | 0 |
+    | middle/black/teacher | 80 | 80 | 88 | 8 | 0 |
+    | late (4 subcells) | 0 | 0 | 0 | 0 | 0 |
+    | **total** | 480 | **480** | **606** | **126** | **0** |
+
+    TERMINAL is the generator's replacement bookkeeping (a prefix that ended before its scheduled ply; the next attempt
+    replaced it). It is not read as an outcome, a strength signal or Hard-teacher evidence (#272).
+  - **Exclusions:** the schedule's 8,397 excluded positions (12 sources; keys `d3107dcc…`, unchanged) with 0 skips
+    (excluded 0, equivalent 0); 0 DUPLICATE during generation; no position dropped at the freeze. **No shortfall.**
+  - **Runtime:** wall 8,114 s (2.25 h); start-up 1.6 s; generator total 8,110.4 s; slot time by group: opening 431.6 s
+    Hard, 429.9 s teacher; middle 3,652.5 s Hard (160 of 232 attempts, yield 0.690), 3,594.4 s teacher (160 of 214,
+    0.748). 49% of P_gen (16,489 s), 28% of the 28,800 s cap.
+  - **Freeze hashes:** `positions.json` `f492c1f9c1f0a5b667a032e677baf901d31dc79881bb5e26b1dbbebc71fab4c0`; freeze
+    `record.json` `72a63e3763105de6d7caf91505e903529a35859b1973e26a659bfad7d27b8bb0`; generation `record.json`
+    `90e49ef8…`; `slots.jsonl` `9edfd9b4…`; `log.txt` `2863875b…`. The freeze records sha256 for 22 code files
+    (hsp_*, hdd_*, htb teacher, server inference / mirror / protocol / halving); all 22 equal the files at
+    `hard-defence-diagnostic` HEAD. Integrity lists frozen: I1 10 positions, I2 10, replay 20 prefix plies.
+  - Evidence copied byte-identical (sha256 compared) to `docs/superpowers/evidence/hard-same-position-generate/` and
+    `…-generate-run/`, commit `ee424fa4`.
+- **Did it match the prediction:** COMPLETED matched (~90% predicted). The wall time did **not**: 2.25 h is below the
+  predicted 2.6-3.5 h. Derived from the records: the predicted range was anchored on the smoke's point yields (about
+  9,533 s); the middle teacher yield was 0.748 against the smoke's 8 of 14 (0.571); and the opening groups had no
+  failures, while the projection priced them at the lower bound 0.473 (993 s per role against 430 s observed). No
+  reason beyond these recorded figures is claimed.
+- **Conclusion / status:** the study's 480 positions are generated and frozen once; no shortfall; no top-up or retry
+  was needed or made. Stopped before measurement and adjudication (HSP_MEASURE_AUTHORIZED and HSP_ADJUDICATE_AUTHORIZED
+  closed; both models unloaded). #270 stays in force. Deployed Hard 16291/16299 running; everything local; not pushed.
+  See #272.
