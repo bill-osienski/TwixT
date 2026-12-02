@@ -1,0 +1,137 @@
+{
+ "schema": "hard-same-position-generate/1",
+ "written_by": "script",
+ "kind": "study",
+ "namespace": "hard-same-position/20261130",
+ "status": "COMPLETED",
+ "slots": 606,
+ "positions": 480,
+ "by_subcell": {
+  "opening/red/hard": {
+   "quota": 40,
+   "positions": 40,
+   "attempts": 40,
+   "TERMINAL": 0,
+   "DUPLICATE": 0
+  },
+  "opening/red/teacher": {
+   "quota": 40,
+   "positions": 40,
+   "attempts": 40,
+   "TERMINAL": 0,
+   "DUPLICATE": 0
+  },
+  "opening/black/hard": {
+   "quota": 40,
+   "positions": 40,
+   "attempts": 40,
+   "TERMINAL": 0,
+   "DUPLICATE": 0
+  },
+  "opening/black/teacher": {
+   "quota": 40,
+   "positions": 40,
+   "attempts": 40,
+   "TERMINAL": 0,
+   "DUPLICATE": 0
+  },
+  "middle/red/hard": {
+   "quota": 80,
+   "positions": 80,
+   "attempts": 85,
+   "TERMINAL": 5,
+   "DUPLICATE": 0
+  },
+  "middle/red/teacher": {
+   "quota": 80,
+   "positions": 80,
+   "attempts": 126,
+   "TERMINAL": 46,
+   "DUPLICATE": 0
+  },
+  "middle/black/hard": {
+   "quota": 80,
+   "positions": 80,
+   "attempts": 147,
+   "TERMINAL": 67,
+   "DUPLICATE": 0
+  },
+  "middle/black/teacher": {
+   "quota": 80,
+   "positions": 80,
+   "attempts": 88,
+   "TERMINAL": 8,
+   "DUPLICATE": 0
+  },
+  "late/red/hard": {
+   "quota": 0,
+   "positions": 0,
+   "attempts": 0,
+   "TERMINAL": 0,
+   "DUPLICATE": 0
+  },
+  "late/red/teacher": {
+   "quota": 0,
+   "positions": 0,
+   "attempts": 0,
+   "TERMINAL": 0,
+   "DUPLICATE": 0
+  },
+  "late/black/hard": {
+   "quota": 0,
+   "positions": 0,
+   "attempts": 0,
+   "TERMINAL": 0,
+   "DUPLICATE": 0
+  },
+  "late/black/teacher": {
+   "quota": 0,
+   "positions": 0,
+   "attempts": 0,
+   "TERMINAL": 0,
+   "DUPLICATE": 0
+  }
+ },
+ "startup_seconds": 1.6024008750000003,
+ "total_seconds": 8110.375908167,
+ "soft_deadline_s": 28200,
+ "hard": {
+  "model_id": "627c8d774df838a8",
+  "onnxruntime_node": "1.23.2",
+  "policy": {
+   "difficulty": "hard",
+   "nSims": 200,
+   "moveTemp": 1,
+   "search": "protocol"
+  }
+ },
+ "teacher": {
+  "identity": {
+   "commit": "83749f230a0bae1766b46a05bfde0ed87f0a9a0a",
+   "model_artifacts": 3,
+   "artifact_sha256": {
+    "model/pb/variables/variables.data-00000-of-00001": "1958f8476e9d56cbb87fa570db88f9cc9d389b30e20571fd66e8e779a4cefbab",
+    "model/pb/saved_model.pb": "e0c2b882bc97c4661ac92af47ae5ef78443e57b42d0cb7c9c3a8cb7e8d01993b",
+    "model/pb/variables/variables.index": "1d4073c4da30e515a984faef2c3cc9c8b8ba402353a01933c8bb80e1f279f8cd"
+   },
+   "tensorflow": "2.21.0",
+   "runtime_sha256": "32e4e14d5ca02c2cb2ad7a774def23138fb0ec7a5b83537680ec165a5045817e"
+  },
+  "pins": {
+   "repo": "github.com/stevens68/twixtbot-ui",
+   "commit": "83749f230a0bae1766b46a05bfde0ed87f0a9a0a",
+   "model_dir": "model/pb",
+   "weights_sha256": "1958f8476e9d56cbb87fa570db88f9cc9d389b30e20571fd66e8e779a4cefbab",
+   "saved_model_sha256": "e0c2b882bc97c4661ac92af47ae5ef78443e57b42d0cb7c9c3a8cb7e8d01993b",
+   "variables_index_sha256": "1d4073c4da30e515a984faef2c3cc9c8b8ba402353a01933c8bb80e1f279f8cd"
+  },
+  "env": {
+   "python": "3.13.15",
+   "tensorflow": "2.21.0",
+   "numpy": "2.5.2"
+  },
+  "load_seconds": 1.5260169506072998
+ },
+ "node": "v24.22.0",
+ "pid": 88068
+}

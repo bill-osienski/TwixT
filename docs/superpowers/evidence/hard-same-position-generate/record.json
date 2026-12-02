@@ -1,0 +1,70 @@
+{
+ "by_subcell": {
+  "late/black/hard": {
+   "positions": 0
+  },
+  "late/black/teacher": {
+   "positions": 0
+  },
+  "late/red/hard": {
+   "positions": 0
+  },
+  "late/red/teacher": {
+   "positions": 0
+  },
+  "middle/black/hard": {
+   "positions": 80
+  },
+  "middle/black/teacher": {
+   "positions": 80
+  },
+  "middle/red/hard": {
+   "positions": 80
+  },
+  "middle/red/teacher": {
+   "positions": 80
+  },
+  "opening/black/hard": {
+   "positions": 40
+  },
+  "opening/black/teacher": {
+   "positions": 40
+  },
+  "opening/red/hard": {
+   "positions": 40
+  },
+  "opening/red/teacher": {
+   "positions": 40
+  }
+ },
+ "code_sha256": {
+  "scripts/GPU/alphazero/hdd_board.py": "b9bd1f9ca8e75ed9234ec3b281b5a1610ba0e04db10623c857b07e6853be738e",
+  "scripts/GPU/alphazero/hdd_solver.py": "77ef51d15b9e4ebbf47f60a2031d764d8968ae7333349ad746b1034af5d63818",
+  "scripts/GPU/alphazero/hsp_adjudicate.py": "da9affaffc9e6cd1622367f1b1c2d103ea64830f350cd1ebdc2e83a9038022dc",
+  "scripts/GPU/alphazero/hsp_analyse.py": "3ff1645f2a99a6526eb5ecc14276585855bcff38c7b4ea89936b7d22d0bd36e6",
+  "scripts/GPU/alphazero/hsp_run.py": "5c36c9bf8557899d981e44fd1492f32d378b75c6b7e82d5ccd92983f7dcb15ec",
+  "scripts/GPU/alphazero/hsp_schedule.py": "9066b09f135b4334bc2ce6d9bcb1354e5829727b1978140a7f9e3a796ba0fe4c",
+  "scripts/GPU/alphazero/hsp_teacher.py": "ef75bec6e86edf91f9beead6a7bb7775b58e7226b97b5f73594f76fc6ddc6416",
+  "scripts/GPU/alphazero/htb_bench_teacher.py": "ea2bab26be1af792616221853cc160bce5d06f91781e3778de843f2881f5c94f",
+  "scripts/GPU/alphazero/htb_pilot.py": "6c707c3f399cff5539eaaf8849a16fce9b93e1aeedfed12c0bbf6986e107e423",
+  "server/inference.js": "f355a3f8e87ba91659ce48666c6d1f94d74f50426ae1420b8efbf764c8ab6983",
+  "server/mirror_inference.js": "8b830c4823b758aaf7fb18f99d07db9cfa27373edcef1033b8deb021315f149f",
+  "server/protocol_mcts.js": "8c25714d6d7b8bc40537b8f91d0eb1debe1528dc0c30fecd4a36b0003f5e4009",
+  "server/protocol_move.js": "2b7e42e4ae6b7b85d5ea2e704a345573187e7f5053eb9915d791821009e3a41b",
+  "server/root_halving.js": "9b04f8a386dbc20e1ac0b207a2920121a05f7a8aa5d7de7dc7bc581238644cbd",
+  "tests/hdd/hdd_d2trace_tracer.mjs": "97531190dd9a6bdfc0c956468a492de12ba968f88cf3c615815e2d71ad24339e",
+  "tests/hdd/hdd_measure.mjs": "5200428bf0ec8e2b54429503584b6282787bea4c9d1469811e6c8547f5bc37ac",
+  "tests/hdd/hdd_verify.mjs": "0040063eab30a7abd5097d198038c0a0d98a5daf3ee11f21219679b3433360c5",
+  "tests/hdd/hsp_common.mjs": "7ca21dd667942271e9e9caf8f1d4e01d89dd7800538ed0d65faefd02c3d89738",
+  "tests/hdd/hsp_generate.mjs": "d96ec24055ca32eddfacbf8be26fc59c7e57c9649368cf3fdb2ddc30a40b914e",
+  "tests/hdd/hsp_measure.mjs": "ec94a303733babe72373066c4efae3a2320dc22e528955f625083c76e26aa8b2",
+  "tests/hdd/hsp_verify_move.mjs": "bf484619500a22a57326b70870422ca966d224197189546c877b9ab6b05649cc",
+  "tests/htb_integration/teacher_bench.mjs": "7ba3c100eb93f7738e7948f1bbd80b157f3c43b34f7833098257c69dc1cf3de8"
+ },
+ "positions": 480,
+ "positions_sha256": "f492c1f9c1f0a5b667a032e677baf901d31dc79881bb5e26b1dbbebc71fab4c0",
+ "q1_only": false,
+ "schema": "hard-same-position-freeze/1",
+ "status": "FROZEN",
+ "written_by": "script"
+}

@@ -1,0 +1,22 @@
+Same-position divergence study: pre-launch reproduction check in the generation launch tree /Users/bill/projects/TwixT_Game-hsp-generate at 26cdda576a29cb16cf915e544f6ee664f5fb8ea3 (gate-open commit over 437c9f515a23ecacd2c5385643bd9b403b08f315), 2026-12-02T01:20:05Z; interpreter = the wrapper's $PY = /Users/bill/projects/TwixT_Game/.venv/bin/python (Python 3.14.10)
+
+$ smoke completion (the wrapper's PREV_PIN checks)
+da445dd852dacc925d9584daa0a2f88224962905534717eea5ec0ce84da8c6c7  docs/superpowers/evidence/hard-same-position-smoke/record.json
+PREV_PIN=da445dd852dacc925d9584daa0a2f88224962905534717eea5ec0ce84da8c6c7
+{ "proceed": {  "adjudication_class": "ADJ_OK",  "generation_launch_ok": false,  "measurement_launch_ok": true,  "unestablished": [] }, "schema": "hard-same-position-smoke/1", "seconds": 2448.83472499
+
+{"inner_exit": 0, "outcome": "COMPLETED", "outer_exit": 0, "gate_restored": true, "survivors": "", "record_by": "script", "wall_seconds": 2449, "term_s": 10790, "grace_s": 10, "tree": "/Users/bill/projects/TwixT_Game-hsp-smoke", "head": "31805229e3661bcf7e451c2011a7fcdc85e30d0e", "pre_open": "6f56d3c6f693d63d9e3226a634166cd470d1555d", "python": "/Users/bill/projects/TwixT_Game/.venv/bin/python", "node": "/usr/local/bin/node", "product_before": "16291 16299 ", "product_after": "16291 16299 "}
+
+$ PYTHONPATH=. $PY -B -m scripts.GPU.alphazero.hsp_schedule verify
+REPRODUCED
+schedule verify exit 0
+268e5a473f17313dafa0d8f4fde143242eee8645ea3d3dba9607c79f58ed4538  docs/superpowers/evidence/hard-same-position-schedule/schedule_r2.json
+d3107dcc5e9645aebe2fb991324b2a090e025a9a961789262755b5a2bd1e5bc5  docs/superpowers/evidence/hard-same-position-schedule/exclusion_keys.txt
+
+$ PYTHONPATH=. $PY -B -m scripts.GPU.alphazero.hsp_run reprice --verify
+{"status": "REPRODUCED"}
+reprice verify exit 0
+96b2b2b7e6588275f89981159e8036c8590f7e33c126f854cdd807ff3844da92  docs/superpowers/evidence/hard-same-position-reprice/pricing_r2.json
+{"adjudication_class": "ADJ_OK", "generation_launch_ok": true, "measurement_launch_ok": true, "unestablished": []} P_gen 16488.6009206729
+
+tree clean after the checks: yes

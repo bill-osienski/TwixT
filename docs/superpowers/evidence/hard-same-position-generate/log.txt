@@ -1,0 +1,9 @@
+$ /usr/local/bin/node tests/hdd/hsp_generate.mjs run study --out /Users/bill/projects/TwixT_Game-hsp-generate/docs/superpowers/evidence/hard-same-position-generate/generation ...
+WARNING:tensorflow:From /Users/bill/twixt-cache/htb-teacher/twixtbot-ui/src/backend/nneval.py:21: load (from tensorflow.python.saved_model.loader_impl) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use `tf.saved_model.load` instead.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796174534.663595 31000356 mlir_graph_optimization_pass.cc:437] MLIR V1 optimization pass is not enabled
+ONNX model loaded: /Users/bill/projects/TwixT_Game-hsp-generate/models/627c8d774df838a8/model.onnx
+  Inputs: board, move_rows, move_cols, move_mask
+  Outputs: policy_logits, value
