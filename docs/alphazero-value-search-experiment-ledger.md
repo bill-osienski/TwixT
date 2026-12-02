@@ -375,6 +375,7 @@ knob) is not a new hypothesis.
 > **Same-position divergence study: CARD REVISION 2 — quota amendment built and repriced model-free; generation LAUNCH_OK on the repricing; returned for generation approval (Post-closure entry 106, 2026-12-01).** The user's amendment keeps 480 positions: 40 per colour x engine-to-move subcell at plies 6-19 (160) and 80 at plies 20-39 (320); plies 40-59 dropped (late quota 0, never attempted). Q1 and Q2 kept, Q2 for plies 20-39 only. Card `883da3ce` (revision 1 `4143d1dd`); commit `0a21165c`; schedule_r2.json `268e5a47` (pools byte-identical to revision 1's); repricing `pricing_r2.json` `96b2b2b7` from the committed smoke pricing `7cc5f963` alone, scaled linearly from 40 per subcell: P_gen 16,489 s (opening 993 s per role, middle 6,224 s Hard / 8,277 s teacher, start-up 1.5 s) against the 19,200 s launch limit (1.5 x 16,489 = 24,733 <= 28,800 s); measurement 1,447 s and ADJ_OK carried (counts unchanged). Tests (`build_tests_r3.txt` `32e9d08c`): pytest 71 passed, node 14 passed, teacher-venv preflight 0, schedule and repricing REPRODUCED; 14 of 14 mutants caught. No smoke rerun; the smoke's T = S count unused; nothing generated, loaded or played; every gate closed. See #271.
 > **Same-position divergence study: GENERATION RUN ONCE under card revision 2 — COMPLETED and FROZEN, 480 of 480, no shortfall (Post-closure entry 107, 2026-12-01).** Launch tree `TwixT_Game-hsp-generate`, gate-open `26cdda57` on pin commit `437c9f51` (smoke record `da445dd8` = PREV_PIN; schedule and repricing REPRODUCED with Python 3.14.10 before launch); only HSP_GENERATE_AUTHORIZED opened, restored after; TERM 28,790 / KILL 28,800 s. Outcome COMPLETED, exits 0/0, no survivors, wall 8,114 s (2.25 h; start-up 1.6 s) against P_gen 16,489 s. Positions 160 at plies 6-19 (40 per colour x engine-to-move subcell) and 320 at plies 20-39 (80 per subcell), each stopped at its scheduled ply; 606 attempts, 126 TERMINAL (bookkeeping, not outcomes), 0 DUPLICATE; schedule exclusions 8,397 positions, 0 skips. Freeze: positions.json `f492c1f9`, freeze record.json `72a63e37`, generation record.json `90e49ef8`; 22 code files match the branch. Wall below the predicted 2.6-3.5 h; COMPLETED as predicted (~90%). Nothing measured or adjudicated; gates closed; deployed Hard 16291/16299 running; not pushed. See #272.
 > **Same-position divergence study: MEASUREMENT RUN ONCE under card revision 2 — COMPLETED, 480 of 480, 0 drops, 40 of 40 integrity checks passed (Post-closure entry 108, 2026-12-01).** Pin `3b5ccf05` (freeze record `72a63e37` = PREV_PIN; generation clean, positions `f492c1f9`, 22 of 22 code hashes verified with Python 3.14.10 before launch); launch tree `TwixT_Game-hsp-measure`, gate-open `3eec8df9`, only HSP_MEASURE_AUTHORIZED, restored after; TERM 3,590 / KILL 3,600 s. Lockstep first, no network: 490 units ok, 0 dropped. Teacher 480/480, Hard 480/480 (480 M1, 640 halving, 320 PUCT rows). I1 10/10, I2 10/10, I3 Hard 10/10, teacher 10/10. Wall 1,351 s (pricing 1,447 s). Study disagreement count for repricing adjudication: T ≠ S on 122 of 320 positions at plies 20-39 (244 moves); run_adjudicate's projection 137.6 s, 1.5× 206 s ≤ 14,400 s, within the 640-move worst case. No teacher value recorded; Hard's M1 value outputs (frozen M1 code) disclosed, unread. Not adjudicated or analysed; gates closed; deployed Hard running; not pushed. See #273.
+> **Same-position divergence study: ADJUDICATION RUN ONCE under card revision 2 — COMPLETED, 244 of 244 moves, 0 unknown, 0 disputed (Post-closure entry 109, 2026-12-02).** Pin `78ad86f9` (measure record `397ca122` = PREV_PIN; measurement completion clean, 9 of 9 evidence hashes verified with Python 3.14.10); launch tree `TwixT_Game-hsp-adjudicate`, gate-open `e1148493`, only HSP_ADJUDICATE_AUTHORIZED, restored after; existing limits (900 s per move, node cap 200,000, F12, 8 workers); both networks unloaded. Wiring 24 of 24. Both rules-only checkers gave all 244 moves (T and S of the 122 disagreements, plies 20-39) a status and agree on every one: unknown 0 (CAPPED / UNVERIFIED / DISPUTED 0), disputed 0 moves and 0 distinct positions, so not VOID under either count. Wall 149 s (projection 137.6 s) after a 1,475 s idle-gate wait. Unknowns matched the 0-3 prediction. Hard's M1 value fields untouched in the measurement evidence. Q1 and Q2 not computed; deployed Hard running; not pushed. See #274.
 
 ## Historical proposal check — programme now closed
 
@@ -2286,6 +2287,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 271. **The same-position study was amended to revision 2 and repriced model-free; only the amendment is approved (2026-12-01, Post-closure entry 106).** In addition to #233-#270, do **not**: open HSP_GENERATE_AUTHORIZED or run generation before the user's generation approval; rerun the smoke, or reprice from anything but the committed smoke pricing.json (`7cc5f963`); edit pricing_r2.json, schedule_r2.json or the card without a new revision (run_generate refuses a repricing record that does not reproduce); change the yield bounds, role pooling, per-ply time, 1.5x margin or caps to move the projection; restore a late quota, sample plies 40-59, or add positions beyond 480 under revision 2; read any Q2 result as covering plies >= 40 (a NO_TACTICAL_ROUTE on plies 20-39 does not reopen or contradict #243); use the smoke's T = S count or its `moves` / `timed_positions` fields for planning (#270); carry those fields into any new record; or push.
 272. **The same-position study's 480 positions are generated and frozen once under revision 2 (2026-12-01, Post-closure entry 107).** In addition to #233-#271, do **not**: open HSP_MEASURE_AUTHORIZED or HSP_ADJUDICATE_AUTHORIZED, or measure, adjudicate or analyse, before the user's approval of that stage; regenerate, top up, retry, extend or replace any position, or edit positions.json (`f492c1f9`) or either generation record (any new generation needs a new card revision and approval); read the TERMINAL counts by subcell (126 in all) as game outcomes, strength or Hard-teacher evidence, or use them to choose, weight or drop positions (they are the generator's replacement bookkeeping); merge the launch tree's gate-open commit `26cdda57`; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
 273. **The same-position measurement ran once under revision 2 and is complete (2026-12-01, Post-closure entry 108).** In addition to #233-#272, do **not**: open HSP_ADJUDICATE_AUTHORIZED, adjudicate or run the analysis before the user's approval of that stage; compute or report a Q1 or Q2 readout (agreement, fates, readout shares, K) before the analysis approval — the disagreement count (122 of 320) is reported only to reprice adjudication; re-measure, retry or extend the measurement, or edit its evidence (measure `record.json` `397ca122`, `teacher.json` `f666bd1f`, `hard.jsonl` `b9ea8eaf`); read the teacher's value or Hard's M1 `value` field in any readout or analysis; merge the launch tree's gate-open commit `3eec8df9`; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
+274. **The same-position adjudication ran once under revision 2 and is complete, not VOID (2026-12-02, Post-closure entry 109).** In addition to #233-#273, do **not**: run the analysis or compute or report Q1 or Q2 (agreement, fates, readout shares, K, the reverse count, the proven-win table or status counts by kind) before the user's approval; re-adjudicate, retry or extend the adjudication, or change its limits, checkers or wiring controls after seeing its result; edit `adjudication.json` (`381d9b8d`) or the measurement evidence, including Hard's M1 `value` fields, which stay in the original evidence and out of every readout; derive a refutation count from the task log (the number of win-check tasks reveals how many moves were unrefuted); merge the launch tree's gate-open commit `e1148493`; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -17171,3 +17173,56 @@ Hard's raw M1 value fields stay in the original measurement evidence, unedited, 
 *positions*; `hsp_run.run_adjudicate` writes VOID at 3 or more DISPUTED *moves*. Both counts will be reported; if
 they give different VOID decisions, the result is preserved as written and the line stops for the user's review.
 Stop before computing Q1 or Q2.
+
+#### Post-closure entry 109 — Same-position divergence study: ADJUDICATION run once under card revision 2 — COMPLETED, 244 of 244 moves, 0 unknown, 0 disputed (2026-12-02)
+
+- **Test:** the user's adjudication approval (2026-12-02; note above): one run under revision 2; measurement record
+  `397ca122…` pinned; clean measurement completion and the committed evidence hashes verified; a clean launch tree
+  opening only HSP_ADJUDICATE_AUTHORIZED; the existing checker limits; both networks unloaded; the wiring controls,
+  then both rules-only checkers on the 244 moves of the 122 disagreements at plies 20-39; Hard's raw M1 value fields
+  kept in the original evidence and out of the readouts; report coverage, runtime, unknowns, disputed moves and
+  distinct disputed positions, and stop for review if the two dispute counts give different VOID decisions; stop
+  before Q1 and Q2.
+- **Hypothesis:** both implementations finish every move within the limits and agree, and the wiring controls hold.
+- **Why it was plausible:** the smoke's adjudication had no unknown move and ADJ_OK (entry 105); the 640-move worst
+  case was priced at 189 s; the controls passed at the build (wiring_r2.json).
+- **Prediction on record:** card §8.2: unknowns about 0-3 (of the adjudicated moves); adjudication ADJ_OK, worst case
+  189 s; the repriced projection (entry 108) 137.6 s. K and the Q2 verdict are judged at analysis, not here.
+- **What ran** (branch `hard-defence-diagnostic`):
+  - pin commit `78ad86f9`: adjudicate wrapper PREV_PIN = measure `record.json` `397ca122…`; wrapper test updated
+    (pytest 71 passed, node 14 passed); the dated note above (including the dispute-count rule).
+  - `docs/superpowers/evidence/hard-same-position-adjudicate-run/verify_check.txt` (`ca7c1cc3`), Python 3.14.10 at
+    `78ad86f9`: measure record = PREV_PIN; measurement outer.json clean; 9 of 9 committed measurement evidence hashes
+    (record, teacher, teacher_i2, lockstep, i2_ids, log, hard.jsonl, hard record, outer); all committed unchanged with the
+    smoke pricing; hard rows_sha256 = hard.jsonl; `_frozen` ok (positions `f492c1f9`, 22 code hashes); 244 items over
+    122 positions, fields id / label / moves / move only; projection 137.6 s, 1.5× 206.4 s ≤ 14,400 s, ADJ_OK.
+  - `gate_closed_check.txt` (`50fc3983`): the driver refused with the gate closed (exit 4), nothing written.
+  - launch tree `/Users/bill/projects/TwixT_Game-hsp-adjudicate`, branch `hsp-adjudicate-launch` from `78ad86f9`,
+    gate-open commit `e1148493` changing only `HSP_ADJUDICATE_AUTHORIZED = True`. The wrapper's idle gate waited
+    1,475 s (a macOS system process, mediaanalysisd, held above 50% CPU; nothing was stopped) and then held 60 s idle
+    within its 1,800 s limit; BOINC clear; launched once.
+  - limits as built: 900 s per move shared by an implementation's refutation and win checks; Python node cap 200,000;
+    F12; 8 workers; no task after the stage deadline (14,280 s).
+- **Result:**
+  - `outer.json` (`e4498eb1`): inner 0, **COMPLETED**, outer 0, gate restored, no survivors, record by script, wall
+    149 s; deployed Hard 16291/16299 before and after. `record.json` (`ec3fb1aa`): COMPLETED, 244 moves, disputed 0,
+    unknown 0, 147.9 s. `adjudication.json` `381d9b8d` (no value field).
+  - **Wiring:** 24 of 24 controls returned their expected status (12 A UNREFUTED_F12, 12 L REFUTED_F12), all 72
+    control tasks finished, 105.4 s.
+  - **Coverage:** 244 of 244 moves (122 T, 122 S; 122 positions) received a status from both implementations; 488
+    refutation tasks (244 Python, 244 JavaScript) and every win-check task finished ("done"); none timed out, was cut
+    by the deadline or errored. The two implementations' statuses agree on all 244 moves.
+  - **Unknowns: 0** (CAPPED 0, UNVERIFIED 0, DISPUTED 0); no win-table entry DISPUTED or UNKNOWN.
+  - **Disputes: 0 moves, 0 distinct positions.** The card's rule (3 or more DISPUTED positions) and run_adjudicate's
+    (3 or more DISPUTED moves) give the same decision: not VOID. No review stop was needed.
+  - **Runtime:** wall 149 s (record 147.9 s: wiring 105.4 s, the 244 study moves about 42.5 s); longest single task
+    Python 0.70 s (697 nodes at most), JavaScript 27.8 s; 108% of the 137.6 s projection.
+  - Hard's M1 value fields remain in the measurement evidence unedited (`hard.jsonl` `b9ea8eaf` before and after);
+    nothing in this stage read them. No status counts by kind beyond the unknowns were computed or read here: they are
+    Q2's inputs.
+- **Did it match the prediction:** unknowns 0, inside the predicted 0-3: matched. ADJ_OK held (149 s against the
+  189 s worst case). K and the Q2 verdict are not yet computed.
+- **Conclusion / status:** adjudication complete and not VOID (wiring 24/24; 0 disputes; 0 unknown). Stopped before Q1
+  and Q2 (the analysis stage has no gate and has not been run). Both networks stayed unloaded. The launch tree keeps its
+  gate-open commit, not merged. #270, #272 and #273 in force. Deployed Hard running; everything local; not pushed.
+  See #274.
