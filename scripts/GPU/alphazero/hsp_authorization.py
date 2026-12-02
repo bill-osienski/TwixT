@@ -4,4 +4,4 @@ after the user's approval of that stage; read as text at call time (hsp_schedule
 HSP_SMOKE_AUTHORIZED = False
 HSP_GENERATE_AUTHORIZED = False
 HSP_MEASURE_AUTHORIZED = False
-HSP_ADJUDICATE_AUTHORIZED = False
+HSP_ADJUDICATE_AUTHORIZED = True
