@@ -1,0 +1,15 @@
+ONNX model loaded: /Users/bill/projects/TwixT_Game-hdn-timing/models/627c8d774df838a8/model.onnx
+  Inputs: board, move_rows, move_cols, move_mask
+  Outputs: policy_logits, value
+ONNX model loaded: /Users/bill/twixt-cache/hard-deeper/timing/G6/onnx/model.onnx
+  Inputs: board, move_rows, move_cols, move_mask
+  Outputs: policy_logits, value
+ONNX model loaded: /Users/bill/twixt-cache/hard-deeper/timing/G9/onnx/model.onnx
+  Inputs: board, move_rows, move_cols, move_mask
+  Outputs: policy_logits, value
+ONNX model loaded: /Users/bill/twixt-cache/hard-deeper/timing/G12/onnx/model.onnx
+  Inputs: board, move_rows, move_cols, move_mask
+  Outputs: policy_logits, value
+ONNX model loaded: /Users/bill/twixt-cache/hard-deeper/timing/G12id/onnx/model.onnx
+  Inputs: board, move_rows, move_cols, move_mask
+  Outputs: policy_logits, value

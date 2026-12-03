@@ -1,0 +1,42 @@
+{
+ "G12": {
+  "blocks": 12,
+  "conv_nodes": 26,
+  "data_sha256": "353b1063d04345c6fb55456f1ea59b7fb5d599f3053dc9425dd612bd502b1453",
+  "dir": "/Users/bill/twixt-cache/hard-deeper/timing/G12/onnx",
+  "graph_sha256": "ddbd2bfad5b18eaf9cbb156ff1f050b9534ab1422ed8c2207143d6a0d11669bc",
+  "mode": "nonzero",
+  "weights": "/Users/bill/twixt-cache/hard-deeper/timing/G12/weights.safetensors",
+  "weights_sha256": "2e02ab7d5377050be73b3dafd3840f0e8ab896192cf6a05db2ffb48aa3e68da9"
+ },
+ "G12id": {
+  "blocks": 12,
+  "conv_nodes": 26,
+  "data_sha256": "096b377340b6e925353c4fa132c85b3b376c958c5e2e834a20ace32687dbdffb",
+  "dir": "/Users/bill/twixt-cache/hard-deeper/timing/G12id/onnx",
+  "graph_sha256": "f194b8a48be086d71024d070fd972744106eb8e836e8fe2d30c81ad43e8ba24e",
+  "mode": "identity",
+  "weights": "/Users/bill/twixt-cache/hard-deeper/timing/G12id/weights.safetensors",
+  "weights_sha256": "8813d33aefe1fedf8897c582e135978c24fe10b33c24c1cd2ba35c8e513d75c1"
+ },
+ "G6": {
+  "blocks": 6,
+  "conv_nodes": 14,
+  "data_sha256": "cf78b17f7e9368e5be850ded8b41d3c13921f32bf54c3fab0273cfcb8489822f",
+  "dir": "/Users/bill/twixt-cache/hard-deeper/timing/G6/onnx",
+  "graph_sha256": "a14586d5c5a7a3ef9804dfd31e2e4036896e0e69e0677c39f7b3bd79d3c14212",
+  "mode": "deployed",
+  "weights": "/Users/bill/twixt-cache/htb-mix/challenger.safetensors",
+  "weights_sha256": "5dafde1152bf83aff8d3c180396477eae625937619bd549ea04336f26c83d38a"
+ },
+ "G9": {
+  "blocks": 9,
+  "conv_nodes": 20,
+  "data_sha256": "0550da7347498e87f722aeb304e0de7a3d65f1f7d8cb595da1c685611a23e661",
+  "dir": "/Users/bill/twixt-cache/hard-deeper/timing/G9/onnx",
+  "graph_sha256": "38c5bd3759c96aeacc223f5b46db563e88e6013dca9bdff95e8f0bffd94ed1da",
+  "mode": "nonzero",
+  "weights": "/Users/bill/twixt-cache/hard-deeper/timing/G9/weights.safetensors",
+  "weights_sha256": "38ca780a34a86e0ac504c0f8db53b0a97fd38eeba03fcd932db500d3674ee752"
+ }
+}

@@ -1,0 +1,380 @@
+{
+ "analysis": {
+  "B": {
+   "G12": {
+    "halving_descriptive": 104,
+    "opening_descriptive": 104,
+    "pooled": 104
+   },
+   "G9": {
+    "halving_descriptive": 136,
+    "opening_descriptive": 136,
+    "pooled": 136
+   }
+  },
+  "T6": {
+   "evaluations_mean": 201.0,
+   "halving": 1.35838900517187,
+   "opening": 1.347467591093762,
+   "pooled": 1.352928298132816,
+   "seconds_per_evaluation": 0.006730986557874706
+  },
+  "decision": {
+   "B": 136,
+   "d": 9,
+   "verdict": "DEPTH_9"
+  },
+  "floor": 120,
+  "identity_check": {
+   "G12id_over_G12_at": {
+    "120": 1.0035329721255137,
+    "200": 1.0031465595619509
+   },
+   "descriptive_only": true
+  },
+  "latency_ratio": {
+   "G12": {
+    "halving": 1.8525455603428467,
+    "opening": 1.8481052548287225,
+    "pooled": 1.8503206865549278
+   },
+   "G12id": {
+    "halving": 1.862276571288232,
+    "opening": 1.8576669517796107,
+    "pooled": 1.859966860484687
+   },
+   "G6": {
+    "halving": 0.9967414842249797,
+    "opening": 0.9963796990383987,
+    "pooled": 0.9965602069736912
+   },
+   "G9": {
+    "halving": 1.4284427764505812,
+    "opening": 1.424338683265865,
+    "pooled": 1.4263863662957377
+   }
+  },
+  "ratio_at_200": {
+   "G12": {
+    "halving": 1.8074336962265307,
+    "opening": 1.8135232598161384,
+    "pooled": 1.8104661886329003
+   },
+   "G12id": {
+    "halving": 1.8127031778659084,
+    "opening": 1.8196507205581927,
+    "pooled": 1.8161629283303318
+   },
+   "G6": {
+    "halving": 0.9977920087085876,
+    "opening": 0.9982480682884551,
+    "pooled": 0.998019118121676
+   },
+   "G9": {
+    "halving": 1.407465946508258,
+    "opening": 1.4114296682638232,
+    "pooled": 1.4094398081730293
+   }
+  },
+  "table": {
+   "LAT G12": {
+    "halving": 0.5928320963438006,
+    "opening": 0.5939317220312332,
+    "pooled": 0.593381909187517
+   },
+   "LAT G12id": {
+    "halving": 0.5959461118594188,
+    "opening": 0.5970045963281618,
+    "pooled": 0.5964753540937903
+   },
+   "LAT G6": {
+    "halving": 0.3189666997968834,
+    "opening": 0.3202098521719115,
+    "pooled": 0.31958827598439743
+   },
+   "LAT G9": {
+    "halving": 0.45711519532811734,
+    "opening": 0.4577444518906451,
+    "pooled": 0.4574298236093812
+   },
+   "LAT H": {
+    "halving": 0.3200094556562951,
+    "opening": 0.32137332031247173,
+    "pooled": 0.3206913879843834
+   },
+   "SEARCH G12 104": {
+    "evaluations_mean": 105.0,
+    "halving": 1.281994482406221,
+    "opening": 1.2759660150156267,
+    "pooled": 1.2789802487109239,
+    "seconds_per_evaluation": 0.01218076427343737
+   },
+   "SEARCH G12 112": {
+    "evaluations_mean": 113.0,
+    "halving": 1.3802739902344083,
+    "opening": 1.3734327526093493,
+    "pooled": 1.376853371421879,
+    "seconds_per_evaluation": 0.012184543109928132
+   },
+   "SEARCH G12 120": {
+    "evaluations_mean": 121.0,
+    "halving": 1.4766191106718776,
+    "opening": 1.4700126191562464,
+    "pooled": 1.4733158649140619,
+    "seconds_per_evaluation": 0.012176164172843486
+   },
+   "SEARCH G12 128": {
+    "evaluations_mean": 129.0,
+    "halving": 1.5745557415156646,
+    "opening": 1.5682177792343863,
+    "pooled": 1.5713867603750256,
+    "seconds_per_evaluation": 0.01218129271608547
+   },
+   "SEARCH G12 136": {
+    "evaluations_mean": 137.0,
+    "halving": 1.6731397108749755,
+    "opening": 1.6664667747343442,
+    "pooled": 1.6698032428046599,
+    "seconds_per_evaluation": 0.012188344837990217
+   },
+   "SEARCH G12 152": {
+    "evaluations_mean": 153.0,
+    "halving": 1.868565059218754,
+    "opening": 1.8597656633594208,
+    "pooled": 1.8641653612890874,
+    "seconds_per_evaluation": 0.012184087328686845
+   },
+   "SEARCH G12 168": {
+    "evaluations_mean": 169.0,
+    "halving": 2.06388977217183,
+    "opening": 2.054879048109382,
+    "pooled": 2.059384410140606,
+    "seconds_per_evaluation": 0.012185706568879325
+   },
+   "SEARCH G12 184": {
+    "evaluations_mean": 185.0,
+    "halving": 2.2601254329531337,
+    "opening": 2.249693781874959,
+    "pooled": 2.2549096074140467,
+    "seconds_per_evaluation": 0.012188700580616468
+   },
+   "SEARCH G12 200": {
+    "evaluations_mean": 201.0,
+    "halving": 2.4551980605312727,
+    "opening": 2.4436638182969586,
+    "pooled": 2.4494309394141154,
+    "seconds_per_evaluation": 0.012186223579174704
+   },
+   "SEARCH G12 80": {
+    "evaluations_mean": 81.0,
+    "halving": 0.9879353743906015,
+    "opening": 0.9841703730625374,
+    "pooled": 0.9860528737265695,
+    "seconds_per_evaluation": 0.012173492268229252
+   },
+   "SEARCH G12 88": {
+    "evaluations_mean": 89.0,
+    "halving": 1.0856030514843995,
+    "opening": 1.0812756946718838,
+    "pooled": 1.0834393730781415,
+    "seconds_per_evaluation": 0.01217347610200159
+   },
+   "SEARCH G12 96": {
+    "evaluations_mean": 97.0,
+    "halving": 1.1835677369843545,
+    "opening": 1.179486726484435,
+    "pooled": 1.1815272317343948,
+    "seconds_per_evaluation": 0.012180693110663863
+   },
+   "SEARCH G12id 120": {
+    "evaluations_mean": 121.0,
+    "halving": 1.4812640058125055,
+    "opening": 1.4757780917812553,
+    "pooled": 1.4785210487968803,
+    "seconds_per_evaluation": 0.012219182221461821
+   },
+   "SEARCH G12id 200": {
+    "evaluations_mean": 201.0,
+    "halving": 2.4623560664531583,
+    "opening": 2.451920373062576,
+    "pooled": 2.457138219757867,
+    "seconds_per_evaluation": 0.012224568257501825
+   },
+   "SEARCH G6 200": {
+    "evaluations_mean": 201.0,
+    "halving": 1.3553896940781,
+    "opening": 1.3451069198906458,
+    "pooled": 1.350248306984373,
+    "seconds_per_evaluation": 0.0067176532685789695
+   },
+   "SEARCH G9 104": {
+    "evaluations_mean": 105.0,
+    "halving": 0.9976042122500467,
+    "opening": 0.992978396421955,
+    "pooled": 0.9952913043360008,
+    "seconds_per_evaluation": 0.009478964803200008
+   },
+   "SEARCH G9 112": {
+    "evaluations_mean": 113.0,
+    "halving": 1.0738263919218245,
+    "opening": 1.069259158218764,
+    "pooled": 1.0715427750702944,
+    "seconds_per_evaluation": 0.009482679425400835
+   },
+   "SEARCH G9 120": {
+    "evaluations_mean": 121.0,
+    "halving": 1.1502456458437134,
+    "opening": 1.1447871699531218,
+    "pooled": 1.1475164078984177,
+    "seconds_per_evaluation": 0.009483606676846426
+   },
+   "SEARCH G9 128": {
+    "evaluations_mean": 129.0,
+    "halving": 1.225783399750024,
+    "opening": 1.2202576692031502,
+    "pooled": 1.223020534476587,
+    "seconds_per_evaluation": 0.009480779337027807
+   },
+   "SEARCH G9 136": {
+    "evaluations_mean": 137.0,
+    "halving": 1.3020194954374709,
+    "opening": 1.29563260799997,
+    "pooled": 1.2988260517187205,
+    "seconds_per_evaluation": 0.009480482129333726
+   },
+   "SEARCH G9 152": {
+    "evaluations_mean": 153.0,
+    "halving": 1.4546893190781494,
+    "opening": 1.4479779335937353,
+    "pooled": 1.4513336263359422,
+    "seconds_per_evaluation": 0.009485840695006157
+   },
+   "SEARCH G9 168": {
+    "evaluations_mean": 169.0,
+    "halving": 1.6068316386249806,
+    "opening": 1.5987056269999904,
+    "pooled": 1.6027686328124855,
+    "seconds_per_evaluation": 0.009483838063979204
+   },
+   "SEARCH G9 184": {
+    "evaluations_mean": 185.0,
+    "halving": 1.7593541060938007,
+    "opening": 1.749426160171848,
+    "pooled": 1.7543901331328244,
+    "seconds_per_evaluation": 0.009483189908826078
+   },
+   "SEARCH G9 200": {
+    "evaluations_mean": 201.0,
+    "halving": 1.9118862668906367,
+    "opening": 1.9018557350937213,
+    "pooled": 1.906871000992179,
+    "seconds_per_evaluation": 0.009486920402946164
+   },
+   "SEARCH G9 80": {
+    "evaluations_mean": 81.0,
+    "halving": 0.7691243371406038,
+    "opening": 0.765821008406276,
+    "pooled": 0.7674726727734399,
+    "seconds_per_evaluation": 0.0094749712688079
+   },
+   "SEARCH G9 88": {
+    "evaluations_mean": 89.0,
+    "halving": 0.8452252708280849,
+    "opening": 0.8421646633437633,
+    "pooled": 0.8436949670859241,
+    "seconds_per_evaluation": 0.009479718731302518
+   },
+   "SEARCH G9 96": {
+    "evaluations_mean": 97.0,
+    "halving": 0.9212292721718557,
+    "opening": 0.917845861906247,
+    "pooled": 0.9195375670390513,
+    "seconds_per_evaluation": 0.009479768732361353
+   },
+   "SEARCH H 200": {
+    "evaluations_mean": 201.0,
+    "halving": 1.35838900517187,
+    "opening": 1.347467591093762,
+    "pooled": 1.352928298132816,
+    "seconds_per_evaluation": 0.006730986557874706
+   }
+  }
+ },
+ "card_sha256": "8add16d701fe0b05c69d6657a9c945ad5b972366841310affae97f211d4a431a",
+ "deployed": {
+  "mlx_sha256": "5dafde1152bf83aff8d3c180396477eae625937619bd549ea04336f26c83d38a",
+  "model_id": "627c8d774df838a8"
+ },
+ "ended": 1796310600.914537,
+ "graphs": {
+  "G12": {
+   "blocks": 12,
+   "conv_nodes": 26,
+   "data_sha256": "353b1063d04345c6fb55456f1ea59b7fb5d599f3053dc9425dd612bd502b1453",
+   "dir": "/Users/bill/twixt-cache/hard-deeper/timing/G12/onnx",
+   "graph_sha256": "ddbd2bfad5b18eaf9cbb156ff1f050b9534ab1422ed8c2207143d6a0d11669bc",
+   "mode": "nonzero",
+   "weights": "/Users/bill/twixt-cache/hard-deeper/timing/G12/weights.safetensors",
+   "weights_sha256": "2e02ab7d5377050be73b3dafd3840f0e8ab896192cf6a05db2ffb48aa3e68da9"
+  },
+  "G12id": {
+   "blocks": 12,
+   "conv_nodes": 26,
+   "data_sha256": "096b377340b6e925353c4fa132c85b3b376c958c5e2e834a20ace32687dbdffb",
+   "dir": "/Users/bill/twixt-cache/hard-deeper/timing/G12id/onnx",
+   "graph_sha256": "f194b8a48be086d71024d070fd972744106eb8e836e8fe2d30c81ad43e8ba24e",
+   "mode": "identity",
+   "weights": "/Users/bill/twixt-cache/hard-deeper/timing/G12id/weights.safetensors",
+   "weights_sha256": "8813d33aefe1fedf8897c582e135978c24fe10b33c24c1cd2ba35c8e513d75c1"
+  },
+  "G6": {
+   "blocks": 6,
+   "conv_nodes": 14,
+   "data_sha256": "cf78b17f7e9368e5be850ded8b41d3c13921f32bf54c3fab0273cfcb8489822f",
+   "dir": "/Users/bill/twixt-cache/hard-deeper/timing/G6/onnx",
+   "graph_sha256": "a14586d5c5a7a3ef9804dfd31e2e4036896e0e69e0677c39f7b3bd79d3c14212",
+   "mode": "deployed",
+   "weights": "/Users/bill/twixt-cache/htb-mix/challenger.safetensors",
+   "weights_sha256": "5dafde1152bf83aff8d3c180396477eae625937619bd549ea04336f26c83d38a"
+  },
+  "G9": {
+   "blocks": 9,
+   "conv_nodes": 20,
+   "data_sha256": "0550da7347498e87f722aeb304e0de7a3d65f1f7d8cb595da1c685611a23e661",
+   "dir": "/Users/bill/twixt-cache/hard-deeper/timing/G9/onnx",
+   "graph_sha256": "38c5bd3759c96aeacc223f5b46db563e88e6013dca9bdff95e8f0bffd94ed1da",
+   "mode": "nonzero",
+   "weights": "/Users/bill/twixt-cache/hard-deeper/timing/G9/weights.safetensors",
+   "weights_sha256": "38ca780a34a86e0ac504c0f8db53b0a97fd38eeba03fcd932db500d3674ee752"
+  }
+ },
+ "pins": {
+  "docs/superpowers/evidence/hard-deeper-timing-build/boards.json": "165626f6788fdf9a91737271e1b103739ffb1df03ac28457b5f712088a55c3c0",
+  "docs/superpowers/evidence/hard-deeper-timing-build/schedule.json": "4a042c526a231826780c8ae5175a238f72c4f9e55b4235521bd7d5be7ccaef86"
+ },
+ "schema": "hard-deeper-timing-record/1",
+ "started": 1796305022.19872,
+ "status": "COMPLETED",
+ "timing": {
+  "node": "v24.22.0",
+  "onnxruntime_node": "1.23.2",
+  "parity": {
+   "boards": 64,
+   "max_logit": 0,
+   "max_value": 0,
+   "mean_logit": 0,
+   "ok": true,
+   "tolerances": {
+    "maxLogit": 0.0001,
+    "maxValue": 0.0001,
+    "meanLogit": 1e-05
+   }
+  },
+  "rows": 4224,
+  "rows_sha256": "507a6459dbe489909d59798cf863a0759ea02b2119cd80e2f5cb3779860a1268",
+  "total_seconds": 5571.505171541001,
+  "warmup_seconds": 41.946832582999996
+ },
+ "verdict": "DEPTH_9",
+ "written_by": "script"
+}

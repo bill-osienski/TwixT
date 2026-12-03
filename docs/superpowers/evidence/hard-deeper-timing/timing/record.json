@@ -1,0 +1,25 @@
+{
+ "schema": "hard-deeper-timing-node/1",
+ "written_by": "script",
+ "status": "COMPLETED",
+ "card_sha256": "8add16d701fe0b05c69d6657a9c945ad5b972366841310affae97f211d4a431a",
+ "parity": {
+  "boards": 64,
+  "max_logit": 0,
+  "mean_logit": 0,
+  "max_value": 0,
+  "tolerances": {
+   "maxLogit": 0.0001,
+   "meanLogit": 0.00001,
+   "maxValue": 0.0001
+  },
+  "ok": true
+ },
+ "warmup_seconds": 41.946832582999996,
+ "total_seconds": 5571.505171541001,
+ "rows": 4224,
+ "rows_sha256": "507a6459dbe489909d59798cf863a0759ea02b2119cd80e2f5cb3779860a1268",
+ "node": "v24.22.0",
+ "onnxruntime_node": "1.23.2",
+ "pid": 38191
+}
