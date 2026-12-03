@@ -263,6 +263,11 @@ EXPECTED_GATES = {
     "l0_match_command.py": "L0_EXECUTION_AUTHORIZED",
     "lowply_qualification.py": "LOWPLY_QUALIFICATION_AUTHORIZED",
     "runtime_requalification.py": "RUNTIME_REQUAL_AUTHORIZED",
+    #: ADDED 2026-12-02 (the deeper-network card, revision 1, Stage T model-free build, on the user's approval): the one
+    #: timing run (read-only loads of the deployed MLX state and ONNX pair, unplayed timing graphs, no training or game).
+    #: Not added here, and still failing this test from before this build: the HCS, HPC and HSP doors (`hcs_`,
+    #: `hpc_pilot_`, `hsp_authorization.py`), which earlier builds created without this edit.
+    "hdn_timing_authorization.py": "HDN_TIMING_AUTHORIZED",
 }
 
 
@@ -345,7 +350,7 @@ def _stale_count_claims(text):
              "sixty-two": 62, "sixty-three": 63, "sixty-four": 64, "sixty-five": 65,
              "sixty-six": 66, "sixty-seven": 67, "sixty-eight": 68, "sixty-nine": 69, "seventy": 70,
              "seventy-one": 71, "seventy-two": 72, "seventy-three": 73,
-             "seventy-four": 74}
+             "seventy-four": 74, "seventy-five": 75}
     n = len(EXPECTED_GATES)
     bad = []
     for word, value in words.items():
@@ -443,4 +448,5 @@ def test_THE_STALE_COUNT_GUARD_IS_NOT_VACUOUS():
     assert _stale_count_claims("all seventy-one gates are False")  # was right, now stale
     assert _stale_count_claims("all seventy-two gates are False")  # never the total; stale
     assert _stale_count_claims("all seventy-three gates are False")  # was right, now stale
-    assert not _stale_count_claims("all seventy-four gates are False")  # correct total
+    assert _stale_count_claims("all seventy-four gates are False")  # was right, now stale
+    assert not _stale_count_claims("all seventy-five gates are False")  # correct total
