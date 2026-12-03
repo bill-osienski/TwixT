@@ -1,0 +1,44 @@
+checked at fad7a9ff09d47b2d5cc965175cf4731d3e5f5ab6 python 3.14.10 /Users/bill/projects/TwixT_Game/.venv/bin/python
+ok   card revision 2 883da3ce
+ok   gate HSP_SMOKE_AUTHORIZED closed
+ok   gate HSP_GENERATE_AUTHORIZED closed
+ok   gate HSP_MEASURE_AUTHORIZED closed
+ok   gate HSP_ADJUDICATE_AUTHORIZED closed
+ok   docs/superpowers/evidence/hard-same-position-analysis absent (one-shot)
+ok   docs/superpowers/evidence/hard-same-position-generate/record.json sha256 72a63e3763105de6d7caf91505e903529a35859b1973e26a659bfad7d27b8bb0 expected 72a63e37
+ok   docs/superpowers/evidence/hard-same-position-generate/record.json unchanged since evidence commit ee424fa4
+ok   docs/superpowers/evidence/hard-same-position-generate/positions.json sha256 f492c1f9c1f0a5b667a032e677baf901d31dc79881bb5e26b1dbbebc71fab4c0 expected f492c1f9
+ok   docs/superpowers/evidence/hard-same-position-generate/positions.json unchanged since evidence commit ee424fa4
+ok   docs/superpowers/evidence/hard-same-position-generate/generation/record.json sha256 90e49ef886c022a1adf9ba01e143f0030c3e79c847b54466611b62610c7e52b5 expected 90e49ef8
+ok   docs/superpowers/evidence/hard-same-position-generate/generation/record.json unchanged since evidence commit ee424fa4
+ok   docs/superpowers/evidence/hard-same-position-measure/record.json sha256 397ca1220e42f767ac0ddd1d73624772420fa94eb7e24a3683c8c1ff76af8d9b expected 397ca122
+ok   docs/superpowers/evidence/hard-same-position-measure/record.json unchanged since evidence commit 89207c3f
+ok   docs/superpowers/evidence/hard-same-position-measure/teacher.json sha256 f666bd1f3b4a533f3fc06805d4e640fcca7222e1cf85bf7136a0607e3fe4ae9b expected f666bd1f
+ok   docs/superpowers/evidence/hard-same-position-measure/teacher.json unchanged since evidence commit 89207c3f
+ok   docs/superpowers/evidence/hard-same-position-measure/hard/hard.jsonl sha256 b9ea8eaf383f5ac654dbfc0cdfadf7997d32281745ff7952f77938cfc8356d30 expected b9ea8eaf
+ok   docs/superpowers/evidence/hard-same-position-measure/hard/hard.jsonl unchanged since evidence commit 89207c3f
+ok   docs/superpowers/evidence/hard-same-position-measure/hard/record.json sha256 b72cb8dfd9eedbb765187cc47d0563900fda77c076ec2d789019dbcf8d64e584 expected b72cb8df
+ok   docs/superpowers/evidence/hard-same-position-measure/hard/record.json unchanged since evidence commit 89207c3f
+ok   docs/superpowers/evidence/hard-same-position-adjudicate/record.json sha256 ec3fb1aa95d5fb7eaa20d063c5b4ca66b031339a545851332bb1f51192de08ef expected ec3fb1aa
+ok   docs/superpowers/evidence/hard-same-position-adjudicate/record.json unchanged since evidence commit e900c648
+ok   docs/superpowers/evidence/hard-same-position-adjudicate/adjudication.json sha256 381d9b8da07ede66b4d6eeeb8112522f6fe4be748381ba9389e7b379112037b9 expected 381d9b8d
+ok   docs/superpowers/evidence/hard-same-position-adjudicate/adjudication.json unchanged since evidence commit e900c648
+ok   docs/superpowers/evidence/hard-same-position-adjudicate-run/outer.json sha256 e4498eb15256d78a79eeaf3a943823fb7dd9a2c126cb7698a544a3e4791ab5a6 expected e4498eb1
+ok   docs/superpowers/evidence/hard-same-position-adjudicate-run/outer.json unchanged since evidence commit e900c648
+ok   all 10 inputs committed and equal to HEAD []
+ok   generation FROZEN 480 (inner COMPLETED)
+ok   generate outer.json clean wrapper completion (wall 8114 s)
+ok   measure outer.json clean wrapper completion (wall 1351 s)
+ok   adjudicate outer.json clean wrapper completion (wall 149 s)
+ok   hsp_run._frozen: positions f492c1f9 and 22 code hashes match the freeze record
+ok   code hashes 22 of 22
+ok   measurement COMPLETED, 0 dropped
+ok   hard record COMPLETED; rows and positions hashes bind
+ok   hard I1 10/10, I3 10/10
+FAIL teacher scores 480
+ok   no teacher value field
+ok   adjudication COMPLETED, 244 moves, 0 unknown, 0 disputed
+ok   wiring ok
+ok   adjudication results = the 244 items re-derived from the committed inputs
+ok   every status is a card status
+RESULT FAIL 1

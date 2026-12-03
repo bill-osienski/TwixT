@@ -1,0 +1,10 @@
+command: PYTHONPATH=. /Users/bill/projects/TwixT_Game/.venv/bin/python -B -m scripts.GPU.alphazero.hsp_run analyse (cwd /Users/bill/projects/TwixT_Game-hdef, HEAD fad7a9ff)
+exit 0; wall 1 s (date +%s); stdout {"status": "COMPLETED"}; stderr empty
+built-in repeat: analysis.json and analysis_repeat.json byte-equal (hsp_run.run_analyse unlinks the repeat only after the comparison; a difference raises VOID)
+gates: all four HSP_* closed before and after; no network loaded (model-free stage)
+deployed Hard before:
+16291 node scripts/startServer.js
+16299 node server/index.js
+deployed Hard after:
+16291 node scripts/startServer.js
+16299 node server/index.js

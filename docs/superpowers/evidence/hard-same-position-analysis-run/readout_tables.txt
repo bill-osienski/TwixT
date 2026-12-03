@@ -1,0 +1,39 @@
+source docs/superpowers/evidence/hard-same-position-analysis/analysis.json sha256 b2eea9c3c2dd013c5e24d6ed971c1f9b92217bf4616a3dbd5f274971efd89d85
+disagreements at ply >= 20 (seed pair 1): 122
+fate class x where dropped x T's visits at that ranking:
+  CUT        CUT      visits None  18
+  LOW_Q      ELIM-1   visits 3     3
+  LOW_Q      ELIM-2   visits 9     13
+  LOW_Q      ELIM-3   visits 21    30
+  LOW_Q      FINAL    visits 49    42
+  PRIOR_TERM ELIM-2   visits 9     3
+  PRIOR_TERM ELIM-3   visits 21    5
+  PRIOR_TERM FINAL    visits 49    8
+LOW_Q_EARLY (3 or 9 visits) 16; LOW_Q_LATE (21 or ~49) 72
+fate class by colour x in-game role (descriptive):
+  ('black', 'hard', 'CUT'): 11
+  ('black', 'hard', 'LOW_Q'): 18
+  ('black', 'hard', 'PRIOR_TERM'): 8
+  ('black', 'teacher', 'CUT'): 1
+  ('black', 'teacher', 'LOW_Q'): 26
+  ('black', 'teacher', 'PRIOR_TERM'): 3
+  ('red', 'hard', 'CUT'): 5
+  ('red', 'hard', 'LOW_Q'): 33
+  ('red', 'hard', 'PRIOR_TERM'): 4
+  ('red', 'teacher', 'CUT'): 1
+  ('red', 'teacher', 'LOW_Q'): 11
+  ('red', 'teacher', 'PRIOR_TERM'): 1
+Q2 T status x S status by colour (plies 20-39):
+  ('black', 'PROVEN_WIN', 'PROVEN_WIN'): 1
+  ('black', 'REFUTED_F12', 'REFUTED_F12'): 20
+  ('black', 'UNREFUTED_F12', 'UNREFUTED_F12'): 46
+  ('red', 'PROVEN_WIN', 'PROVEN_WIN'): 4
+  ('red', 'REFUTED_F12', 'REFUTED_F12'): 3
+  ('red', 'UNREFUTED_F12', 'UNREFUTED_F12'): 48
+Q2 verdict x fate class:
+  ('BOTH_REFUTED_F12', 'CUT'): 14
+  ('BOTH_REFUTED_F12', 'LOW_Q'): 6
+  ('BOTH_REFUTED_F12', 'PRIOR_TERM'): 3
+  ('BOTH_UNREFUTED_F12', 'CUT'): 4
+  ('BOTH_UNREFUTED_F12', 'LOW_Q'): 82
+  ('BOTH_UNREFUTED_F12', 'PRIOR_TERM'): 13
