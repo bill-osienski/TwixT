@@ -1,361 +1,394 @@
-# Experiment card: a controlled deeper-network challenger for Hard (draft, revision 0)
+# Experiment card: a controlled deeper-network challenger for Hard (draft, revision 1)
 
-**Status:** proposal only, returned for review. Nothing built, generated, labelled, loaded, trained, exported or
-played. No gate exists. The deployed Hard (`627c8d774df838a8`) keeps running. Not pushed.
+**Status:** proposal only, returned for review. Nothing built, generated, labelled, loaded, trained, exported, timed
+or played. No gate exists. The deployed Hard (`627c8d774df838a8`) keeps running. Not pushed.
+
+| Revision | sha256 | Change |
+|---|---|---|
+| 0 | `da5ecb21…` | first draft (commit `d025b37c`) |
+| **1** | this file | the user's review (2026-12-02). See the list below. |
+
+**Revision 1 changes:**
+1. Two cheap stages, **T** (timing) and **L** (learnability), now come before any fresh self-play.
+2. The move-time baseline is corrected (§6.1).
+3. A nine-block design is back, with the same matched control, for the case where twelve blocks cost too much search
+   budget (§6.3).
+4. Power is reported for each match. The joint estimate is bounded, not multiplied, because both matches reuse
+   openings (§9).
+5. The rule that justifies buying the full data run is stated (§7.4).
 
 **Planning files** (model-free; no model, game or evidence file read), in
 `docs/superpowers/evidence/hard-deeper-network-plan/`:
-- `power_deep.py` → `power_deep_output.txt`;
-- `price_deep.py` → `price_deep_output.txt`.
+- Revision 0: `power_deep.py`, `price_deep.py` and their outputs, unchanged.
+- Revision 1: `power_deep_r1.py`, `price_deep_r1.py` and their outputs. They import revision 0's code read-only.
 
 ## 1. Question, hypothesis and mechanism
 
-**Question.** With the training data, targets, update count and search logic held fixed, does a twelve-block
-network continued from deployed Hard play materially stronger, at comparable move time, than the same training
-applied to the six-block network, and than deployed Hard itself?
+**Question.** With the training data, targets, update count and search logic held fixed, does a deeper network
+continued from deployed Hard play materially stronger at comparable move time than (a) the same training applied to
+the six-block network and (b) deployed Hard itself?
 
-**Arms.**
+**Arms** (d is 12 or 9, chosen by Stage T, §6.3):
 
 | Arm | Network | Start | Training | Search at test |
 |---|---|---|---|---|
 | **H** | deployed Hard, 6 × 128 | — (ONNX `627c8d774df838a8`, as served) | none | `protocolMove`, 200 simulations |
-| **C6** (matched control) | 6 × 128 | deployed Hard's MLX state (`5dafde11…`, state `adba50fb…`) | §5 | `protocolMove`, 200 simulations |
-| **C12** (challenger) | 12 × 128 | the same state, plus six new blocks that are exactly the identity (§5.2) | §5, identical | `protocolMove`, budget **B** from §7.3 (time-matched) |
+| **C6** (matched control) | 6 × 128 | deployed Hard's MLX state (`5dafde11…`, state `adba50fb…`) | §8.2 | `protocolMove`, 200 simulations |
+| **Cd** (challenger) | d × 128 | the same state plus d − 6 appended identity blocks (§5) | §8.2, identical | `protocolMove`, time-matched budget B_d (§6) |
 
-**Hypothesis.** Depth, not the extra training, limits how much of the teacher's play the student can absorb. With
-identical data and updates, C12 learns more of it than C6, and that shows up as strength at equal move time.
+**Hypothesis.** Depth, not the extra training, limits how much of the teacher's play the student absorbs. With
+identical data and updates, Cd learns more of it than C6, and that shows up as strength at equal move time.
 
-**Why it is plausible (and what it does not rest on).**
-- The teacher is **20 residual blocks × 48 filters with 5×5 kernels** (source comparison, 2026-11-03). Its features
-  pass through about 40 convolutions; ours pass through 13 (a 3×3 stem plus six blocks of two). Distilling a deep
-  teacher into a shallow student is a known capacity limit. Deployed Hard's imitation of the teacher is still
-  partial: H-MX's one-time screen recorded top-1 0.659 and KL 0.452 on the previous Hard's self-play positions (entry 73; a recorded
-  screen, not a fresh estimate, #214).
-- Depth adds nonlinear composition: one more block lets the trunk combine two patterns it already sees. Twelve blocks
-  also widen the shared features' view from ±13 to ±25 cells, but this card **does not** rest on whole-board context:
-  the context-sensitivity probe was SMALL (#265) and permits no architecture card on its evidence. The
-  receptive-field change is a side effect, not the rationale.
-- No depth change has ever been tried in this lineage. The policy-head capacity question is unresolved, not answered
-  (#66). That was a head-only, frozen-encoder question; this one changes the trunk and is judged by play.
-- **Against it:** better imitation has not always meant strength. H-OP improved imitation on Hard's positions and did
-  not play stronger (#209). Agreement is not strength (#53). At comparable move time C12 gets only about 104–118
-  simulations to the others' 200 (§10.1). Search budget matters a lot in this lineage: search distillation's Stage A (post-closure
-  work, 2026-10) scored a mean pair of 0.769 for 1,600 against 400 simulations. That was an older network and plain search, so the figure is
-  context, not a transferable size. Depth has to win back roughly halved search.
+**Why it is plausible.**
+- The teacher is 20 residual blocks × 48 filters with 5×5 kernels, about 40 convolutions deep against our 13.
+- Deployed Hard's imitation is partial: H-MX's one-time screen recorded top-1 0.659 and KL 0.452 on the previous
+  Hard's self-play positions (entry 73; a recorded screen, not a fresh estimate, #214).
+- No depth change has been tried in this lineage, and capacity is unresolved (#66).
 
-## 2. Ledger items this card touches, and the permissions it needs
+**What it does not rest on.** The context probe (#265) permits no architecture card on its evidence. The wider view
+(±19 cells at nine blocks, ±25 at twelve, against ±13) is a side effect, not the rationale.
 
-Each permission covers **this card only**: its model-free build, and each run once with its own approval (§13).
+**Against it.**
+- Better imitation has not always meant strength (#209, #53).
+- At matched time the challenger gives up search: planning B_12 ≈ 104–118 and B_9 ≈ 136–148, against 200 (§6.2).
+  Search budget matters a lot here: search distillation's Stage A scored a mean pair of 0.769 for 1,600 against 400
+  simulations (an older network and plain search; context only).
 
-1. **#53 (twixtbot as a training source) and #87 (distillation).** The H-OP and H-MX exceptions are spent (#199,
-   #210). **Needed:** new narrow #53/#87 exceptions for this card's labelling and fits.
-2. **Generation with the deployed Hard's MLX state** (`5dafde11…`), read-only. Nothing there is edited, moved or
-   re-saved (#214, #217). The run uses the GPU research path for inference only, with `MLX_ENABLE_TF32=0` (#81).
-   Training stays on the CPU because GPU training is unqualified (#82). **Needed:** approval of a 40-game generation
-   smoke, then the generation run under a 40 h ceiling (H-OP's precedent, entry 67).
-3. **Teacher labelling** with the pinned twixtbot-ui network on the CPU, in H-OP's configuration (mirror-averaged,
-   lockstep), of 132,000 rows, once. The teacher plays no game, so **#52 is not needed.**
-4. **H-TB rows** (#177, #210). **Needed:** a data-reuse exception to read the **119,989 H-TB training rows H-MX did not
-   use** as written. Their manifest is `ec28e768…`, net of E1–E3. The deployed lineage saw them once, in the first
-   H-TB fit. No H-TB or H-OP validation row is read or scored (#178, #210, #214).
-5. **Exclusions clarification** (#195, #232, #275). Earlier openings are re-derived from their committed generators
-   **as exclusion keys only**: evaluation, training, entry 65's, both Hard-vs-teacher benchmarks', and every H-OP,
-   H-MX and same-position generation, smoke and match set. No evidence file and no outcome is read. The same-position
-   study's 480 boards are used only as training-exclusion keys (board identity only, no other field).
-6. **A twelve-block network in research code.** New modules import H-OP and H-MX code read-only (#200, #211). No
-   product file changes: `HARD_MODEL_ID`, `server/` and the deployed models stay as they are.
-7. **Export and parity** of C6 and C12, under H-MX's procedure (onnxruntime-node 1.23.2; `node_modules` APFS-cloned
-   into the launch tree, #215).
-8. **Timing calibration** (§7.3): read-only loads of H, C6 and C12 in a separate Node process. No game is played.
-9. **Match smoke** (unscored), **M1**, then **M2 only if M1 passes**, then the analysis.
+## 2. Ledger items touched, and permissions, by stage
 
-**Not requested:** any product change, deployment or push. The later twixtbot benchmark of a successful candidate is
-not requested either (§11); it would need its own card and a new #52/#195 exception.
+Each permission covers **this card only**, and each run happens once with its own approval.
 
-## 3. Identities (fixed before any work)
+| Stage | Needs |
+|---|---|
+| **T** (timing, §6) | Read-only load of the deployed MLX state (`5dafde11…`; nothing edited, moved or re-saved, #214/#217) to build **unplayed timing graphs**. Read-only ONNX loads of `627c8d774df838a8` and the timing graphs in a separate Node process (onnxruntime-node 1.23.2, `node_modules` APFS-cloned, #215). Boards come from fresh **model-free** heuristic games. **No training, no teacher, no game between networks.** |
+| **L** (learnability, §7) | New narrow **#53/#87** exceptions (training on teacher labels). A data-reuse exception to read the **119,989 H-TB training rows H-MX did not use** (manifest `ec28e768…`, net of E1–E3; #177/#210) as written. No H-TB or H-OP validation row is read or scored (#178, #210, #214). CPU fits only; GPU training stays unqualified (#82). |
+| **Full design** (§8; only if T and L justify it) | The same #53/#87 exceptions and H-TB reuse. Generation by the deployed MLX state on the GPU research path with `MLX_ENABLE_TF32=0` (#81), under a 40 h ceiling (H-OP's precedent). Teacher labelling on the CPU (#52 not needed: no teacher games). An exclusions clarification (#195, #232, #275): earlier openings re-derived from generators as exclusion keys only, and the same-position boards used as training-exclusion keys only. Export and parity, the match smoke, M1, then M2 only if M1 passes, and the analysis. |
+
+**Not requested:** any product change (`HARD_MODEL_ID`, `server/`, models), deployment or push. The later twixtbot
+benchmark is not requested either; it would need its own card and a new #52/#195 exception.
+
+## 3. Identities
 
 | Role | Identity |
 |---|---|
-| Deployed Hard, MLX (warm start for both arms) | `~/twixt-cache/htb-mix/challenger.safetensors`, sha256 `5dafde11…`, state `adba50fb…` |
+| Deployed Hard, MLX (warm start; source of the timing graphs) | `~/twixt-cache/htb-mix/challenger.safetensors`, sha256 `5dafde11…`, state `adba50fb…` |
 | Deployed Hard, product (arm H) | ONNX pair `627c8d774df838a8` in `models/`, through `protocolMove` at 200 simulations |
+| Shipped search path | `server/protocol_move.js` `protocolMove`, root halving and mirror averaging (`server/inference.js`, `server/mirror_inference.js`), imported read-only and never edited. `protocolMove` takes `policy.nSims`. |
 | Teacher (labels only) | the pinned twixtbot-ui network and CPU configuration of H-OP §6 |
 | Research runtime | `.venv`: Python 3.14.10, MLX 0.30.3, NumPy 2.4.1, `MLX_ENABLE_TF32=0`; fits on the CPU |
-| Product runtime | Node as pinned for H-MX, onnxruntime-node 1.23.2 |
-| Namespace | `hard-deeper/20261202/…` (generation, fit order, init, timing, match) |
+| Namespace | `hard-deeper/20261202/…` |
 
-## 4. Data: one fresh on-policy round, mixed with retention rows (held fixed for both arms)
+## 4. Exporter and runtime facts that matter for timing
 
-- **Fresh on-policy rows.** Deployed Hard's MLX state plays self-play games under H-OP's generation procedure, its
-  code imported read-only. Openings are fresh 4-ply openings by H-OP's rule (`hard-deeper/20261202/gen opening <i>`),
-  skipping §2.5's sets. Games split 9:1 into training and validation (game i is validation iff i mod 10 = 9).
-  Generation stops once both pools reach 138,000 / 13,800 usable positions, at 6,500 games, or at the ceiling. The
-  stage selects exactly 120,000 / 12,000 rows by H-OP's rule and labels each with the teacher (§2.3).
-- **Retention rows.** The 119,989 H-TB rows H-MX did not use, ordered by sha256(`"hard-deeper/20261202/fit|tb|<key>"`).
-  The first 119,984 are used (7,499 × 16).
-- **Overlap checks, at launch:** no shared key, direct or mirrored, between any training row and the fresh validation
-  rows, E1–E3, or the same-position boards. A non-zero overlap STOPs the stage.
-- **Why fresh data:** "continued from deployed Hard" should give both arms something Hard has not fit. The cheaper
-  option was reusing H-OP's rows, which Hard already fit once in H-MX. It would save about 24 h but make a gain over H
-  less plausible. Not recommended.
+- `export_onnx.py` exports through `torch.onnx.export` with its default settings (constant folding on).
+- The product opens the ONNX session with `InferenceSession.create(modelPath)` and default options
+  (`server/inference.js:36`), so ONNX Runtime applies its default graph optimizations at load, which can fuse
+  BatchNorm into the preceding convolution.
+- A block whose BN2 has γ = β = 0 then becomes a convolution with all-zero weights.
+- Whether any optimizer simplifies such a block is not established. Stage T therefore times graphs whose added blocks
+  carry **representative nonzero weights** (§6.1). The identity graph is timed only as a check.
 
-## 5. Fit: H-MX's recipe, two passes, both arms identical
+## 5. The deeper network's start, and how the added blocks learn
 
-### 5.1 Recipe (identical for C6 and C12)
+- **Placement.** Blocks 0–5 are deployed Hard's, byte for byte. Blocks 6 to d − 1 are appended before the heads, so
+  every existing parameter name is unchanged.
+- **The new blocks start as the identity.** A new block computes y = ReLU(x + BN2(conv2(h))), with
+  h = ReLU(BN1(conv1(x))).
+  - With **γ2 = β2 = 0**, BN2's output is exactly zero.
+  - x comes out of a ReLU, so y = ReLU(x) = x exactly, and Cd's outputs equal deployed Hard's **bitwise** (check
+    L0/F0).
+- **Other new parameters:**
+  - conv1 and conv2: MLX's default initialization, seeded by sha256(`"hard-deeper/20261202/init|<block>"`).
+  - BN1: γ1 = 1, β1 = 0.
+  - Running statistics: computed once, before update 1, from the first 64 training batches, then frozen. BatchNorm
+    stays in evaluation mode, as in H-MX.
+- **How the added blocks learn:**
+  - **At update 1, only γ2 and β2 get a gradient:** ∂L/∂β2 = Σ g ⊙ 1[x > 0] and
+    ∂L/∂γ2 = Σ g ⊙ 1[x > 0] ⊙ ẑ2. Everything inside the block is multiplied by γ2 = 0, so its gradient is exactly zero.
+  - **Then the branch opens.** Adam's step is about lr (1e-4) whatever the gradient's scale, so γ2 leaves zero at
+    once. The convolutions then receive gradients proportional to γ2, which Adam rescales to steps of about lr once
+    they clear ε (1e-8). The branch opens within hundreds of updates.
+  - **This is measured, not assumed.** Each new block's mean |γ2|, mean |β2| and branch norm on a fixed probe batch
+    are logged every 25 updates. **Stage L tests it before any data is bought.**
 
-| | Value |
+## 6. Stage T: timing through the shipped search path (the cheapest informative next stage)
+
+### 6.1 Corrected baseline
+
+Revision 0 used **0.69 s** as Hard's move time at 200 simulations. **That was wrong.**
+- The figure is `generation.per_ply_s` from the same-position study's committed repricing: smoke generation
+  seconds divided by plies played in Hard-vs-teacher prefixes.
+- It is pooled over **both players' plies**, and the teacher's argmax moves are nearly free. It is not Hard's own
+  move time.
+- The only recorded per-move figure is entry 65's **1,346 ms per Hard move**, for the previous Hard against the
+  teacher, in that benchmark's harness. The deployed Hard's move time on the shipped path has **not been measured on
+  fixed boards**.
+
+**What changes:**
+- Revision 0's absolute inference figures (12 blocks at "1.17–1.33 s") and its timing-stage cost were about 2× too
+  low.
+- The time-matched budget B is a ratio and does not depend on the baseline.
+- The match prices came from match wall times and are unaffected.
+
+Revision 1 plans with 1.346 s, and Stage T replaces it with a measurement.
+
+### 6.2 What is timed
+
+- **Boards.** 64 boards from fresh **model-free** heuristic games: `hdd_generate`'s heuristic player, imported
+  read-only, under namespace `hard-deeper/20261202/timing`. There is one board per game, at a ply drawn by hash,
+  32 boards at plies 4–19 (the opening path) and 32 at plies 20–80 (the halving path). **Every graph is timed on the
+  same 64 boards.**
+- **Graphs**, all exported by the same exporter from the deployed MLX state:
+  - **G6:** the 6-block re-export. Its outputs must match `627c8d774df838a8` within H-MX's parity tolerance on the 64
+    boards, which shows the timing graphs go through the shipped export path. A mismatch makes the stage **VOID**.
+  - **G9 and G12:** the deployed blocks plus 3 or 6 appended blocks with **representative nonzero weights**. Added
+    block k copies original block (k − 6) mod 6, conv and BN parameters alike, with its γ2 and β2 multiplied by 0.1.
+    The convolutions are dense trained-magnitude tensors that no optimizer can treat as zero, and the outputs stay
+    near Hard's, so search trees are of a similar shape.
+  - **G12-identity:** the identity start (γ2 = β2 = 0). Its time is **descriptive only**: it checks whether the
+    runtime makes identity blocks look cheap. It never sets B.
+- **Measurements**, in one Node process through the shipped `protocolMove` and the product's inference objects,
+  with a fixed interleaved order and 2 repetitions:
+  - H (`627c…`) at 200 simulations: this is the **corrected baseline T6**;
+  - G9 and G12 at every ladder budget: 200, 184, 168, 152, 136, 128, 120, 112, 104, 96, 88, 80;
+  - for every graph, network-only latency: 50 mirrored evaluations on each board through the same inference object.
+- **B_d** = the largest ladder budget at which G_d's mean move time over the 64 boards (median of the two
+  repetitions) is ≤ T6.
+- **Planning figures** (`price_deep_r1_output.txt`; the network's share of move time is 0.71–0.95, unmeasured on the
+  Node path):
+
+  | Depth | Multiply-accumulates (× 6 blocks) | Parameters | Move at 200 simulations | B |
+  |---|---|---|---|---|
+  | 9 | 1.49× | 2.7 M | 1.81–1.97 s | 136–148 |
+  | 12 | 1.98× | 3.6 M | 2.28–2.60 s | 104–118 |
+
+### 6.3 Depth choice and stop rule (fixed now)
+
+**A depth is admissible iff B_d ≥ 120**, so that it keeps at least 60% of the 200-simulation search. This is a
+judgment fixed before any timing.
+
+| Timing result | Decision |
 |---|---|
-| Batch | 16 fresh + 16 H-TB rows × 2 orientations |
-| Order | pass 1 by sha256(`"hard-deeper/20261202/fit/1|…|<key>"`); pass 2 by `…/fit/2|…`; the same for both arms |
-| Updates | **14,998** (2 passes × 7,499) |
-| Loss | masked CE on both orientations + 1.0 × value MSE + 1e-4 × L2, mean over the batch (H-OP/H-MX) |
-| Optimizer | Adam lr 1e-4, a fresh state for each arm; gradient clip 1.0 |
-| Device and BatchNorm | MLX CPU, evaluation mode throughout, running statistics frozen (as in H-MX) |
+| B_12 ≥ 120 | **d = 12** |
+| B_12 < 120 and B_9 ≥ 120 | **d = 9**, with the same matched control |
+| Neither depth admissible | **STOP_TOO_SLOW.** The line stops: no Stage L, no data, no games. |
 
-The dose is two passes, as H-OP's fit used. Six of C12's blocks start at zero contribution, so one pass would give
-them less room to learn.
+- On planning figures, twelve blocks are **not** admissible (104–118) and nine are (136–148). The expected outcome is
+  **d = 9**.
+- **VOID** (no retry, no decision): a G6 parity mismatch, a failed export, a search that does not run exactly the
+  requested budget, or the cap.
+- **Cost:** about **1.6 h** (1.4 h of timing plus about 0.25 h to build, export and load), under a **4 h** ceiling.
+  Its results are times, never outcomes.
 
-### 5.2 C12's initialization: exactly deployed Hard's outputs
+## 7. Stage L: a small paired fit that tests learnability and contribution
 
-- **Placement.** Blocks 0–5 are deployed Hard's, byte for byte. Six new blocks 6–11 are **appended** after them,
-  before the heads. Appending keeps every existing parameter name, so the original prefix is checkable bitwise and
-  the exporter's block loop is unchanged.
-- **A new block** computes y = ReLU(x + BN2(conv2(h))), with h = ReLU(BN1(conv1(x))) (`network.py` `ResBlock`). In
-  evaluation mode, BN2(z) = γ2 ⊙ (z − μ2)/√(σ2² + ε) + β2.
-  - **γ2 = β2 = 0**, so BN2's output is exactly zero (0 × a finite value is ±0).
-  - The block's input x comes out of a ReLU, so x ≥ 0, and therefore y = ReLU(x + 0) = x **exactly**.
-  - Every new block is the identity, so C12's logits and value equal deployed Hard's **bitwise**.
-- **conv1 and conv2:** MLX's default initialization, seeded from sha256(`"hard-deeper/20261202/init|<block>"`).
-  **BN1 γ1 = 1, β1 = 0.**
-- **Running statistics:** μ1, σ1, μ2 and σ2 of each new block are computed **once, before update 1**. They are the
-  float64 means and variances of conv1's and conv2's outputs over the first 64 batches of pass 1 (training rows only).
-  They are then frozen like every other statistic. BatchNorm is evaluation-mode in this recipe, so without this step
-  a new block's normalization would be arbitrary once γ2 moves.
-- **Check F0 (before update 1).** On all 12,000 fresh validation rows, both orientations, C12's policy logits and value
-  must equal C6's **bitwise**. Otherwise the stage is VOID: a build defect, with no retry.
+### 7.1 Design (C6 and Cd, identical except depth)
 
-### 5.3 How the added blocks learn from an identity start
+- **Start:** both from `5dafde11…`. Cd uses the d chosen in §6.3.
+- **Data:** existing labels only; no generation. The 119,989 H-TB rows H-MX left unused are ordered by
+  sha256(`"hard-deeper/20261202/pilot|<key>"`). The **first 64,000** are pilot training rows and the **last 8,000**
+  are pilot validation rows, never trained in the pilot.
+- **Fit:** 2,000 updates of 32 rows × 2 orientations, in one fixed order for both arms. H-MX's loss, Adam lr 1e-4
+  with a fresh state per arm, clip 1.0, MLX on the CPU, evaluation-mode BN. The new blocks' running statistics come
+  from the first 64 pilot batches.
+- Each arm runs in its own fresh process. The pilot's weights are **never exported or played**.
 
-- **At update 1, only γ2 and β2 of the new blocks get a gradient.**
-  - With incoming gradient g at y, and only cells where x > 0 passing the outer ReLU:
-    ∂L/∂β2 = Σ g ⊙ 1[x > 0] and ∂L/∂γ2 = Σ g ⊙ 1[x > 0] ⊙ ẑ2, where ẑ2 is conv2's normalized output.
-    Both are non-zero for a generic batch.
-  - Every gradient further inside the block (conv2, BN1, conv1) is multiplied by γ2 = 0, so it is exactly zero.
-  - The block has no output yet, so the original six blocks and the heads receive the same gradient as C6's do.
-  - The two arms are therefore identical except through γ2 and β2 at update 1.
-- **Adam takes the branch out of zero quickly.** Adam's step is about lr in size whatever the gradient's scale, so
-  update 1 moves each γ2 and β2 entry by about 1e-4.
-  - From then on, conv2, BN1 and conv1 receive gradients proportional to γ2.
-  - Adam again rescales these to steps of about lr, once their magnitude clears its ε (1e-8).
-  - The branch therefore opens within the first hundreds of updates, not thousands. L2 (1e-4) pulls toward zero only
-    weakly.
-- **Recorded, not assumed.** At every logged update (every 25, as in H-MX) the fit records each new block's mean |γ2|, mean |β2|
-  and its branch norm on a fixed probe batch. Screen F1 (§6) requires every new block to have moved.
-- **What the start does not do:** it does not copy layers (Net2Net-style). Copying would duplicate existing features;
-  starting at zero lets the new blocks learn whatever residual the data rewards.
+### 7.2 Checks
 
-## 6. Fit screens (once, on the 12,000 fresh validation rows; a stop before any export)
+All checks run on the 8,000 pilot validation rows, both orientations. Bootstraps use 10,000 resamples over rows,
+seed `hard-deeper/20261202/pilot-bootstrap`.
 
-- **F0** (§5.2), before training: bitwise identity, otherwise **VOID**.
-- **F1:** every new block's mean |γ2| > 0, and C12's outputs differ from C6's. Otherwise **STOP** (the depth did
-  nothing).
-- **F2, a gross-regression screen:** KL(T ‖ C12) ≤ 1.05 × KL(T ‖ C6), **and** value MSE(C12) ≤ 1.15 × MSE(C6).
-  Otherwise **STOP**.
-- **Descriptive only:** top-1 for S (the start), C6 and C12; KL and MSE against S; the |γ2| trajectories. No
-  threshold beyond F0–F2 is applied. A lower KL is **not** a strength claim.
-
-## 7. Export, parity and comparable move time
-
-### 7.1 Export and parity
-
-C6 and C12 are exported once each with H-MX's procedure. `export_onnx` takes the block count, so the twelve-block
-export runs through the same path. Parity checks:
-- Python ORT parity, S2–S4;
-- the V3 prior check in Node at onnxruntime-node 1.23.2;
-- the two-conv canary first (#186, #187).
-
-A parity failure is VOID for that network.
-
-### 7.2 Inference price (planning, §10.1)
-
-- **Size:** 12 blocks have 1.98× the network's multiply-accumulates (2,059 M against 1,039 M per position) and about
-  3.6 M parameters (about 14.4 MB) against 1.9 M (7.5 MB).
-- **Move time at 200 simulations:** about 1.17–1.33 s against 0.69 s (the committed repricing). The range comes
-  from the network's share of move time, 0.71–0.95, which has not been measured on the Node path.
-- **Time-matched budget:** about **104–118 simulations**.
-
-### 7.3 Timing calibration (sets B before any game)
-
-- **Positions:** 64, one per fresh validation game, at a ply drawn by hash from 0–80. These are boards Hard played.
-  They are not training rows, and no game is played.
-- **What is timed:** H and C6 at 200 simulations; C12 at each budget of the ladder 200, 184, 168, 152, 136, 128, 120,
-  112, 104, 96, 88, 80. Every search runs through `protocolMove` in one Node process, two repetitions each, in a fixed
-  interleaved order.
-- **B** = the largest ladder budget at which C12's mean move time is ≤ H's mean move time at 200 (the median of the
-  two repetitions).
-  - If no budget ≥ 80 qualifies: **STOP_TOO_SLOW**, and no match is played.
-  - `protocolMove` takes `policy.nSims`, so no product file is edited. The build tests root halving at every ladder
-    budget with fake inference (16 candidates, rounds and visits recorded).
-
-## 8. The strength test: fresh colour-reversed matches at comparable move time
-
-- **Openings:** 400 fresh 4-ply openings (`hard-deeper/20261202/match opening <i>`) by H-OP's rule. An opening is
-  skipped if it matches, directly or reflected:
-  - any opening set in §2.5;
-  - any generation opening of this card.
-- **Pairs:** pair p plays opening p twice: game 0 with C12 as Red, game 1 with C12 as Black. Seeds are
-  sha256(`"hard-deeper/20261202/match/<M>/pair <p>/game <g>/ply <k>"`), shared by both players.
-- **M1: C12 at B against C6 at 200.** This is the depth question at matched training.
-- **M2: C12 at B against H at 200.** This is the product question. It uses the same openings and the same seed rule,
-  and it is **played only if M1 passes.**
-- **Rule for each match** (H-MX §9, unchanged):
-  - **Exact one-sided sign test over decisive pairs at α = 0.05:** W pair wins, L pair losses, m = W + L. The test
-    rejects iff P(Binomial(m, ½) ≥ W) ≤ 0.05.
-  - **Mean guard:** the mean pair score must be > 0.50.
-  - **PASS** iff the test rejects and the guard holds; otherwise **NON_PASS**.
-- **What shows that the deeper model beats both: DEEPER_BETTER iff M1 PASS and M2 PASS.**
-  - This is an intersection–union test, so P(false DEEPER_BETTER) ≤ 0.05 without correction. Its assumptions are
-    H-MX §9's (a)–(d): independent pairs, a fixed design, no top-up, and openings drawn by the frozen rule.
-  - Playing M2 only after M1 passes does not raise that bound.
-- **Readouts:**
-
-  | Result | Reading |
-  |---|---|
-  | M1 NON_PASS | **NOT SHOWN:** depth is not shown better than the matched training. M2 is not played. |
-  | M1 PASS, M2 NON_PASS | **BEATS CONTROL ONLY:** better than the same training on six blocks, but not shown better than deployed Hard. |
-  | Both PASS | **DEEPER_BETTER** |
-
-- **Guards** (H-MX's; any failure is INVALID and unscored):
-  - one row per played ply;
-  - C12 searches exactly B simulations and the opponent exactly 200, on every move;
-  - **comparable time:** C12's total search seconds ÷ the opponent's must lie in [0.90, 1.10];
-  - model sha256s and runtime versions are checked before load and recorded;
-  - the run is bound to its launch commit and process group, and the gate is restored.
-- **Reported, descriptive:** W, L and m with the 95% Clopper–Pearson interval for W/m; the mean pair score with its
-  Hoeffding interval; results by colour, draws, game lengths and the time ratio.
-- **Smoke:** 2 pairs against each opponent (8 games). It is used for timing only, replay-validated, never read or
-  scored.
-- **Caps:** each match has an **18 h** ceiling (TERM 64,790 s / KILL 64,800 s; H-MX's precedent). LAUNCH_OK iff 1.5 ×
-  the smoke's projection ≤ 64,800 s. A cap stop is VOID: no retry and no partial score.
-
-## 9. The smallest gain worth pursuing, and power
-
-**Target: +100 Elo-equivalent against each opponent**, that is q = P(C12 wins a decisive pair) = **0.760**.
-- Under H-MX's planning model (re-derived from its stated calibration: μ 727, s 585) the mean pair score is about
-  0.533. The Elo figure is that model's translation, not a measurement (#210).
-- **Why +100 and not H-MX's +70:**
-  - H-MX's bar was for a same-architecture swap.
-  - C12 doubles the network's compute per evaluation, and adopting it would mean a new architecture in the product:
-    export, golden stages and latency.
-  - A gain that small would also need many such rounds to matter against the twixtbot gap.
-  - The planning model does not fit the teacher matchup (it gives Black 0.002 against entry 65's 0.045), so the card
-    offers no Elo size for the gap.
-
-**Power** (`power_deep_output.txt`; exact binomial sums; q from the model; decisive rate d held at 0.08 / 0.114 /
-0.16, where 0.114 is H-MX's planning input):
-
-| Target | Pairs per match | One match | Both (product) |
-|---|---|---|---|
-| +100 | 300 | 0.79 / 0.91 / 0.98 | 0.62 / 0.83 / 0.95 |
-| **+100** | **400** | **0.89 / 0.97 / 0.995** | **0.80 / 0.94 / 0.99** |
-| +70 | 400 | 0.65 / 0.80 / 0.91 | 0.43 / 0.64 / 0.83 |
-| +70 | 600 | 0.82 / 0.93 / 0.98 | 0.67 / 0.86 / 0.96 |
-
-- **The card uses 400 pairs per match.**
-- At D = 0, false PASS per match is 0.036–0.039 at 400 pairs.
-- d at B simulations is unmeasured. A lower decisive rate costs power, as the table shows.
-
-## 10. Price, and the recommendation
-
-### 10.1 Training and inference (`price_deep_output.txt`)
-
-| Stage | Planning time | Paces it rests on |
+| Check | What it requires | On failure |
 |---|---|---|
-| Generation smoke (40 games) | ~9 min | H-OP smoke, entry 66 |
-| Generation | **22.4 h** (25.3 h at entry 67's ×1.13 overrun); ceiling 40 h | H-OP generation, entry 67: 80,669 s, 5,197 games |
-| Labelling (132,000 rows) | 1.15 h | entry 68 |
-| Fits | C6 **3.3 h**, C12 **6.3 h** (0.78 / 1.51 s per update, 14,998 updates each); ceiling 16 h | H-MX replay, entry 74 (5,875 s / 7,500); C12 scaled by multiply-accumulates |
-| Export and parity (two networks) | ~0.25 h | H-MX |
-| Timing calibration | ~0.4 h | 0.69 s per ply at 200 simulations (committed repricing) |
-| Match smoke | ~5 min | — |
-| M1 (400 pairs, 800 games) | **8.2–8.5 h**; ceiling 18 h | H-MX match 36.98 s per game, H-OP 38.3 s |
-| M2 (only if M1 passes) | **8.2–8.5 h**; ceiling 18 h | the same |
+| **L0, identity** | Before update 1, Cd's policy logits and value equal C6's bitwise. | VOID |
+| **L1, the added blocks learn** | At update 2,000, every new block has mean \|γ2\| ≥ 0.01 (at Adam's ~1e-4 per step, that is at least ~100 updates' worth of net movement). | STOP |
+| **L2, the added blocks contribute** | Ablate them in the trained Cd (γ2 = β2 = 0 in every new block; everything else unchanged). The paired mean KL(T ‖ Cd-ablated) − KL(T ‖ Cd) must be > 0, with a bootstrap 95% lower bound > 0. | STOP |
+| **L3, depth helps at matched updates** | The paired mean KL(T ‖ C6) − KL(T ‖ Cd) must be ≥ 1% of KL(T ‖ C6), with a bootstrap 95% lower bound > 0, **and** value MSE(Cd) ≤ 1.05 × MSE(C6). | STOP |
 
-| Outcome | Total machine time |
+- **Recorded, descriptive:** top-1 for S, C6 and Cd; the |γ2| and |β2| trajectories; how far Cd's and
+  Cd-ablated's outputs move from C6's; the measured CPU seconds per update for each depth. The measured times
+  replace §8's scaled fit prices.
+- **Cost:** about **1.3 h** at d = 9 (C6 26 min, C9 38 min, scoring and setup about 12 min), or 1.5 h at d = 12.
+  Ceiling **4 h**.
+
+### 7.3 What L can and cannot show
+
+- **It can show:** the added blocks leave zero (L1), the trained network uses them (L2), and with the same updates
+  and data the deeper network imitates the teacher measurably better on held-out rows (L3).
+- **It cannot show strength.** Imitation is not strength (#209, #53). L3 is a necessary screen, not evidence of a
+  gain in play.
+
+### 7.4 What justifies buying the full data run
+
+**Propose** the full design (§8) for approval only if both hold:
+1. Stage T chose an admissible d.
+2. L0–L3 all hold.
+
+If they do, the full design is repriced from Stage T's and Stage L's measured times, and sent back for approval
+before any generation. **Anything else stops the line before the 22–25 h of self-play is spent.**
+
+## 8. The full design (only after §7.4; unchanged from revision 0 except d, B_d and the power wording)
+
+### 8.1 Data
+
+- **Fresh on-policy rows.** One round of deployed Hard's self-play, by H-OP's procedure, its code imported
+  read-only. Fresh 4-ply openings (`hard-deeper/20261202/gen opening <i>`) skip §2's excluded sets. Games split
+  9:1 into training and validation. Generation stops at 138,000 / 13,800 usable positions, at 6,500 games, or at the
+  40 h ceiling. Exactly 120,000 / 12,000 rows are selected by H-OP's rule and labelled once by the teacher.
+- **Retention rows.** The first 119,984 of the 119,989 H-TB rows in a fresh hash order. The pilot's use of them
+  (§7) does not touch the full design's validation set, which is fresh.
+- **Overlap checks at launch:** fresh validation, E1–E3 and the same-position boards. Any overlap STOPs the stage.
+
+### 8.2 Fit
+
+- **Recipe**, identical for C6 and Cd: 16 + 16 rows × 2 orientations, 2 passes = **14,998 updates**, H-MX's loss and
+  Adam, CPU, evaluation-mode BN.
+- **Start:** a fresh start from `5dafde11…`. The pilot's arms are not reused.
+- **Screens on the fresh validation rows, before export:**
+  - **F0:** bitwise identity at the start (else VOID).
+  - **F1:** every new block moved (else STOP).
+  - **F2:** KL(T ‖ Cd) ≤ 1.05 × KL(T ‖ C6), and value MSE ≤ 1.15 × C6's (else STOP).
+
+### 8.3 Comparable move time in the matches
+
+- Before the match smoke, B_d is re-timed with the **trained** Cd and C6 on Stage T's 64 boards, by §6.2's rule.
+- If the re-timed B_d is below 120: **STOP_TOO_SLOW**, and no match is played.
+- **Guard during play:** Cd's total search seconds ÷ the opponent's must lie in [0.90, 1.10], else INVALID.
+
+### 8.4 Matches
+
+- **Openings:** 400 fresh 4-ply openings (`hard-deeper/20261202/match opening <i>`). They skip §2's sets and this
+  card's generation openings.
+- **Pairs:** pair p plays opening p twice, with colours reversed. Per-ply seeds are shared by both players:
+  sha256(`"hard-deeper/20261202/match/<M>/pair <p>/game <g>/ply <k>"`).
+- **M1:** Cd at B_d against C6 at 200.
+- **M2:** Cd at B_d against H at 200, on the **same openings and seed rule**, played **only if M1 passes**.
+- **Rule for each match** (H-MX §9): an exact one-sided sign test over decisive pairs at α = 0.05, **plus** a mean
+  pair score > 0.50.
+- **DEEPER_BETTER iff M1 PASS and M2 PASS.**
+  - M1 NON_PASS → **NOT SHOWN**, and M2 is not played.
+  - M1 PASS, M2 NON_PASS → **BEATS CONTROL ONLY**.
+- **Guards** (as H-MX): one row per ply; exact budgets (B_d and 200); hashes and versions recorded; the run bound to
+  its launch commit; the gate restored.
+- **Caps:** an 18 h ceiling per match (TERM 64,790 s / KILL 64,800 s). LAUNCH_OK iff 1.5 × the smoke's projection
+  fits. A cap stop is VOID, with no retry and no partial score.
+- **Game results are the only strength criterion.** No imitation, value or timing figure enters the verdict.
+
+## 9. Smallest gain worth pursuing, and power for each match
+
+**Target: +100 Elo-equivalent against each opponent**, that is q = P(Cd wins a decisive pair) = 0.760.
+- This is under H-MX's planning model, re-derived from its stated calibration (μ 727, s 585): a translation, not a
+  measurement.
+- It is above H-MX's +70 because a deeper network costs 1.5–2× compute per evaluation and changes the product's
+  architecture.
+
+**Power for each match on its own** (`power_deep_r1_output.txt`; 400 pairs; exact sums; decisive rate d at 0.08 /
+0.114 / 0.16):
+
+| True gain in that match | Power of that match |
 |---|---|
-| Stopped at the fit screen | **~33 h** |
-| M1 NON_PASS (M2 not played) | **42–47 h** |
-| Both matches played | **51–55 h** |
+| 0 (false PASS) | 0.036 / 0.037 / 0.039 |
+| +50 | 0.42 / 0.55 / 0.69 |
+| +70 | 0.65 / 0.80 / 0.91 |
+| **+100** | **0.89 / 0.97 / 0.995** |
+| +130 | 0.98 / 0.997 / 1.00 |
 
-- **Product inference** if C12 were adopted at B: about the same move time as today. At 200 simulations it would be
-  about 1.7–1.9× slower per move.
-- **Memory:** about 2× the model file and activations.
+**The joint estimate is qualified, not multiplied.**
+- M1 and M2 use the **same openings and seed rule** and the same challenger, so their PASS events can be dependent.
+  Revision 0's product of the two powers assumed independence and is **withdrawn**.
+- Without any assumption on dependence, max(0, p1 + p2 − 1) ≤ P(both pass) ≤ min(p1, p2):
 
-### 10.2 Recommendation
+  | Gain vs C6 (M1) | Gain vs H (M2) | P(both pass), d = 0.08 / 0.114 / 0.16 |
+  |---|---|---|
+  | +100 | +100 | [0.79, 0.89] / [0.94, 0.97] / [0.99, 0.995] |
+  | +100 | +70 | [0.55, 0.65] / [0.77, 0.80] / [0.91, 0.91] |
+  | +100 | +50 | [0.31, 0.42] / [0.52, 0.55] / [0.68, 0.69] |
 
-**The test can resolve the target within a realistic budget, so this card does not recommend stopping on cost.**
-- Each match resolves +100 with 0.89–0.995 power in 8.2–8.5 h, well inside the 18 h ceiling H-MX used.
-- The longest stage, generation, sits inside the 40 h ceiling H-OP used.
-- A +70 target would need about 600 pairs per match. That is still affordable, but +70 is below what a 2×-compute
-  architecture should have to show.
+  The gains against C6 and against H need not be equal: C6 may end up stronger or weaker than H. Playing M2 only after
+  M1 passes changes none of these figures.
+- **The false-claim bound does not need independence.** Each match's exact test is ≤ 0.05, so P(false DEEPER_BETTER)
+  ≤ 0.05 by intersection–union, whatever the dependence.
+- d at the time-matched budget is unmeasured, and a lower d costs power.
 
-**The main risk is not cost but a low prior** (§12). C12 must overcome roughly halved search with one round of data.
-The user should weigh about 42–55 h of machine time against that. Cheap stops come first: the fit screen at about
-33 h, STOP_TOO_SLOW, then M1 before M2.
+## 10. Price
+
+| Stage | Time | Ceiling | Note |
+|---|---|---|---|
+| **T** (timing) | **~1.6 h** | 4 h | no training, teacher or games |
+| **L** (learnability) | **~1.3 h** (d = 9) / 1.5 h (d = 12) | 4 h | existing labels; nothing exported or played |
+| Generation smoke + generation | ~0.15 h + 22.4–25.3 h | 40 h | only after §7.4 |
+| Labelling | 1.15 h | — | |
+| Fits, 14,998 updates each | 8.0 h (C6 + C9) / 9.5 h (C6 + C12) | — | scaled; L replaces with measured times |
+| Export, parity, re-timing, smoke | ~0.6 h | — | |
+| M1, then M2 | 8.2–8.5 h each | 18 h each | M2 only after an M1 PASS |
+
+**Totals:**
+
+| If the line ends at… | Machine time |
+|---|---|
+| Stage T (STOP_TOO_SLOW) | ~1.6 h |
+| Stage L | ~3 h |
+| Full design, M1 played | 40–44 h (d = 9) / 42–46 h (d = 12), plus T and L |
+| Full design, both matches played | 48.5–53 h (d = 9) / 50–54.5 h (d = 12), plus T and L |
+
+**Product inference** at the chosen B_d is about deployed Hard's move time, by construction. At 200 simulations the
+nine-block graph would be about 1.35–1.47× slower per move and the twelve-block 1.70–1.93× (planning, from the
+corrected 1.35 s baseline).
+
+**Recommendation:**
+- **Next, the cheapest informative stage: Stage T** (about 1.6 h, 4 h ceiling). It needs only read-only loads, and
+  it settles three things before any training or data:
+  - the corrected baseline;
+  - whether either depth is affordable in search budget;
+  - which depth to carry.
+- **Its stop rule:** STOP_TOO_SLOW if neither B_12 nor B_9 reaches 120. VOID on a G6 parity mismatch, a budget
+  mismatch, a failed export or the cap.
+- **Then Stage L** (about 1.3 h). Only §7.4's result justifies proposing the 40–54 h full design.
 
 ## 11. What a result would show, and what it would leave open
 
 - **DEEPER_BETTER shows:**
-  - At comparable move time, on fresh colour-reversed openings under the protocol, the twelve-block network trained
-    on this data wins more decisive pairs than the same training on six blocks. That isolates depth, at this dose and
+  - At comparable move time, on fresh colour-reversed openings under the protocol, the deeper network trained on
+    this data wins more decisive pairs than the same training on six blocks. That isolates depth, at this dose and
     on this data.
-  - It also wins more than deployed Hard, which is the product-relevant comparison.
-  - Under the planning model, a PASS at 400 pairs makes a gain near +100 plausible. The rule itself does not estimate
-    the gain's size.
+  - It also wins more than deployed Hard.
+  - The rule does not estimate the gain's size.
 - **It leaves open:**
-  - **The twixtbot gap.** Whether C12 narrows it needs the later, separately approved benchmark: a new card, fresh
-    openings and a new #52/#195 exception. The spent benchmarks (#232) are not reused.
-  - **Why depth helped:** composition or capacity versus the wider view (C12 confounds them), and whether it would
-    keep helping at 20 blocks, more data or another width.
-  - **Training:** whether more rounds, more data or a different target would compound the gain, or whether C6 would
-    catch up with more data.
-  - **Search:** how C12 compares at equal simulations (not tested; it would hand C12 about 1.9× the compute), and
-    whether a different budget split would do better.
-- **NOT SHOWN does not show** that depth cannot help. It says the gain was not shown at this dose, data and matched
-  time.
-- **BEATS CONTROL ONLY** says depth beat the matched training but the whole update was not shown better than Hard.
-  That would argue for more data or rounds before another match, under a new card.
+  - **The twixtbot gap.** That needs the later benchmark: a separate card, fresh openings and a new #52/#195
+    exception; the spent benchmarks (#232) are not reused.
+  - **Why depth helped:** composition or capacity versus the wider view.
+  - **What would follow:** whether more data or rounds compound the gain, or let C6 catch up.
+  - **Equal-simulation strength**, which is not tested.
+- **NOT SHOWN** does not show that depth cannot help.
+- **BEATS CONTROL ONLY** argues for more data before another match, under a new card.
+- **A Stage T or L stop** is a cost or learnability finding, not a strength result.
 
 ## 12. Prediction on record (before any build; low confidence)
 
 | Quantity | Prediction |
 |---|---|
-| F2 holds | ~85% |
-| C12's validation KL below C6's | ~65% (by ≥ 3%: ~35%) |
-| B | ~110 simulations (104–118) |
-| M1 PASS | ~12% |
+| Stage T chooses | d = 9 ~75%, d = 12 ~15%, STOP_TOO_SLOW ~10% |
+| Measured T6 | 1.0–1.6 s per move |
+| Stage L: L1 holds | ~95% |
+| Stage L: L2 holds | ~85% |
+| Stage L: L3 holds | ~40% |
+| Stage L: all of L0–L3 | ~35% |
+| M1 PASS, given the full design runs | ~15% |
 | M2 PASS, given M1 PASS | ~70% |
-| **DEEPER_BETTER** | **~8%** |
-| Mean pair score in M1 | 0.48–0.52 |
+| **DEEPER_BETTER from here** (including the early stops) | **~4%** |
 
 ## 13. Steps; each needs the user's approval
 
-1. Review of this card. Then the permissions of §2: the #53/#87 exceptions, the H-TB reuse, the exclusions
-   clarification and the generation on the deployed MLX state.
-2. **Model-free build:**
-   - generation, labelling and fit modules that import H-OP and H-MX code read-only;
-   - C12 construction with F0 tested on fixtures;
-   - the timing and match drivers, with root halving tested at every ladder budget;
-   - the analyser, the gates (all closed), the wrappers and the tests, all with fake evaluators.
-3. Generation smoke (40 games, timing and yield).
-4. Generation run (ceiling 40 h).
-5. Labelling run.
-6. Fit stage: C6, then C12, in separate processes; F0–F2; ceiling 16 h.
-7. Export and parity.
-8. Timing calibration, which sets B or STOP_TOO_SLOW.
-9. Match smoke.
-10. M1.
-11. M2, only on M1 PASS.
-12. Analysis, and the ledger entries for each judged stage.
+1. Review of this card.
+2. Model-free build of Stage T:
+   - the timing-graph builder and exporter calls;
+   - the G6 parity check;
+   - the Node timing driver over `protocolMove`, with root halving fake-tested at every ladder budget;
+   - the heuristic board generator wrapper, the gate (closed), the wrapper and the tests.
+3. Stage T run.
+4. With the #53/#87 exceptions and H-TB reuse: model-free build of Stage L (pilot fit, ablation, bootstrap analyser,
+   gate, wrapper, tests with fakes), then the Stage L run.
+5. Only if §7.4 holds: a repriced proposal of the full design, its permissions, its build, then each stage in §8.
 
 The standing rules apply to every run:
 - a clean launch tree with `node_modules` APFS-cloned for Node stages;
@@ -367,13 +400,17 @@ The standing rules apply to every run:
 ## 14. Constraints preserved; what this card does not authorize
 
 - **Closed lines stay closed:**
-  - the same-position study (#275), the move-substitution line (#276, #277), the context probe (#265) and the
-    policy-head capacity proposal (#66);
+  - the same-position study (#275), move substitution (#276, #277), the context probe (#265) and policy-head
+    capacity (#66);
   - the spent benchmarks (#195, #232), H-OP (#209) and H-MX (#219).
   
-  No evidence of theirs is re-analysed. Recorded paces and H-MX's planning model are used only as cited.
-- **Untouched:** the deployed Hard and its files (`5dafde11…`, `627c8d774df838a8`), `HARD_MODEL_ID`, `server/`, and
-  the H-OP, H-TB and H-MX files.
-- **Not authorized:** any build, load, generation, labelling, training, export or game; any change to the arms, the
-  data, the dose, the screens, the ladder, B's rule, the openings, the pair count, the rule or the caps after a
-  result; any top-up; an equal-simulation rematch to rescue a NOT SHOWN; any deployment or push.
+  None of their evidence is re-analysed. Recorded paces and H-MX's planning model are used only as cited.
+- **Untouched:** the deployed Hard and its files, `HARD_MODEL_ID`, `server/`, and the H-OP, H-TB and H-MX files.
+- **Not authorized:**
+  - any build, model load, training, export, timing run or game;
+  - changing the ladder, the 120 floor, the depth rule, L0–L3, the pilot rows or dose, the arms, the data, the
+    14,998 updates, the screens, the openings, the 400 pairs, the M1-then-M2 order, the sign rule, the +100 target or
+    the caps after a result;
+  - any top-up;
+  - an equal-simulation rematch or a third depth to rescue a stop;
+  - any deployment or push.

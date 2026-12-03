@@ -1,0 +1,18 @@
+Correction: revision 0's 0.69 s is per ply pooled over Hard and teacher plies (same-position smoke), not
+Hard's move time. Planning baseline now 1.346 s per Hard move at 200 simulations (entry 65; unmeasured for
+deployed Hard on the shipped path).
+
+depth | MAC ratio | params | move at 200 sims (f band) | time-matched B (f band) | admissible at B >= 120
+   9  | 1.490     | 2.72 M | 1.81/1.91/1.97 s | 148/141/136 | yes
+  12  | 1.981     | 3.61 M | 2.28/2.47/2.60 s | 118/109/104 | no
+  (f = network share of move time, 0.71 / 0.85 / 0.95; unmeasured on the Node path)
+
+Stage T (timing): 64 boards x 2 reps; H at 200, 9- and 12-block graphs over the ladder 200..80 (plus identity-graph check): 1.37 h + setup 0.25 h = 1.62 h; ceiling 4 h
+
+Stage L with d = 9: C6 26 min + C9 38 min (1.15 s/update scaled) + scoring 6 min + setup ~6 min = 1.28 h; ceiling 4 h
+Stage L with d = 12: C6 26 min + C12 50 min (1.51 s/update scaled) + scoring 7 min + setup ~6 min = 1.50 h; ceiling 4 h
+
+full design, d = 9: fits 8.0 h; through M1 40.3-44.3 h; with M2 48.5-52.8 h
+full design, d = 12: fits 9.5 h; through M1 41.8-46.0 h; with M2 50.0-54.5 h
+
+Product inference at the chosen B: about deployed Hard's move time by construction; at 200 simulations the 9-block graph is ~1.35-1.47x and the 12-block ~1.70-1.93x slower per move (planning).

@@ -1,0 +1,19 @@
+planning model mu 727.0 s 585.1; q(+70) 0.691 q(+100) 0.760 q(+130) 0.817
+n = 400 pairs per match; decisive rate d in (0.08, 0.114, 0.16)
+
+Per-match power (each match on its own):
+  +0    d 0.080: 0.036  d 0.114: 0.037  d 0.160: 0.039
+  +50   d 0.080: 0.417  d 0.114: 0.548  d 0.160: 0.689
+  +70   d 0.080: 0.653  d 0.114: 0.801  d 0.160: 0.912
+  +100  d 0.080: 0.893  d 0.114: 0.969  d 0.160: 0.995
+  +130  d 0.080: 0.977  d 0.114: 0.997  d 0.160: 1.000
+
+Joint 'beats both' (M1 and M2 pass): Frechet bounds [max(0, p1+p2-1), min(p1, p2)], no dependence assumed:
+  M1 +100 M2 +100  d 0.080: [0.785, 0.893]  d 0.114: [0.937, 0.969]  d 0.160: [0.990, 0.995]
+  M1 +100 M2 +70   d 0.080: [0.546, 0.653]  d 0.114: [0.770, 0.801]  d 0.160: [0.907, 0.912]
+  M1 +100 M2 +50   d 0.080: [0.309, 0.417]  d 0.114: [0.517, 0.548]  d 0.160: [0.684, 0.689]
+  M1 +130 M2 +100  d 0.080: [0.870, 0.893]  d 0.114: [0.966, 0.969]  d 0.160: [0.995, 0.995]
+  M1 +70  M2 +70   d 0.080: [0.306, 0.653]  d 0.114: [0.602, 0.801]  d 0.160: [0.824, 0.912]
+
+Same d assumed in both matches; d at the time-matched budget is unmeasured.
+False 'beats both' <= 0.05 (each match's exact test <= 0.05; intersection-union), any dependence.
