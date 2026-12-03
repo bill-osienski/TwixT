@@ -382,6 +382,7 @@ knob) is not a new hypothesis.
 > **Correction (2026-12-02) to the move-substitution card (§7) and its two ledger notes: the largest ceiling used is 40 h, not 24 h.** The card, the decision note, its banner and #277 compared the design with "24 h, the largest cap this programme has used" / "the 24 h cap of the largest run made". That is false: H-OP's generation ran 22.41 h under a 40 h ceiling (TERM 143,990 s / KILL 144,000 s, entry 67). Corrected: +0.03 at 1,600 pairs needs 51-90 h serial, 1.3-2.3× the 40 h ceiling (77-135 h with the 1.5× margin, 1.9-3.4×); the first-disagreement variant's 35-56 h point range starts below 40 h, but with the margin (53-84 h) it exceeds it, so under the launch rule used throughout (1.5 × projection ≤ ceiling) no +0.03 design fits even 40 h. The card's text is not edited; the user's STOP decision stands as recorded. Found while pricing the deeper-network card.
 > **Hard deeper network: card DRAFTED, proposal only; the test can resolve the target, so no stop on cost is recommended (decision note, 2026-12-02).** Card `docs/superpowers/2026-12-02-hard-deeper-network-card.md` (revision 0, `da5ecb21…`). Arms: H = deployed Hard (200 sims); C6 = deployed Hard's MLX state continued; C12 = the same state with six appended blocks initialized to the identity (BN2 γ = β = 0, so outputs equal C6's bitwise; only γ2, β2 get a gradient at update 1, then Adam opens the branch). Fixed for both: one fresh on-policy round from deployed Hard (120,000 / 12,000 teacher-labelled rows) mixed 16 + 16 with the 119,989 H-TB rows H-MX left unused, 14,998 CPU updates, H-MX's loss and Adam, evaluation-mode BN. Screens F0-F2 before export. C12 plays at a time-matched budget B (timing calibration, ladder 200-80; planning ~104-118 sims); M1 C12 vs C6, then M2 C12 vs H only if M1 passes; 400 fresh colour-reversed pairs each; H-MX's sign rule; DEEPER_BETTER iff both PASS (intersection-union, ≤ 0.05). Smallest gain worth pursuing +100 Elo-eq (q 0.760, planning model only): power 0.89-0.995 per match, 0.80-0.99 both. Price: ~33 h to the fit screen, 42-47 h if M1 fails, 51-55 h with both matches (generation 22-25 h under a 40 h ceiling; fits 9.7 h; each match 8.2-8.5 h under 18 h). Prediction: DEEPER_BETTER ~8% (M1 PASS ~12%) — the main risk is halved search at matched time, not cost. Needs new #53/#87 exceptions, H-TB reuse, an exclusions clarification and stage approvals. Nothing built, loaded or played; no gate; deployed Hard running; not pushed. See #278.
 > **Hard deeper network: card REVISED to revision 1 after the user's review; next = Stage T, timing only (decision note, 2026-12-02).** Card revision 1 (`8add16d7…`; revision 0 `da5ecb21…`). Two cheap stages now precede any self-play. **Stage T** (~1.6 h, 4 h ceiling; read-only loads, no training, teacher or games): the 6-block re-export (parity with `627c…` required) and 9- and 12-block graphs with representative nonzero added blocks (copies of trained blocks, γ2/β2 × 0.1; the identity graph timed only as a check) on the same 64 model-free heuristic boards through the shipped `protocolMove`; B_d = largest ladder budget with mean move time ≤ deployed Hard's at 200; **d = 12 if B_12 ≥ 120, else 9 if B_9 ≥ 120, else STOP_TOO_SLOW.** **Stage L** (~1.3 h): paired 2,000-update CPU pilot, C6 vs Cd, on 64,000 of the unused H-TB rows with 8,000 held out; L0 identity, L1 every new block |γ2| ≥ 0.01, L2 ablating the new blocks raises held-out KL (CI lower > 0), L3 Cd's held-out KL ≥ 1% below C6's (CI lower > 0) with value MSE ≤ 1.05×; only T admissible + L0-L3 justify proposing the 40-54 h full design. **Correction:** revision 0's 0.69 s 'Hard move' was the same-position smoke's per-ply time pooled over Hard and teacher plies; planning now 1.346 s (entry 65), measured by Stage T; B is a ratio and match prices are unaffected. Power per match at 400 pairs, +100: 0.89/0.97/0.995; the product joint estimate is withdrawn (shared openings) for Fréchet bounds [0.79, 0.89] / [0.94, 0.97] / [0.99, 0.995]; false claim ≤ 0.05 regardless. Prediction: d = 9 ~75%; L passes ~35%; DEEPER_BETTER from here ~4%. Nothing built, loaded, trained or played; deployed Hard running; not pushed. See #279.
+> **Hard deeper network: Stage T MODEL-FREE BUILD COMPLETE, not run; returned for the Stage T launch decision (Post-closure entry 111, 2026-12-02).** Build `a9d08d51` (gate `HDN_TIMING_AUTHORIZED = False`): `hdn_timing.py` (boards, frozen schedule, deepen, export via the unmodified exporter, G6 signature check, gated run, pure analysis), `tests/hdd/hdn_timing.mjs` (the product's inference objects and `protocolMove`; G6 parity vs `627c…` on all 64 boards; every search checked from the returned root visits, move by move at plies ≥ 20 against halving's own allotment; one seed pair per board across graphs, budgets and repetitions; determinism across repetitions), wrapper (TERM 14,390 / KILL 14,400). Boards `165626f6`, schedule `4a042c52` (warm-up then 2 × 64 × 33 cells, hash-interleaved), both re-derived by the tests. Tests: pytest 24/24, node 13/13, mutation controls 13/13 (the first pass caught 12; the opening-path visit-total test was added). Only G9/G12 set B; opening and halving reported beside the pooled decision. Planned ~1.8 h (1.6 h timed) under 4 h. Before Stage L: the L2 term gives the identity blocks' convolutions a decay gradient from update 1; pilot rows must be split and bootstrapped by source game; the pilot rows were trained on by the warm-start lineage, so Stage L is a learnability screen only. Nothing loaded or run; deployed Hard running; not pushed. See #280.
 
 ## Historical proposal check — programme now closed
 
@@ -2299,6 +2300,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 277. **The Hard move-substitution line is closed at STOP BEFORE A BUILD; no experiment ran (2026-12-02, decision note).** In addition to #233-#276, do **not**: build, smoke, price-by-play or run the card (revision 0, `574d38d9…`) or a renamed, re-scoped or cheaper variant of it (the first-disagreement variant, the +0.05 / 600-pair design, a larger target, fewer pairs, more than one substitution per game, a shorter decision band or a lower cap) as a way round this decision; measure parallel throughput in order to rescue it; read the closure as evidence that a substitution helps, does not help or is too small to matter (the effect is unknown, not zero); treat the card's prediction (+0.01, BETTER ~25%) or its planning power and price figures as findings; reopen the same-position study (#275) or use its descriptives beyond the planning role already recorded (#276); read any benchmark record, outcome or run figure (#232); stop or restart the deployed Hard; or push. Any new attempt at the question needs a new design with a materially different cost and its own approval.
 278. **The Hard deeper-network card is drafted and not approved (2026-12-02, decision note).** In addition to #233-#277, do **not**: build, generate, label, load the deployed MLX state or any network, train, export, time or play under it before the user approves the card, grants the new narrow #53/#87 exceptions, the H-TB reuse and the exclusions clarification, and approves each stage separately; edit, move or re-save `5dafde11…` or the served pair `627c8d774df838a8`, or change `HARD_MODEL_ID` or any `server/` file; train on the GPU; read or score any H-OP or H-TB validation row, or present H-MX's M1-M6 as fresh estimates; rest the card on the context probe's evidence (#265) or reopen the policy-head capacity proposal (#66); change the arms, data, dose (14,998 updates), the identity start, F0-F2, the ladder or B's rule, the openings, the 400 pairs, the M1-then-M2 order, the sign rule, the +100 target or the caps after any result; play M2 after an M1 NON_PASS, top up either match, or rescue a NOT SHOWN with an equal-simulation rematch, another depth, width or dose; read the planning model's Elo figures, the price or the prediction as measurements; read DEEPER_BETTER as closing the twixtbot gap (that needs a separate card and a new #52/#195 exception); read any benchmark record, outcome or run figure (#232); stop or restart the deployed Hard; or push.
 279. **The Hard deeper-network card is revised to revision 1 and not approved (2026-12-02, decision note).** In addition to #233-#278, which still apply except where this item replaces them, do **not**: build, load any model, export, time, train or play under it before the user approves the card and then each stage separately (Stage T first; Stage L only with the #53/#87 exceptions and the H-TB reuse granted; the full design only as a repriced proposal after §7.4 holds); time anything but the card's 64 heuristic boards, graphs, ladder and order, set B from the identity graph, or skip the G6 parity check; change the 120 floor, the depth rule (12, then 9), L0-L3, the pilot rows (64,000 / 8,000), its 2,000 updates or the bootstrap after any timing or pilot result; add a third depth, another width or more pilot updates to rescue a STOP_TOO_SLOW or an L stop; export or play the pilot's networks; buy the generation without §7.4; read any Stage T time or Stage L imitation figure as strength (game results are the only strength criterion); multiply the two matches' powers into a joint figure (they share openings; use the bounds); cite revision 0's 0.69 s Hard move time; read any benchmark record, outcome or run figure (#232); stop or restart the deployed Hard; or push.
+280. **The deeper-network Stage T build is complete and not run (2026-12-02, Post-closure entry 111).** In addition to #233-#279, do **not**: open `HDN_TIMING_AUTHORIZED` or run the wrapper before the user's separate Stage T launch approval (then only by a one-line gate commit in a clean launch tree with `node_modules` APFS-cloned and onnxruntime-node 1.23.2 verified); edit the boards (`165626f6`), the schedule (`4a042c52`), the pins, the ladder, the 120 floor, the depth rule, the warm-up or the interleaving after any timing; let G12id or G6 set a budget, or decide on the opening or halving split instead of the pooled mean; time on other boards or seeds, or with zero-valued added blocks as the deciding graphs; run more than once, retry after a VOID, or read a partial run; write next to or re-save the deployed MLX state `5dafde11…`; play any game; propose Stage L without addressing entry 111's three points (L2 on the identity blocks, source-game grouping, the lineage's prior exposure); read Stage T's times as strength; edit `tests/test_gate_inventory.py`'s pre-existing failures inside this line; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -17713,3 +17715,144 @@ Stop before computing Q1 or Q2.
   - **Never:** a product change, deployment or push.
 - **Status:** returned for review; the next stage proposed is Stage T. Nothing built, generated, labelled, loaded,
   trained, exported, timed or played; no gate exists; the deployed Hard is running; not pushed. See #279.
+
+#### Post-closure entry 111 — the deeper-network card's Stage T: model-free build of the timing graphs, parity check, driver, wrapper and fake-inference tests; returned for the Stage T launch decision (2026-12-02)
+
+- **Test:** none run. This is the model-free build of Stage T (card revision 1, `8add16d7…`, §6) that the user
+  approved on 2026-12-02. Every gate stays closed.
+- **Hypothesis (build):** the timing stage can be built so that, when run, it times the six-block and deeper graphs
+  through the shipped search path on the same boards and seeds, proves from the returned root visits that every search
+  did exactly its budget, and decides the depth only from the nonzero deeper graphs, with nothing loaded during the
+  build.
+- **Why it was plausible:** `protocolMove` already takes `policy.nSims` and returns the root visits and halving's
+  rounds. `RootSequentialHalvingMCTS`'s allotment is a closed-form function of the budget and the rounds
+  (`server/root_halving.js`), and every root-override simulation adds exactly one visit to its forced child.
+  `export_onnx` already takes `--blocks`.
+- **Prediction on record:** none stated in advance for the build. Card §12's predictions for Stage T's outcome stand
+  unchanged.
+- **What ran:** build commit `a9d08d51` on `hard-defence-diagnostic`, then this record. Model-free throughout: no real
+  weights, no ONNX session, no gate opened, no game.
+
+  | File | sha256 |
+  |---|---|
+  | `scripts/GPU/alphazero/hdn_timing.py` | `01256f1d…` |
+  | `scripts/GPU/alphazero/hdn_timing_authorization.py` (`HDN_TIMING_AUTHORIZED = False`) | `0c0ac0b8…` |
+  | `tests/hdd/hdn_timing.mjs` | `56caca4a…` |
+  | `tests/hdd/test_hdn_timing.mjs` | `383ccb79…` |
+  | `tests/test_hdn_timing.py` | `12dcaae7…` |
+  | `docs/superpowers/evidence/hard-deeper-timing-run/01_wrapper.sh` | `60bdffa5…` |
+  | `docs/superpowers/evidence/hard-deeper-timing-build/boards.json` | `165626f6…` |
+  | `…/schedule.json` | `4a042c52…` |
+  | `…/pins.json` | `685e01b5…` |
+  | `…/mutants.py` | `048c0cc5…` |
+  | `…/build_tests.txt` | `6778c93f…` |
+  | `…/build_tests_attempt1.txt` | `d49db8e1…` |
+
+- **What the build does when run** (one run behind its gate; refusals write nothing):
+  - **Bindings:** the gate (read as text), card revision 1, the pinned boards and schedule (each must re-derive
+    exactly), no earlier evidence or cache, and the deployed MLX file `5dafde11…`. That file is reloaded at state
+    digest `adba50fb…` on the CPU, read-only.
+  - **Timing graphs:**
+    - G9 and G12 are the deployed blocks plus added block k, a copy of original block (k − 6) mod 6 (every tensor),
+      with BN2 γ and β × 0.1.
+    - G12id is G12 with the added blocks' BN2 γ = β = 0.
+    - Each is saved create-only under `~/twixt-cache/hard-deeper/timing/` and exported with the unmodified exporter
+      CLI (H-OP's and H-MX's invocation plus `--blocks`). G6 is the deployed MLX file itself, exported the same way.
+  - **Structure:** G6's graph signature must equal `627c…`'s. Every graph keeps `627c…`'s inputs and outputs.
+    Convolution counts are recorded.
+  - **Node driver**, one process, through the product's `AlphaZeroInference` (default session options),
+    `MirrorAveragingInference` and the shipped `protocolMove`:
+    - **G6 parity:** G6 against the deployed pair on all 64 boards, both orientations, raw logits and value, at
+      `compare.mjs`'s S2 tolerances (max logit 1e-4, mean 1e-5, max value 1e-4). Otherwise VOID, before any timing.
+    - **Warm-up:** each graph, in fixed order, on each of 4 warm-up boards: one 200-simulation search and 20
+      evaluations. Recorded, never analysed.
+    - **Timed schedule:** 2 repetitions. Each repetition takes the 64 boards in its own hash order. On each board,
+      33 cells (5 latency cells of 50 shipped evaluations, and 28 search cells) run in a hash order of (repetition,
+      board):
+      - H at 200;
+      - G6 at 200 (descriptive);
+      - G9 and G12 at all 12 ladder budgets;
+      - G12id at 200 and 120 (descriptive).
+
+      **Every cell on a board uses that board's one seed pair,** whatever the graph, budget or repetition.
+    - **Search checks (VOID on failure):**
+      - the returned `nSimulations` equals the budget;
+      - the root visits sum to the budget;
+      - at plies ≥ 20, the root visits equal halving's own allotment move by move (the shape of each round is
+        checked too);
+      - at plies < 20, no rounds are returned;
+      - each search cell's root visits are identical in both repetitions.
+    - **Evaluation counts:** recorded per search.
+  - **Analysis (pure):**
+    - Each cell's per-board time is the mean (median) of its two repetitions.
+    - T6 is the mean of H at 200.
+    - B_d is the largest ladder budget whose pooled mean is ≤ T6, for G9 and G12 **only**.
+    - The depth is 12 if B_12 ≥ 120, else 9 if B_9 ≥ 120, else STOP_TOO_SLOW.
+    - Opening (plies < 20) and halving (plies ≥ 20) means and per-phase budgets are reported beside the pooled
+      decision as descriptive.
+    - G12id over G12 at 200 and 120 is reported as the identity check.
+  - **Wrapper:** TERM 14,390 s / KILL 14,400 s (the card's 4 h ceiling). It also checks:
+    - the gate-open commit is one line, the tree is clean, and the build and test record are committed;
+    - `pytest exit 0` and `node exit 0` appear in `build_tests.txt`;
+    - the deployed ONNX and MLX pins hold, and no earlier timing cache exists;
+    - `node_modules` is real and resolves onnxruntime-node 1.23.2 in the tree, and the ORT shutdown test passes;
+    - Unreal is closed, the idle gate passes, and BOINC is absent;
+    - the product's processes are recorded before and after;
+    - `MLX_ENABLE_TF32=0` is set.
+- **Result: BUILT; nothing run.**
+  - **Boards:** 64 from fresh heuristic games (namespace `hard-deeper/20261202/timing`); none skipped. Boards 0-31 are
+    at plies 4-19 and boards 32-63 at plies 20-80. Every board replays legally and is not terminal.
+  - **Tests** (`build_tests.txt`, at `a9d08d51`):
+    - **pytest 24/24.** Boards and schedule re-derive and follow the rule. Identity deepening reproduces the encoder
+      bitwise, and nonzero deepening copies blocks, scales only BN2 and changes outputs (tiny random MLX networks).
+      Analysis covers depth 12, depth 9, STOP_TOO_SLOW, a cheap identity graph that cannot decide, the phase split,
+      and a missing repetition (VOID). `run()` was tested with the gate **open** in a temporary tree with fakes:
+      exports in order with `--blocks` and `MLX_ENABLE_TF32=0`, saved timing weights equal to the deepened state,
+      VOID with a record at export, structure and timing, and refusals that write nothing. The wrapper refuses
+      outside a launch tree.
+    - **node 13/13.** Root halving does exactly its schedule at every ladder budget on halving boards (fake
+      inference), and the opening path does its budget at every ladder budget. The allotment was checked on a
+      hand-worked case. Budget, total and per-move tampering are caught. A full fake run follows the frozen order with
+      one seed pair per board. G6 parity, determinism and one-shot output are VOID or refused as designed.
+    - **Mutation controls 13/13 caught**, each with the file restored and its hash re-checked. The first pass caught
+      12. The survivor (the visit-total check disabled) was masked on halving boards by the per-move check, so I added
+      a direct opening-path test, and the second pass caught 13.
+  - **Errors of mine during the build, fixed before the build commit:**
+    - My hand-worked halving expectation used one per-candidate share for every round (29); halving's share uses each
+      round's size (22). The test was wrong, not the function, which had matched real halving at every budget.
+    - `deepen` did not check that its input held exactly n_from blocks. A test caught it, and the code now refuses.
+    - `build_tests_attempt1.txt` (kept) ran under zsh, where `PIPESTATUS` is unset, so its pytest and inventory exit
+      codes printed empty; the wrapper would have refused it. It was re-recorded under bash with the same outcomes.
+  - **Gate inventory:** `hdn_timing_authorization.py` is added to `EXPECTED_GATES`, with the count words extended to
+    seventy-five. `tests/test_gate_inventory.py` still fails its two inventory tests exactly as before this build,
+    because three earlier doors (`hcs_`, `hpc_pilot_` and `hsp_authorization.py`) were never added. Those are not
+    fixed here.
+  - **Planned run cost:** about 45 s per board per repetition, or 1.6 h timed, plus exports, parity, warm-up and
+    re-derivation: **about 1.8 h** under the 4 h ceiling (1.5× = 2.7 h). This rests on the 1.346 s planning baseline.
+    The card's 1.6 h left out G6's descriptive timing and G12id.
+- **Did it match the prediction?** No prediction was stated for the build.
+- **Before Stage L is proposed (the user's notes, accepted; recorded here, not yet designed):**
+  1. **The L2 term reaches the identity blocks at once.** The recipe's loss adds 1e-4 × Σ p² over every trainable
+     parameter (`htb_onpolicy.py:1113`). At the identity start the **data** gradient inside a new block is exactly
+     zero, but the L2 gradient 2e-4·p is not: it acts on conv1 and conv2 (weights and biases) and BN1's γ1 = 1. The
+     card's §5 "only γ2 and β2 get a gradient" is true of the data loss only. Under Adam a pure decay gradient is
+     rescaled to a step of about lr (1e-4) toward zero per update. With conv weights near ±0.03 at initialization,
+     decay could erase them over a few hundred updates, the same timescale on which γ2 opens the branch. The Stage L
+     proposal must fix in advance how this is handled (for example, record weight norms and gate on them, or state an
+     L2 treatment for the new parameters), and must not discover it in the result.
+  2. **Rows from one source game.** H-TB rows come from 15,590 games (about 15 per game). A row-level hash split puts
+     rows of one game on both sides of the pilot split, and a row bootstrap treats correlated rows as independent.
+     Stage L must split by source game and bootstrap by game.
+  3. **The pilot rows' history.** H-MX did not use them, but the first H-TB fit trained on all 240,000 H-TB rows, and
+     both arms start from its descendant. The pilot's "held-out" rows are not unseen by the starting state, so
+     Stage L is a **learnability screen** (do the added blocks learn and contribute under identical updates), not a
+     measure of generalization. L3's wording and its role in §7.4 must say so.
+- **Conclusion / status:** Stage T is built and tested model-free, and returned for the **Stage T launch decision**.
+  The launch would use:
+  - a clean launch tree from this entry's closing commit;
+  - `node_modules` APFS-cloned, with onnxruntime-node 1.23.2 verified from the tree;
+  - a one-line `HDN_TIMING_AUTHORIZED` commit;
+  - the wrapper, once, under its 4 h ceiling.
+
+  Stage L, the full data run, model loads, training, games and push stay held. The deployed Hard is running; not
+  pushed. See #280.

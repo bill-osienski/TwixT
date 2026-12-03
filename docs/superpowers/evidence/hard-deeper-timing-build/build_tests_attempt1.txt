@@ -1,0 +1,55 @@
+Stage T model-free build tests (deeper-network card revision 1, sha256 8add16d7...). No model, no ONNX session, no gate opened.
+checked at a9d08d51de4e2642ed293ef49b0194b63fc2c384; python 3.14.10; node v24.22.0; 2026-12-03T04:14:14Z
+gate: HDN_TIMING_AUTHORIZED = False
+
+== pytest tests/test_hdn_timing.py
+
+tests/test_hdn_timing.py ........................                        [100%]
+
+============================= 24 passed in 13.47s ==============================
+pytest exit 
+
+== node --test tests/hdd/test_hdn_timing.mjs
+✔ the gate is closed in the committed tree, and a closed gate refuses before anything is written (0.881125ms)
+✔ the driver pins the card revision and the committed build files (0.41525ms)
+✔ root halving does exactly its schedule at every ladder budget (fake inference), read from the root visits (1383.303875ms)
+✔ the opening path (plies < 20) searches exactly the budget and returns no rounds, at every ladder budget (499.293166ms)
+✔ expectedHalvingVisits follows root_halving.js on a hand-worked case, and rejects malformed rounds (0.198917ms)
+✔ checkSearch rejects a budget mismatch, a visit total that is not the budget, and visits off the halving schedule (50.33ms)
+✔ a full fake run COMPLETES: the frozen order, one seed pair per board for every graph and budget, checks on every search (3746.706416ms)
+✔ a G6 that differs from the deployed pair is VOID at parity, before any timing (7.543708ms)
+✔ a search that differs between repetitions is VOID (determinism) (3843.022125ms)
+✔ a search that does not do its budget is VOID (tampered visits, and a wrong nSimulations) (1164.809542ms)
+✔ the output directory is one-shot (0.5935ms)
+✔ the committed schedule: every board, every cell, in both repetitions; warm-up first; G12id at 200 and 120 only (3.257417ms)
+✔ on the opening path (plies < 20) a root-visit total that is not the budget is VOID (37.937334ms)
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+node exit 0
+
+== pytest tests/test_gate_inventory.py (context: two failures predate this build)
+E       only in source   : {('hpc_pilot_authorization.py', 'HPC_PILOT_AUTHORIZED'), ('hcs_authorization.py', 'HCS_SCORE_AUTHORIZED'), ('hsp_authorization.py', 'HSP_ADJUDICATE_AUTHORIZED')}
+E       only in inventory: set()
+FAILED tests/test_gate_inventory.py::test_THE_GATE_INVENTORY_IS_EXACTLY_WHAT_THE_SOURCE_CONTAINS
+FAILED tests/test_gate_inventory.py::test_THE_COUNT_IS_DERIVED_AND_ANY_REPORT_SAYING_OTHERWISE_IS_WRONG
+========================= 2 failed, 6 passed in 50.90s =========================
+inventory exit  (expected nonzero: only the HCS, HPC and HSP doors are missing from EXPECTED_GATES; hdn_timing_authorization.py is listed)
+
+== mutation controls (docs/superpowers/evidence/hard-deeper-timing-build/mutants.py)
+CAUGHT   visit total unchecked
+CAUGHT   halving schedule unchecked
+CAUGHT   determinism unchecked
+CAUGHT   board seeds not used
+CAUGHT   parity always ok
+CAUGHT   budget not passed
+CAUGHT   schedule order ignored
+CAUGHT   floor lowered
+CAUGHT   identity block not zeroed
+CAUGHT   B = smallest qualifying budget
+CAUGHT   G6 signature unchecked
+CAUGHT   copies from block 0 only
+CAUGHT   identity graph decides
+13/13 caught
+mutants exit 0
+gate after: HDN_TIMING_AUTHORIZED = False; tree: 0 changed files
