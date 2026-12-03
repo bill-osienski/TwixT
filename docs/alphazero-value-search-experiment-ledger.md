@@ -376,6 +376,7 @@ knob) is not a new hypothesis.
 > **Same-position divergence study: GENERATION RUN ONCE under card revision 2 — COMPLETED and FROZEN, 480 of 480, no shortfall (Post-closure entry 107, 2026-12-01).** Launch tree `TwixT_Game-hsp-generate`, gate-open `26cdda57` on pin commit `437c9f51` (smoke record `da445dd8` = PREV_PIN; schedule and repricing REPRODUCED with Python 3.14.10 before launch); only HSP_GENERATE_AUTHORIZED opened, restored after; TERM 28,790 / KILL 28,800 s. Outcome COMPLETED, exits 0/0, no survivors, wall 8,114 s (2.25 h; start-up 1.6 s) against P_gen 16,489 s. Positions 160 at plies 6-19 (40 per colour x engine-to-move subcell) and 320 at plies 20-39 (80 per subcell), each stopped at its scheduled ply; 606 attempts, 126 TERMINAL (bookkeeping, not outcomes), 0 DUPLICATE; schedule exclusions 8,397 positions, 0 skips. Freeze: positions.json `f492c1f9`, freeze record.json `72a63e37`, generation record.json `90e49ef8`; 22 code files match the branch. Wall below the predicted 2.6-3.5 h; COMPLETED as predicted (~90%). Nothing measured or adjudicated; gates closed; deployed Hard 16291/16299 running; not pushed. See #272.
 > **Same-position divergence study: MEASUREMENT RUN ONCE under card revision 2 — COMPLETED, 480 of 480, 0 drops, 40 of 40 integrity checks passed (Post-closure entry 108, 2026-12-01).** Pin `3b5ccf05` (freeze record `72a63e37` = PREV_PIN; generation clean, positions `f492c1f9`, 22 of 22 code hashes verified with Python 3.14.10 before launch); launch tree `TwixT_Game-hsp-measure`, gate-open `3eec8df9`, only HSP_MEASURE_AUTHORIZED, restored after; TERM 3,590 / KILL 3,600 s. Lockstep first, no network: 490 units ok, 0 dropped. Teacher 480/480, Hard 480/480 (480 M1, 640 halving, 320 PUCT rows). I1 10/10, I2 10/10, I3 Hard 10/10, teacher 10/10. Wall 1,351 s (pricing 1,447 s). Study disagreement count for repricing adjudication: T ≠ S on 122 of 320 positions at plies 20-39 (244 moves); run_adjudicate's projection 137.6 s, 1.5× 206 s ≤ 14,400 s, within the 640-move worst case. No teacher value recorded; Hard's M1 value outputs (frozen M1 code) disclosed, unread. Not adjudicated or analysed; gates closed; deployed Hard running; not pushed. See #273.
 > **Same-position divergence study: ADJUDICATION RUN ONCE under card revision 2 — COMPLETED, 244 of 244 moves, 0 unknown, 0 disputed (Post-closure entry 109, 2026-12-02).** Pin `78ad86f9` (measure record `397ca122` = PREV_PIN; measurement completion clean, 9 of 9 evidence hashes verified with Python 3.14.10); launch tree `TwixT_Game-hsp-adjudicate`, gate-open `e1148493`, only HSP_ADJUDICATE_AUTHORIZED, restored after; existing limits (900 s per move, node cap 200,000, F12, 8 workers); both networks unloaded. Wiring 24 of 24. Both rules-only checkers gave all 244 moves (T and S of the 122 disagreements, plies 20-39) a status and agree on every one: unknown 0 (CAPPED / UNVERIFIED / DISPUTED 0), disputed 0 moves and 0 distinct positions, so not VOID under either count. Wall 149 s (projection 137.6 s) after a 1,475 s idle-gate wait. Unknowns matched the 0-3 prediction. Hard's M1 value fields untouched in the measurement evidence. Q1 and Q2 not computed; deployed Hard running; not pushed. See #274.
+> **Same-position divergence study: frozen Q1/Q2 ANALYSIS RUN ONCE under card revision 2 — Q1 LOW_Q_LED, opening NOT_READOUT_LED, Q2 NO_TACTICAL_ROUTE (plies 20-39); no follow-up card; study CLOSED (Post-closure entry 110, 2026-12-02).** Verified first (Python 3.14.10, `verify_check.txt` `3225140c`): 10 committed inputs unchanged since their evidence commits (generation `72a63e37` / `f492c1f9` / `90e49ef8`, measure `397ca122` / `f666bd1f` / `b9ea8eaf` / `b72cb8df`, adjudicate `ec3fb1aa` / `381d9b8d` / `e4498eb1`), 22 of 22 code hashes, gates closed. `hsp_run analyse` exit 0, 1 s, built-in repeat byte-equal; `analysis.json` `b2eea9c3` (evidence commit `3928c241`). Q1: a_P 0.613, a_S 0.619 (Red 0.656, Black 0.581); fate of T over n_d 122: CUT 18, PRIOR_TERM 16, LOW_Q 88 (CP95 lower 0.633) → LOW_Q_LED, 72 of 88 dropped at 21 or 49 visits; opening REMOVABLE share 0.539, bootstrap lower95 0.452 → NOT_READOUT_LED. Q2 (plies 20-39 only): K 0, U 0, N 320, upper95 0.0093 < 0.02 → NO_TACTICAL_ROUTE; reverse 0; BOTH_REFUTED 23; proven wins both 5, one-sided 0. Predictions: LOW_Q_LED, NOT_READOUT_LED and NO_TACTICAL_ROUTE matched predicted outcomes; a_S above its 0.30-0.60 range and the early-visit LOW_Q expectation missed. Card §7: no follow-up card (no root-ranking, tactical or opening-readout card); no tactical guard on these positions. Q1 is divergence from the teacher, Q2 the F12 check at plies 20-39 only; neither establishes the cause of the strength gap. Task log, smoke agreement data and value fields kept out of the readouts. Deployed Hard running; not pushed. See #275.
 
 ## Historical proposal check — programme now closed
 
@@ -2288,6 +2289,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 272. **The same-position study's 480 positions are generated and frozen once under revision 2 (2026-12-01, Post-closure entry 107).** In addition to #233-#271, do **not**: open HSP_MEASURE_AUTHORIZED or HSP_ADJUDICATE_AUTHORIZED, or measure, adjudicate or analyse, before the user's approval of that stage; regenerate, top up, retry, extend or replace any position, or edit positions.json (`f492c1f9`) or either generation record (any new generation needs a new card revision and approval); read the TERMINAL counts by subcell (126 in all) as game outcomes, strength or Hard-teacher evidence, or use them to choose, weight or drop positions (they are the generator's replacement bookkeeping); merge the launch tree's gate-open commit `26cdda57`; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
 273. **The same-position measurement ran once under revision 2 and is complete (2026-12-01, Post-closure entry 108).** In addition to #233-#272, do **not**: open HSP_ADJUDICATE_AUTHORIZED, adjudicate or run the analysis before the user's approval of that stage; compute or report a Q1 or Q2 readout (agreement, fates, readout shares, K) before the analysis approval — the disagreement count (122 of 320) is reported only to reprice adjudication; re-measure, retry or extend the measurement, or edit its evidence (measure `record.json` `397ca122`, `teacher.json` `f666bd1f`, `hard.jsonl` `b9ea8eaf`); read the teacher's value or Hard's M1 `value` field in any readout or analysis; merge the launch tree's gate-open commit `3eec8df9`; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
 274. **The same-position adjudication ran once under revision 2 and is complete, not VOID (2026-12-02, Post-closure entry 109).** In addition to #233-#273, do **not**: run the analysis or compute or report Q1 or Q2 (agreement, fates, readout shares, K, the reverse count, the proven-win table or status counts by kind) before the user's approval; re-adjudicate, retry or extend the adjudication, or change its limits, checkers or wiring controls after seeing its result; edit `adjudication.json` (`381d9b8d`) or the measurement evidence, including Hard's M1 `value` fields, which stay in the original evidence and out of every readout; derive a refutation count from the task log (the number of win-check tasks reveals how many moves were unrefuted); merge the launch tree's gate-open commit `e1148493`; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
+275. **The same-position divergence study is complete and closed with no follow-up (2026-12-02, Post-closure entry 110).** In addition to #233-#274, do **not**: rerun, repeat or extend the analysis, or re-analyse the evidence with other classes, tie rules, thresholds (0.50, 0.02, n_d ≥ 60), interval methods, seeds or subsets after seeing its result; compute the undeclared descriptives (mean-q_T interval, raw ranks, prior mass, P→S switches) and read any of them as a verdict; read LOW_Q as a value-head or policy-head defect, or T as the better move; propose a root-ranking, opening-readout, tactical-check or value card on this study's evidence (card §7 gives none for LOW_Q_LED with NO_TACTICAL_ROUTE and NOT_READOUT_LED); propose a tactical guard on these positions, or extend NO_TACTICAL_ROUTE to plies ≥ 40 or use it against #243; read agreement as strength or any result as the cause of the score gap; use the positions, moves, scores or statuses for training or as a fit's evaluation set; read Hard's M1 `value` fields, the adjudication task log or the smoke's agreement data in any readout; edit the study's evidence (`analysis.json` `b2eea9c3` and every earlier stage file); merge any launch tree's gate-open commit; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -17226,3 +17228,110 @@ Stop before computing Q1 or Q2.
   and Q2 (the analysis stage has no gate and has not been run). Both networks stayed unloaded. The launch tree keeps its
   gate-open commit, not merged. #270, #272 and #273 in force. Deployed Hard running; everything local; not pushed.
   See #274.
+
+#### Post-closure entry 110 — Same-position divergence study: frozen Q1/Q2 ANALYSIS run once under card revision 2 — Q1 LOW_Q_LED, opening NOT_READOUT_LED, Q2 NO_TACTICAL_ROUTE (plies 20-39); §7 gives no follow-up card (2026-12-02)
+
+- **Test:** the user's analysis approval (2026-12-02): the frozen Q1 and Q2 analysis under revision 2, once, with
+  its built-in byte-for-byte repeat; the committed generation, measurement and adjudication records, all input hashes
+  and the 22 frozen code hashes verified first; both Q1 and Q2 required in the output; all gates closed and both
+  networks unloaded; the committed checker statuses used; the task log, the smoke's agreement data and raw value fields
+  kept out of the readouts; the card's §7 follow-up rules applied as written. The user's scope note, recorded here:
+  Q1 measures divergence from the teacher; Q2 covers only the F12 tactical check on plies 20-39; neither establishes
+  the cause of the overall strength gap.
+- **Hypothesis:** card §2: where Hard's choice departs from the teacher's on matchup positions (Q1), and whether Hard's
+  move is refuted within F12 where the teacher's is not often enough to warrant a tactical card (Q2).
+- **Why it was plausible:** card §1 and §8 (the score gap against the teacher, entry 65's 0.118 context; the halving
+  search's prior term and few-visit q at the first rankings).
+- **Prediction on record:** card §8.2 (revision 2; low confidence), carrying revision 1 (§8.1) for Q1: a_P about 0.55
+  (0.40-0.70); a_S about 0.45 (0.30-0.60), lower at Black to move by about 0.05; fate CUT about 0.10, PRIOR_TERM
+  about 0.30, LOW_Q about 0.60, most at 3 or 9 visits; LOW_Q_LED ~50%, MIXED ~40%, PRIOR_TERM_LED ~8%, CUT_LED ~2%;
+  mean q_T about 0.30; LEADER share of the opening's expected disagreement about 0.35, READOUT_LED ~25%. Q2: K about 1
+  (0-4) of 320; reverse about 1; unknowns 0-3; NO_TACTICAL_ROUTE ~45%, UNRESOLVED ~50%, TACTICAL_ROUTE ~5%.
+- **What ran** (branch `hard-defence-diagnostic`, HEAD `fad7a9ff`, worktree `/Users/bill/projects/TwixT_Game-hdef`;
+  model-free; the analysis stage has no gate; no launch tree):
+  - `docs/superpowers/evidence/hard-same-position-analysis-run/verify_check.txt` (`3225140c`; script
+    `verify_analyse.py` `7c2bb495`), Python 3.14.10: card `883da3ce`; the four HSP gates closed; the analysis
+    directory absent; 10 inputs hashed, each committed, equal to HEAD and unchanged since its evidence commit —
+    generation `record.json` `72a63e37`, `positions.json` `f492c1f9`, `generation/record.json` `90e49ef8`
+    (`ee424fa4`); measure `record.json` `397ca122`, `teacher.json` `f666bd1f`, `hard/hard.jsonl` `b9ea8eaf`,
+    `hard/record.json` `b72cb8df` (`89207c3f`); adjudicate `record.json` `ec3fb1aa`, `adjudication.json` `381d9b8d`,
+    `-run/outer.json` `e4498eb1` (`e900c648`); generation FROZEN 480 (inner COMPLETED); the three stage wrappers'
+    `outer.json` clean; `hsp_run._frozen` and 22 of 22 code hashes equal to the freeze record; measurement COMPLETED,
+    0 dropped, hard rows and positions hashes bind, I1 10/10, I3 10/10; no teacher value field; adjudication
+    COMPLETED, 244 moves, 0 unknown, 0 disputed, wiring ok; the 244 results are exactly the items re-derived from the
+    committed inputs; every status a card status. RESULT PASS.
+  - **A check of my own failed on its first run** (`verify_check_attempt1.txt`, `2354aa4d`, kept): it expected 480
+    teacher scores, but `teacher.json` holds the 480 study ids plus the 10 I3 prefix entries (the 490 lockstep units of
+    entry 108); the analyser reads study ids only. The check was corrected to that and rerun: PASS. No input changed.
+  - `PYTHONPATH=. .venv/bin/python -B -m scripts.GPU.alphazero.hsp_run analyse`: exit 0, wall 1 s, stdout
+    `{"status": "COMPLETED"}`, stderr empty (`run.txt` `1418f476`). The driver ran the frozen analyser twice and
+    compared the outputs byte for byte (equal; the repeat file is removed only after the comparison; a difference is
+    VOID). `analysis.json` `b2eea9c3`, Q2 present.
+  - `readout_tables.txt` (`b10888ee`; script `tables.py` `58c8f4c4`): a descriptive tabulation of `analysis.json`'s
+    rows only (visits at the drop for every class, the role split, the Q2 status table by colour, verdict × fate). It
+    reads no other input and decides nothing.
+  - Kept out of every readout: the adjudication task log (`adjudication.json`'s `tasks` is not read by the analyser),
+    the smoke's agreement data (no smoke file is an input), the teacher's value (never recorded) and Hard's M1 `value`
+    fields (the analyser reads `legal` and `shipped` only; no `value`, `original` or `mirror` key in the output).
+    Deployed Hard 16291/16299 before and after; gates closed after; both networks unloaded.
+- **Result — Q1** (480 positions; 160 at plies 6-19, 320 at plies 20-39; one per game; Wilson 95%):
+
+  | Cell | n | a_P | a_S (ply ≥ 20) | mean q_T (ply < 20) |
+  |---|---|---|---|---|
+  | opening / Red | 80 | 0.588 (0.478-0.689) | — | 0.502 |
+  | opening / Black | 80 | 0.613 (0.503-0.712) | — | 0.167 |
+  | middle / Red | 160 | 0.650 (0.573-0.720) | 0.656 (0.580-0.725) | — |
+  | middle / Black | 160 | 0.588 (0.510-0.661) | 0.581 (0.504-0.655) | — |
+  | pooled | 480 | 0.613 (0.568-0.655) | 0.619 (0.564-0.670), n 320 | 0.334, n 160 |
+
+  - **Fate of T where S ≠ T (plies 20-39), n_d = 122 (≥ 60):** CUT 18 (0.148, CP95 0.090-0.223), PRIOR_TERM 16
+    (0.131, 0.077-0.204), **LOW_Q 88 (0.721, 0.633-0.799)** → **LOW_Q_LED**. By colour: Red CUT 6 / PRIOR_TERM 5 /
+    LOW_Q 44; Black 12 / 11 / 44.
+  - **Visits at the drop:** CUT 18 (never entered; no visits). PRIOR_TERM: 9 visits (ELIM-2) 3, 21 (ELIM-3) 5, 49
+    (FINAL) 8. LOW_Q: 3 (ELIM-1) 3, 9 (ELIM-2) 13, 21 (ELIM-3) 30, 49 (FINAL) 42 — LOW_Q_EARLY 16, **LOW_Q_LATE 72**
+    (descriptive, deciding nothing).
+  - **Opening band (n 160):** expected disagreement Σ(1 − q_T) 106.49: UNVISITED 4.00, MINOR 42.14, LEADER 54.51,
+    CO_LEADER_TIE_T 2.92, CO_LEADER_TIE_OTHER 2.93. REMOVABLE (LEADER + TIE_T) share 0.539, bootstrap lower95 0.452
+    (10,000 resamples, seed 20261130) < 0.50 → **NOT_READOUT_LED**. LEADER alone 0.512 (descriptive; the frozen rule
+    is clarification 1's REMOVABLE).
+  - Seed pair 2 changed S at 0 of 320 positions (descriptive).
+- **Result — Q2** (plies 20-39 only; committed statuses; 122 adjudicated positions):
+  - **K = 0, U = 0, N = 320**; lower95(K/N) 0.000; upper95((K + U)/N) **0.0093 < 0.02** → **NO_TACTICAL_ROUTE**.
+    Disputed positions 0; wiring ok.
+  - **Reverse (TEACHER_REFUTED_HARD_UNREFUTED_F12): 0.** BOTH_REFUTED_F12 23 (Black 20, Red 3). BOTH_UNREFUTED_F12 94.
+  - **Proven wins:** both T and S PROVEN_WIN 5 (Black 1, Red 4); T only 0; S only 0. (The frozen analyser files these
+    5 under its BOTH_UNREFUTED_F12 verdict count, 99 = 94 + 5; the proven-win table reports them separately, as §6.2
+    says.)
+  - Status table T × S: PROVEN_WIN × PROVEN_WIN 5; REFUTED_F12 × REFUTED_F12 23; UNREFUTED_F12 × UNREFUTED_F12 94; no
+    mixed pair. Unknown kinds: CAPPED 0, UNVERIFIED 0, DISPUTED 0. Confirmed positives by fate: 0 / 0 / 0.
+  - Descriptive, deciding nothing: 14 of the 18 CUT disagreements, 3 of 16 PRIOR_TERM and 6 of 88 LOW_Q are
+    BOTH_REFUTED_F12 (positions where both moves lose within F12).
+- **Not produced by the frozen analyser, disclosed** (card §5.1/§5.4 descriptives, deciding nothing; not computed
+  here): the bootstrap interval for mean q_T; raw-logit ranks in both orientations; prior mass on T; P→S switch
+  counts. The q-only comparison and the opening rule follow the build clarifications of entry 103 (equalized priors
+  with the shipped (row, col) tie-break; REMOVABLE = LEADER + CO_LEADER TIE_T), not the card's original wording.
+- **Did it match the prediction:**
+  - Q1 verdict **LOW_Q_LED: matched** the most likely class (~50%). Shares: LOW_Q 0.72 vs 0.60, CUT 0.15 vs 0.10,
+    PRIOR_TERM 0.13 vs 0.30 (lower than predicted). "Most at 3 or 9 visits" **did not match**: 72 of 88 were dropped
+    at 21 or 49 visits.
+  - a_P 0.613 inside 0.40-0.70: matched. **a_S 0.619 above the 0.30-0.60 range: missed** (Hard's search agreed with
+    the teacher more often than predicted). Black lower than Red by 0.075 (predicted ~0.05): direction matched.
+    Mean q_T 0.334 vs ~0.30: close.
+  - Opening **NOT_READOUT_LED: matched** the more likely outcome (READOUT_LED ~25%); the LEADER share 0.51 was above
+    the predicted ~0.35.
+  - Q2 **NO_TACTICAL_ROUTE: matched** a predicted outcome (~45%; UNRESOLVED ~50% was marginally the more likely). K 0
+    inside 0-4; reverse 0 (predicted ~1); unknowns 0 inside 0-3.
+- **Conclusion / status — card §7 applied as written:**
+  - **LOW_Q_LED with NO_TACTICAL_ROUTE → no follow-up card.** LOW_Q is a search observation: T entered Hard's search
+    and its backed-up q ranked below the kept number at the visits it had (mostly 21 or 49). It is not a value-head
+    or policy-head finding and does not say T was the better move; the budget route is closed (#249) and a value-side
+    question needs independent labels this study did not supply.
+  - **NOT_READOUT_LED → no opening-readout card.**
+  - **NO_TACTICAL_ROUTE → no tactical guard is to be proposed on the evidence of these positions.** It describes
+    plies 20-39 only: it says nothing about plies ≥ 40 and neither reopens nor contradicts #243.
+  - **The evidence supports no next experiment under this card.** Q1 measures divergence from the teacher, not
+    strength; Q2 is only the F12 tactical check at plies 20-39; neither establishes the cause of the overall
+    strength gap.
+  - The same-position divergence study is **COMPLETE and CLOSED** with no follow-up. Any further work on the gap
+    needs a new design with its own approval. The launch trees keep their gate-open commits (not merged). #270,
+    #272, #273 and #274 stay in force. Deployed Hard running; everything local; not pushed. See #275.
