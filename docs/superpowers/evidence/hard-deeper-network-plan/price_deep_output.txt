@@ -1,0 +1,28 @@
+network multiply-accumulates per position: 6 blocks 1039 M, 12 blocks 2059 M, ratio 1.981
+parameters (approx.): 6 blocks 1.83 M (deployed file 7,524,333 B ~ 1.88 M float32), 12 blocks 3.61 M (~14.4 MB float32)
+receptive field of the shared features: 6 blocks +/-13 cells (stem + 12 convs), 12 blocks +/-25 (stem + 24 convs)
+
+inference at 200 simulations, per move (f = share of move time spent in the network; unmeasured on
+the Node path; 0.71 is the Python play-path profile of entry 19, 0.95 an upper planning value):
+  f 0.71: 12-block move 1.171 s (1.70x); time-matched budget ~118 simulations
+  f 0.85: 12-block move 1.266 s (1.83x); time-matched budget ~109 simulations
+  f 0.95: 12-block move 1.334 s (1.93x); time-matched budget ~104 simulations
+
+generation (H-OP pace, entry 67): 22.4 h point; x1.13 (entry 67 vs its smoke) 25.3 h; ceiling precedent 40 h (KILL 144,000 s)
+generation smoke 40 games: 9 min; labelling 132,000 rows: 1.15 h
+
+fit pace: C6 0.783 s/update (measured, 6 blocks); C12 1.508 s/update (scaled)
+fits, 14,998 updates each: C6 3.32 h, C12 6.34 h, together 9.66 h; x1.5 14.5 h
+
+export + parity (two networks): ~0.25 h; timing calibration (64 positions x 2 reps, ladder 200..80): 0.42 h
+one match, 300 pairs (600 games): 6.2-6.4 h; x1.5 9.2-9.6 h
+one match, 400 pairs (800 games): 8.2-8.5 h; x1.5 12.3-12.8 h
+one match, 600 pairs (1200 games): 12.3-12.8 h; x1.5 18.5-19.1 h
+match smoke (2 pairs per opponent, 8 games): 5 min
+
+TOTAL machine time at 400 pairs per match:
+  stop after M1 (M1 NON_PASS): 42.3-46.5 h
+  both matches played:         50.6-55.0 h
+  stop at the fit screen:      33.4 h
+
+largest stage, its ceiling precedent: generation ~22-25 h under 40 h (H-OP, entry 67); each match 8.2-8.5 h under 18 h (H-MX, entry 78)

@@ -379,6 +379,8 @@ knob) is not a new hypothesis.
 > **Same-position divergence study: frozen Q1/Q2 ANALYSIS RUN ONCE under card revision 2 — Q1 LOW_Q_LED, opening NOT_READOUT_LED, Q2 NO_TACTICAL_ROUTE (plies 20-39); no follow-up card; study CLOSED (Post-closure entry 110, 2026-12-02).** Verified first (Python 3.14.10, `verify_check.txt` `3225140c`): 10 committed inputs unchanged since their evidence commits (generation `72a63e37` / `f492c1f9` / `90e49ef8`, measure `397ca122` / `f666bd1f` / `b9ea8eaf` / `b72cb8df`, adjudicate `ec3fb1aa` / `381d9b8d` / `e4498eb1`), 22 of 22 code hashes, gates closed. `hsp_run analyse` exit 0, 1 s, built-in repeat byte-equal; `analysis.json` `b2eea9c3` (evidence commit `3928c241`). Q1: a_P 0.613, a_S 0.619 (Red 0.656, Black 0.581); fate of T over n_d 122: CUT 18, PRIOR_TERM 16, LOW_Q 88 (CP95 lower 0.633) → LOW_Q_LED, 72 of 88 dropped at 21 or 49 visits; opening REMOVABLE share 0.539, bootstrap lower95 0.452 → NOT_READOUT_LED. Q2 (plies 20-39 only): K 0, U 0, N 320, upper95 0.0093 < 0.02 → NO_TACTICAL_ROUTE; reverse 0; BOTH_REFUTED 23; proven wins both 5, one-sided 0. Predictions: LOW_Q_LED, NOT_READOUT_LED and NO_TACTICAL_ROUTE matched predicted outcomes; a_S above its 0.30-0.60 range and the early-visit LOW_Q expectation missed. Card §7: no follow-up card (no root-ranking, tactical or opening-readout card); no tactical guard on these positions. Q1 is divergence from the teacher, Q2 the F12 check at plies 20-39 only; neither establishes the cause of the strength gap. Task log, smoke agreement data and value fields kept out of the readouts. Deployed Hard running; not pushed. See #275.
 > **Hard move substitution: card DRAFTED, proposal only; recommendation STOP BEFORE A BUILD (decision note, 2026-12-02).** The same-position study stays closed under #275 (entry 110); nothing of it is reused except two reported descriptives as planning inputs. Card `docs/superpowers/2026-12-02-hard-move-substitution-card.md` (revision 0, `574d38d9…`): on fresh Hard-vs-teacher openings (new namespace; evaluation, training, entry 65, both benchmarks' and the same-position study's openings excluded, re-derived from generators), one pre-drawn Hard-to-move decision ply in 20-39 per source game; S = Hard's choice, T = twixtbot's; T = S is an AGREEMENT (D = 0 by construction, not played, counted); otherwise both continuations are played to the end by the same Hard against the same teacher with seeds shared by ply; D = score(T arm) − score(S arm); colours balanced (n/2 pairs each); primary the benchmark's betting rule (Ville 20 and mean D > 0) → BETTER / NOT SHOWN, WORSE descriptive. Smallest gain worth detecting +0.03 per substitution (about an even share of the ~0.38 gap over ~9-14 disagreements a game). Power (power_sub.py, 4,000 runs per cell): 1,600 pairs → 0.79-1.00 at +0.03. Price (price_sub.py, serial): 115-202 s per pair → **51-90 h of play at +0.03 (77-135 h with the 1.5× margin)**; the first-disagreement variant 35-56 h (53-84 h); +0.05 with 600 pairs 13-34 h. Every one-per-game design at +0.03 is more than twice the 24 h cap of the largest run made, so the card recommends stopping before a build; parallel play is unmeasured. Prediction: true gain ~+0.01; BETTER ~25% if run at 1,600. Nothing built, loaded or played; no gate; deployed Hard running; not pushed. See #276.
 > **Hard move substitution: CLOSED — STOP BEFORE A BUILD accepted on the projected serial cost; no experiment ran; the effect of a single substitution remains UNKNOWN (decision note, 2026-12-02).** The user accepted the card's recommendation (card revision 0 `574d38d9…`, commit `80ff3d7f`): at the smallest gain worth detecting (+0.03 per substitution, 1,600 pairs) the design needs 51-90 h of serial play (77-135 h with the 1.5× margin; the first-disagreement variant 35-56 h, 53-84 h), more than twice the 24 h cap of the largest run made. Nothing was built, loaded, generated or played and no game result was computed; the prediction (+0.01, BETTER ~25%) is untested and no claim either way is made about whether twixtbot's move helps Hard. #275 and #276 stand. Deployed Hard running; not pushed. See #277.
+> **Correction (2026-12-02) to the move-substitution card (§7) and its two ledger notes: the largest ceiling used is 40 h, not 24 h.** The card, the decision note, its banner and #277 compared the design with "24 h, the largest cap this programme has used" / "the 24 h cap of the largest run made". That is false: H-OP's generation ran 22.41 h under a 40 h ceiling (TERM 143,990 s / KILL 144,000 s, entry 67). Corrected: +0.03 at 1,600 pairs needs 51-90 h serial, 1.3-2.3× the 40 h ceiling (77-135 h with the 1.5× margin, 1.9-3.4×); the first-disagreement variant's 35-56 h point range starts below 40 h, but with the margin (53-84 h) it exceeds it, so under the launch rule used throughout (1.5 × projection ≤ ceiling) no +0.03 design fits even 40 h. The card's text is not edited; the user's STOP decision stands as recorded. Found while pricing the deeper-network card.
+> **Hard deeper network: card DRAFTED, proposal only; the test can resolve the target, so no stop on cost is recommended (decision note, 2026-12-02).** Card `docs/superpowers/2026-12-02-hard-deeper-network-card.md` (revision 0, `da5ecb21…`). Arms: H = deployed Hard (200 sims); C6 = deployed Hard's MLX state continued; C12 = the same state with six appended blocks initialized to the identity (BN2 γ = β = 0, so outputs equal C6's bitwise; only γ2, β2 get a gradient at update 1, then Adam opens the branch). Fixed for both: one fresh on-policy round from deployed Hard (120,000 / 12,000 teacher-labelled rows) mixed 16 + 16 with the 119,989 H-TB rows H-MX left unused, 14,998 CPU updates, H-MX's loss and Adam, evaluation-mode BN. Screens F0-F2 before export. C12 plays at a time-matched budget B (timing calibration, ladder 200-80; planning ~104-118 sims); M1 C12 vs C6, then M2 C12 vs H only if M1 passes; 400 fresh colour-reversed pairs each; H-MX's sign rule; DEEPER_BETTER iff both PASS (intersection-union, ≤ 0.05). Smallest gain worth pursuing +100 Elo-eq (q 0.760, planning model only): power 0.89-0.995 per match, 0.80-0.99 both. Price: ~33 h to the fit screen, 42-47 h if M1 fails, 51-55 h with both matches (generation 22-25 h under a 40 h ceiling; fits 9.7 h; each match 8.2-8.5 h under 18 h). Prediction: DEEPER_BETTER ~8% (M1 PASS ~12%) — the main risk is halved search at matched time, not cost. Needs new #53/#87 exceptions, H-TB reuse, an exclusions clarification and stage approvals. Nothing built, loaded or played; no gate; deployed Hard running; not pushed. See #278.
 
 ## Historical proposal check — programme now closed
 
@@ -2294,6 +2296,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 275. **The same-position divergence study is complete and closed with no follow-up (2026-12-02, Post-closure entry 110).** In addition to #233-#274, do **not**: rerun, repeat or extend the analysis, or re-analyse the evidence with other classes, tie rules, thresholds (0.50, 0.02, n_d ≥ 60), interval methods, seeds or subsets after seeing its result; compute the undeclared descriptives (mean-q_T interval, raw ranks, prior mass, P→S switches) and read any of them as a verdict; read LOW_Q as a value-head or policy-head defect, or T as the better move; propose a root-ranking, opening-readout, tactical-check or value card on this study's evidence (card §7 gives none for LOW_Q_LED with NO_TACTICAL_ROUTE and NOT_READOUT_LED); propose a tactical guard on these positions, or extend NO_TACTICAL_ROUTE to plies ≥ 40 or use it against #243; read agreement as strength or any result as the cause of the score gap; use the positions, moves, scores or statuses for training or as a fit's evaluation set; read Hard's M1 `value` fields, the adjudication task log or the smoke's agreement data in any readout; edit the study's evidence (`analysis.json` `b2eea9c3` and every earlier stage file); merge any launch tree's gate-open commit; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
 276. **The Hard move-substitution card is drafted and not approved; it recommends stopping before a build (2026-12-02, decision note).** In addition to #233-#275, do **not**: build, load either engine, play a source game or continuation, or compute any game result under it before the user approves that stage and grants a new narrow #52/#195 exception (the earlier exceptions are spent); treat the same-position study's verdicts (LOW_Q_LED, NOT_READOUT_LED, NO_TACTICAL_ROUTE) or its positions, moves, fates or statuses as this card's basis, or re-analyse them to refine its planning inputs (only a_S 0.619 and the derived disagreements-per-game range enter, as planning figures, and the cost verdict holds without them); change the decision band, the agreement rule, the seed pairing, the colour balance, the +0.03 target, the betting rule or the pair count after any game is played; run more than one substitution per source game or top up pairs after a run; read a single pair as a verdict on its position, BETTER as showing that training, architecture or search would recover the moves, NOT SHOWN as equality, or any result as the cause of the gap; read any benchmark record, outcome or run figure (#232); assume parallel throughput without measuring it; use any position, move or result for training or as a fit's evaluation set; stop or restart the deployed Hard; or push.
 277. **The Hard move-substitution line is closed at STOP BEFORE A BUILD; no experiment ran (2026-12-02, decision note).** In addition to #233-#276, do **not**: build, smoke, price-by-play or run the card (revision 0, `574d38d9…`) or a renamed, re-scoped or cheaper variant of it (the first-disagreement variant, the +0.05 / 600-pair design, a larger target, fewer pairs, more than one substitution per game, a shorter decision band or a lower cap) as a way round this decision; measure parallel throughput in order to rescue it; read the closure as evidence that a substitution helps, does not help or is too small to matter (the effect is unknown, not zero); treat the card's prediction (+0.01, BETTER ~25%) or its planning power and price figures as findings; reopen the same-position study (#275) or use its descriptives beyond the planning role already recorded (#276); read any benchmark record, outcome or run figure (#232); stop or restart the deployed Hard; or push. Any new attempt at the question needs a new design with a materially different cost and its own approval.
+278. **The Hard deeper-network card is drafted and not approved (2026-12-02, decision note).** In addition to #233-#277, do **not**: build, generate, label, load the deployed MLX state or any network, train, export, time or play under it before the user approves the card, grants the new narrow #53/#87 exceptions, the H-TB reuse and the exclusions clarification, and approves each stage separately; edit, move or re-save `5dafde11…` or the served pair `627c8d774df838a8`, or change `HARD_MODEL_ID` or any `server/` file; train on the GPU; read or score any H-OP or H-TB validation row, or present H-MX's M1-M6 as fresh estimates; rest the card on the context probe's evidence (#265) or reopen the policy-head capacity proposal (#66); change the arms, data, dose (14,998 updates), the identity start, F0-F2, the ladder or B's rule, the openings, the 400 pairs, the M1-then-M2 order, the sign rule, the +100 target or the caps after any result; play M2 after an M1 NON_PASS, top up either match, or rescue a NOT SHOWN with an equal-simulation rematch, another depth, width or dose; read the planning model's Elo figures, the price or the prediction as measurements; read DEEPER_BETTER as closing the twixtbot gap (that needs a separate card and a new #52/#195 exception); read any benchmark record, outcome or run figure (#232); stop or restart the deployed Hard; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -17457,3 +17460,159 @@ Stop before computing Q1 or Q2.
   help, or helps too little to matter. Nothing was built, generated, loaded or played; no game result was computed; no
   gate exists. #275 (same-position study closed) and #276 (the card's do-not-repeat terms) stand unchanged; the card and
   planning files stay as committed. The deployed Hard is running; everything is local; not pushed. See #277.
+
+#### Correction — the move-substitution card and its ledger notes compared the cost with a 24 h cap; the largest ceiling used is 40 h (2026-12-02)
+
+- **What was wrong:** the move-substitution card (revision 0, `574d38d9…`, §0 and §7), its decision note, the closure
+  note, both banner lines and #277 say the design exceeds "24 h, the largest cap this programme has used" or "the 24 h
+  cap of the largest run made", "by more than twice".
+- **The record:** H-OP's generation run (Post-closure entry 67) ran 80,669 s (22.41 h) under TERM 143,990 s / KILL
+  144,000 s, a **40 h** ceiling. No ledger ceiling is larger. The 24 h figure is the Hard-vs-teacher benchmark's cap.
+- **Corrected comparison:**
+  - +0.03 at 1,600 pairs: 51-90 h serial is 1.3-2.3× the 40 h ceiling. With the 1.5× margin, 77-135 h is 1.9-3.4×.
+  - The first-disagreement variant: its 35-56 h point range **starts below 40 h**, but with the margin (53-84 h) it
+    exceeds 40 h.
+  - Under the launch rule used throughout (launch only if 1.5 × the projection ≤ the ceiling), no +0.03 design fits
+    even the 40 h ceiling.
+- **What stays as recorded:** the card's text is not edited (revision 0 stands with this correction). The user's
+  decision to close the line at STOP BEFORE A BUILD stands as the user made it; this note changes no verdict and
+  reopens nothing. #276 and #277 stand.
+- **How it was found:** while pricing the deeper-network card, which needs H-OP's 40 h generation precedent.
+
+#### Decision note — Hard deeper network: card drafted for review, proposal only; the test can resolve the target, so no stop on cost is recommended (2026-12-02, the user's request)
+
+- **Request (summarised):** one proposal for a controlled deeper-network challenger, aiming at a material strength gain
+  with a credible path to narrowing the twixtbot gap.
+  - **Arms:** a six-block control continued from deployed Hard, against a twelve-block challenger initialized to
+    reproduce the same starting outputs.
+  - **Held fixed:** training data, targets, update count and search logic.
+  - **Also asked:**
+    - explain how the added blocks learn from that initialization;
+    - price training and inference before asking for a build;
+    - use fresh colour-balanced games at comparable move time as the strength test;
+    - specify what would show that the deeper model beats both the control and deployed Hard (a later, separately
+      approved twixtbot benchmark measures the gap);
+    - set the smallest gain worth pursuing, and recommend stopping if the test cannot resolve it within a realistic
+      budget;
+    - list the permissions needed, and preserve the closed experiments.
+- **Test:** none run (proposal only).
+- **Hypothesis (card §1):** depth, not extra training, limits how much of the teacher's play the student absorbs. With
+  identical data and updates, a twelve-block network learns more of it than the six-block one, and that shows up as
+  strength at equal move time.
+- **Why it was plausible:**
+  - **For:**
+    - The teacher is 20 blocks × 48 filters with 5×5 kernels; ours is 6 × 128 with 3×3. That is about 40 convolutions
+      in the teacher's path against our 13.
+    - Deployed Hard's imitation is still partial: H-MX's one-time screen recorded top-1 0.659 and KL 0.452.
+    - No depth change has been tried in this lineage, and capacity is unresolved (#66).
+  - **Against:**
+    - Better imitation has not always meant strength (#209, #53).
+    - At matched time C12 searches only about 104-118 simulations against 200.
+  - **Not relied on:** the card does not rest on the context probe (#265); the wider ±25 view is a side effect.
+- **Card:** `docs/superpowers/2026-12-02-hard-deeper-network-card.md`, revision 0, sha256
+  `da5ecb21389c98320e00edf13c5e804d2a9ee96aef20f4896770673e1ab25cd8`. Planning files are in
+  `docs/superpowers/evidence/hard-deeper-network-plan/`:
+  - `power_deep.py` `6112db17…`, with output `c522991b…`;
+  - `price_deep.py` `5e267fa2…`, with output `a2e73704…`.
+
+  Both are model-free and reproduce byte for byte.
+- **Design:**
+  - **Arms:**
+    - **H:** deployed Hard `627c8d774df838a8` at 200 simulations.
+    - **C6:** deployed Hard's MLX state (`5dafde11…`, `adba50fb…`) continued.
+    - **C12:** the same state with six blocks appended after the original six.
+  - **C12's start:**
+    - Each new block's BN2 has γ = β = 0, so it outputs exactly 0. Its input is post-ReLU, so ReLU(x + 0) = x, and
+      F0 checks that C12 equals C6 bitwise before update 1.
+    - conv1 and conv2 are seeded from the namespace. The new running statistics are computed once from the first 64
+      training batches, then frozen (evaluation-mode BN, as in H-MX).
+  - **How the new blocks learn:**
+    - At update 1 only γ2 and β2 get a gradient: ∂L/∂β2 = Σ g·1[x > 0] and ∂L/∂γ2 = Σ g·1[x > 0]·ẑ2. Every
+      gradient inside the block is multiplied by γ2 = 0.
+    - Adam's step of about lr (1e-4) moves γ2 off zero at once. The convolutions then receive gradients
+      proportional to γ2, which Adam rescales, so the branch opens within hundreds of updates.
+    - |γ2| and |β2| are logged every 25 updates, and F1 requires every new block to have moved.
+  - **Data (identical for both arms):**
+    - one fresh on-policy round from deployed Hard's self-play (H-OP's procedure; 120,000 / 12,000 rows labelled by
+      the pinned CPU teacher);
+    - mixed 16 + 16 with the first 119,984 of the 119,989 H-TB rows H-MX left unused;
+    - two passes, **14,998 updates**, with H-MX's loss, Adam lr 1e-4, clip 1.0, on the CPU (GPU training stays
+      unqualified).
+  - **Screens on the fresh validation rows, before any export:**
+    - **F0:** bitwise identity at the start (else VOID).
+    - **F1:** the new blocks moved (else STOP).
+    - **F2:** KL(T ‖ C12) ≤ 1.05 × KL(T ‖ C6), and value MSE ≤ 1.15 × C6's (else STOP).
+  - **Comparable move time:**
+    - A timing calibration on 64 positions from fresh validation games sets B. B is the largest budget in
+      200, 184, …, 80 at which C12's mean move time is ≤ H's at 200.
+    - Below 80 the result is STOP_TOO_SLOW.
+    - `protocolMove` takes `policy.nSims`, so no product file changes.
+  - **Strength test:**
+    - **M1:** C12 at B against C6 at 200.
+    - **M2:** C12 at B against H at 200, played only if M1 passes.
+    - Each uses 400 fresh colour-reversed pairs with shared per-ply seeds, and is judged by H-MX's rule (exact
+      one-sided sign test over decisive pairs at 0.05, plus mean > 0.50).
+    - Comparable-time guard: C12's search seconds ÷ the opponent's must lie in [0.90, 1.10], else INVALID.
+  - **Claim:** **DEEPER_BETTER iff M1 PASS and M2 PASS** (intersection-union, P(false claim) ≤ 0.05).
+  - **Other readouts:**
+    - M1 NON_PASS: **NOT SHOWN**.
+    - M1 PASS, M2 NON_PASS: **BEATS CONTROL ONLY**.
+- **Smallest gain worth pursuing: +100 Elo-equivalent against each opponent** (q = 0.760, mean pair ≈ 0.533).
+  - It is set under H-MX's planning model, re-derived from its stated calibration (μ 727, s 585). That model is a
+    translation, not a measurement.
+  - It is above H-MX's +70 because C12 doubles network compute and changes the product architecture.
+  - The model does not fit the teacher matchup, so no Elo size of the gap is offered.
+- **Power** (exact binomial; decisive rate 0.08 / 0.114 / 0.16):
+  - 400 pairs per match: one match 0.89 / 0.97 / 0.995; both 0.80 / 0.94 / 0.99.
+  - +70 would need about 600 pairs per match (both 0.67 / 0.86 / 0.96).
+  - False PASS per match at D = 0 is 0.036-0.039.
+- **Price** (from recorded paces; the 12-block costs are scaled by multiply-accumulates, ratio 1.98, and not measured):
+  - **Inference:** at 200 simulations C12 would take about 1.17-1.33 s per move against 0.69 s. The time-matched
+    budget is about 104-118 simulations. C12 has about 3.6 M parameters against 1.9 M.
+  - **Generation:** 22.4-25.3 h under a 40 h ceiling (H-OP's pace).
+  - **Labelling:** 1.15 h.
+  - **Fits:** C6 3.3 h and C12 6.3 h (0.78 / 1.51 s per update).
+  - **Export:** about 0.25 h. **Timing:** about 0.4 h.
+  - **Each match:** 8.2-8.5 h under an 18 h ceiling.
+  - **Totals:** about 33 h to the fit screen; 42-47 h if M1 fails; 51-55 h with both matches.
+- **Recommendation: the test can resolve +100 within a realistic budget, so no stop on cost.** Each match has 0.89-0.995
+  power in about 8.5 h, and every stage fits a ceiling already used (40 h for generation, 18 h per match). The main
+  risk is a low prior, not cost: C12 has to win back roughly halved search with one round of data. Cheap stops come
+  first (the fit screen, STOP_TOO_SLOW, M1 before M2).
+- **What a positive result would show and leave open:**
+  - **It shows:** at comparable move time, on fresh colour-reversed openings, the deeper network trained on this data
+    beats the same training on six blocks (depth isolated at this dose and data). It also beats deployed Hard.
+  - **It leaves open:**
+    - whether it narrows the twixtbot gap (a separate benchmark, with a new card and a new #52/#195 exception);
+    - why depth helped: composition or capacity versus the wider view;
+    - whether more data or rounds would compound the gain or let C6 catch up;
+    - equal-simulation strength, and the best budget split.
+  - **NOT SHOWN** does not show that depth cannot help.
+- **Prediction on record** (card §12; low confidence): F2 holds ~85%; C12's validation KL below C6's ~65%; B ~110;
+  M1 PASS ~12%; M2 PASS given M1 PASS ~70%; **DEEPER_BETTER ~8%**; M1 mean pair 0.48-0.52.
+- **Permissions it would need** (card §2), each separately:
+  - new narrow #53/#87 exceptions;
+  - generation by the deployed MLX state, read-only, on the GPU research path with `MLX_ENABLE_TF32=0`, under a 40 h
+    ceiling;
+  - teacher labelling on the CPU (#52 not needed: no teacher games);
+  - reuse of the 119,989 H-TB rows;
+  - an exclusions clarification (#195, #232, #275): earlier openings re-derived from generators, and the
+    same-position boards used as training-exclusion keys only;
+  - the model-free build;
+  - then each stage: the generation smoke, generation, labelling, fits, export and parity, timing, match smoke, M1,
+    M2 and the analysis.
+
+  No product change, deployment or push.
+- **Planning inputs and disclosures:**
+  - Planning uses only recorded figures:
+    - H-OP's generation, labelling and match paces (entries 66-68, 72);
+    - H-MX's fit and match paces (entries 73, 74, 78);
+    - H-MX's planning model as stated in its card;
+    - the committed repricing's 0.69 s per ply;
+    - entry 19's 0.71 inference share.
+  - No match outcome or decisive count of H-MX's is used.
+  - While locating run ceilings, one grep of the ledger printed the banner line of Post-closure entry 85 (the
+    Hard-vs-teacher match), including its game count and wall time. That run figure is not used anywhere in the card
+    or its planning (#232).
+- **Status:** returned for review. Nothing built, generated, labelled, loaded, trained, exported or played; no gate
+  exists; the deployed Hard is running; not pushed. See #278.
