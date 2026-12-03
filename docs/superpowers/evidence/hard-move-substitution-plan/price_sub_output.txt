@@ -1,0 +1,10 @@
+per-ply 0.6905 s; frozen middle Hard-to-move position: 23.3 s (point yield 0.727), 38.9 s (yield lower95 0.436)
+point        source/pair A 61.2 s, B 25.5 s; two continuations 54.0 s; per pair A 115.1 s, B 79.5 s
+conservative source/pair A 117.9 s, B 41.7 s; two continuations 84.3 s; per pair A 202.2 s, B 126.0 s
+
+delta  pairs  power(betting, rho 0.5-0.95)  A point/cons (h)  x1.5      B point/cons (h)  x1.5
++0.02  3200   0.78-1.00                     102.3 / 179.7     153.5/269.6   70.7 / 112.0     106.0/168.1
++0.03  1600   0.79-1.00                      51.2 /  89.9      76.7/134.8   35.3 /  56.0      53.0/ 84.0
++0.03  1200   0.68-0.99                      38.4 /  67.4      57.6/101.1   26.5 /  42.0      39.8/ 63.0
++0.05  600    0.79-1.00                      19.2 /  33.7      28.8/ 50.6   13.3 /  21.0      19.9/ 31.5
++0.05  400    0.60-0.97                      12.8 /  22.5      19.2/ 33.7    8.8 /  14.0      13.3/ 21.0

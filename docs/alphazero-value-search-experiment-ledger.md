@@ -377,6 +377,7 @@ knob) is not a new hypothesis.
 > **Same-position divergence study: MEASUREMENT RUN ONCE under card revision 2 — COMPLETED, 480 of 480, 0 drops, 40 of 40 integrity checks passed (Post-closure entry 108, 2026-12-01).** Pin `3b5ccf05` (freeze record `72a63e37` = PREV_PIN; generation clean, positions `f492c1f9`, 22 of 22 code hashes verified with Python 3.14.10 before launch); launch tree `TwixT_Game-hsp-measure`, gate-open `3eec8df9`, only HSP_MEASURE_AUTHORIZED, restored after; TERM 3,590 / KILL 3,600 s. Lockstep first, no network: 490 units ok, 0 dropped. Teacher 480/480, Hard 480/480 (480 M1, 640 halving, 320 PUCT rows). I1 10/10, I2 10/10, I3 Hard 10/10, teacher 10/10. Wall 1,351 s (pricing 1,447 s). Study disagreement count for repricing adjudication: T ≠ S on 122 of 320 positions at plies 20-39 (244 moves); run_adjudicate's projection 137.6 s, 1.5× 206 s ≤ 14,400 s, within the 640-move worst case. No teacher value recorded; Hard's M1 value outputs (frozen M1 code) disclosed, unread. Not adjudicated or analysed; gates closed; deployed Hard running; not pushed. See #273.
 > **Same-position divergence study: ADJUDICATION RUN ONCE under card revision 2 — COMPLETED, 244 of 244 moves, 0 unknown, 0 disputed (Post-closure entry 109, 2026-12-02).** Pin `78ad86f9` (measure record `397ca122` = PREV_PIN; measurement completion clean, 9 of 9 evidence hashes verified with Python 3.14.10); launch tree `TwixT_Game-hsp-adjudicate`, gate-open `e1148493`, only HSP_ADJUDICATE_AUTHORIZED, restored after; existing limits (900 s per move, node cap 200,000, F12, 8 workers); both networks unloaded. Wiring 24 of 24. Both rules-only checkers gave all 244 moves (T and S of the 122 disagreements, plies 20-39) a status and agree on every one: unknown 0 (CAPPED / UNVERIFIED / DISPUTED 0), disputed 0 moves and 0 distinct positions, so not VOID under either count. Wall 149 s (projection 137.6 s) after a 1,475 s idle-gate wait. Unknowns matched the 0-3 prediction. Hard's M1 value fields untouched in the measurement evidence. Q1 and Q2 not computed; deployed Hard running; not pushed. See #274.
 > **Same-position divergence study: frozen Q1/Q2 ANALYSIS RUN ONCE under card revision 2 — Q1 LOW_Q_LED, opening NOT_READOUT_LED, Q2 NO_TACTICAL_ROUTE (plies 20-39); no follow-up card; study CLOSED (Post-closure entry 110, 2026-12-02).** Verified first (Python 3.14.10, `verify_check.txt` `3225140c`): 10 committed inputs unchanged since their evidence commits (generation `72a63e37` / `f492c1f9` / `90e49ef8`, measure `397ca122` / `f666bd1f` / `b9ea8eaf` / `b72cb8df`, adjudicate `ec3fb1aa` / `381d9b8d` / `e4498eb1`), 22 of 22 code hashes, gates closed. `hsp_run analyse` exit 0, 1 s, built-in repeat byte-equal; `analysis.json` `b2eea9c3` (evidence commit `3928c241`). Q1: a_P 0.613, a_S 0.619 (Red 0.656, Black 0.581); fate of T over n_d 122: CUT 18, PRIOR_TERM 16, LOW_Q 88 (CP95 lower 0.633) → LOW_Q_LED, 72 of 88 dropped at 21 or 49 visits; opening REMOVABLE share 0.539, bootstrap lower95 0.452 → NOT_READOUT_LED. Q2 (plies 20-39 only): K 0, U 0, N 320, upper95 0.0093 < 0.02 → NO_TACTICAL_ROUTE; reverse 0; BOTH_REFUTED 23; proven wins both 5, one-sided 0. Predictions: LOW_Q_LED, NOT_READOUT_LED and NO_TACTICAL_ROUTE matched predicted outcomes; a_S above its 0.30-0.60 range and the early-visit LOW_Q expectation missed. Card §7: no follow-up card (no root-ranking, tactical or opening-readout card); no tactical guard on these positions. Q1 is divergence from the teacher, Q2 the F12 check at plies 20-39 only; neither establishes the cause of the strength gap. Task log, smoke agreement data and value fields kept out of the readouts. Deployed Hard running; not pushed. See #275.
+> **Hard move substitution: card DRAFTED, proposal only; recommendation STOP BEFORE A BUILD (decision note, 2026-12-02).** The same-position study stays closed under #275 (entry 110); nothing of it is reused except two reported descriptives as planning inputs. Card `docs/superpowers/2026-12-02-hard-move-substitution-card.md` (revision 0, `574d38d9…`): on fresh Hard-vs-teacher openings (new namespace; evaluation, training, entry 65, both benchmarks' and the same-position study's openings excluded, re-derived from generators), one pre-drawn Hard-to-move decision ply in 20-39 per source game; S = Hard's choice, T = twixtbot's; T = S is an AGREEMENT (D = 0 by construction, not played, counted); otherwise both continuations are played to the end by the same Hard against the same teacher with seeds shared by ply; D = score(T arm) − score(S arm); colours balanced (n/2 pairs each); primary the benchmark's betting rule (Ville 20 and mean D > 0) → BETTER / NOT SHOWN, WORSE descriptive. Smallest gain worth detecting +0.03 per substitution (about an even share of the ~0.38 gap over ~9-14 disagreements a game). Power (power_sub.py, 4,000 runs per cell): 1,600 pairs → 0.79-1.00 at +0.03. Price (price_sub.py, serial): 115-202 s per pair → **51-90 h of play at +0.03 (77-135 h with the 1.5× margin)**; the first-disagreement variant 35-56 h (53-84 h); +0.05 with 600 pairs 13-34 h. Every one-per-game design at +0.03 is more than twice the 24 h cap of the largest run made, so the card recommends stopping before a build; parallel play is unmeasured. Prediction: true gain ~+0.01; BETTER ~25% if run at 1,600. Nothing built, loaded or played; no gate; deployed Hard running; not pushed. See #276.
 
 ## Historical proposal check — programme now closed
 
@@ -2290,6 +2291,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 273. **The same-position measurement ran once under revision 2 and is complete (2026-12-01, Post-closure entry 108).** In addition to #233-#272, do **not**: open HSP_ADJUDICATE_AUTHORIZED, adjudicate or run the analysis before the user's approval of that stage; compute or report a Q1 or Q2 readout (agreement, fates, readout shares, K) before the analysis approval — the disagreement count (122 of 320) is reported only to reprice adjudication; re-measure, retry or extend the measurement, or edit its evidence (measure `record.json` `397ca122`, `teacher.json` `f666bd1f`, `hard.jsonl` `b9ea8eaf`); read the teacher's value or Hard's M1 `value` field in any readout or analysis; merge the launch tree's gate-open commit `3eec8df9`; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
 274. **The same-position adjudication ran once under revision 2 and is complete, not VOID (2026-12-02, Post-closure entry 109).** In addition to #233-#273, do **not**: run the analysis or compute or report Q1 or Q2 (agreement, fates, readout shares, K, the reverse count, the proven-win table or status counts by kind) before the user's approval; re-adjudicate, retry or extend the adjudication, or change its limits, checkers or wiring controls after seeing its result; edit `adjudication.json` (`381d9b8d`) or the measurement evidence, including Hard's M1 `value` fields, which stay in the original evidence and out of every readout; derive a refutation count from the task log (the number of win-check tasks reveals how many moves were unrefuted); merge the launch tree's gate-open commit `e1148493`; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
 275. **The same-position divergence study is complete and closed with no follow-up (2026-12-02, Post-closure entry 110).** In addition to #233-#274, do **not**: rerun, repeat or extend the analysis, or re-analyse the evidence with other classes, tie rules, thresholds (0.50, 0.02, n_d ≥ 60), interval methods, seeds or subsets after seeing its result; compute the undeclared descriptives (mean-q_T interval, raw ranks, prior mass, P→S switches) and read any of them as a verdict; read LOW_Q as a value-head or policy-head defect, or T as the better move; propose a root-ranking, opening-readout, tactical-check or value card on this study's evidence (card §7 gives none for LOW_Q_LED with NO_TACTICAL_ROUTE and NOT_READOUT_LED); propose a tactical guard on these positions, or extend NO_TACTICAL_ROUTE to plies ≥ 40 or use it against #243; read agreement as strength or any result as the cause of the score gap; use the positions, moves, scores or statuses for training or as a fit's evaluation set; read Hard's M1 `value` fields, the adjudication task log or the smoke's agreement data in any readout; edit the study's evidence (`analysis.json` `b2eea9c3` and every earlier stage file); merge any launch tree's gate-open commit; use the smoke's T = S count or its `moves` / `moves_reached` / `timed_positions` fields (#270); or push.
+276. **The Hard move-substitution card is drafted and not approved; it recommends stopping before a build (2026-12-02, decision note).** In addition to #233-#275, do **not**: build, load either engine, play a source game or continuation, or compute any game result under it before the user approves that stage and grants a new narrow #52/#195 exception (the earlier exceptions are spent); treat the same-position study's verdicts (LOW_Q_LED, NOT_READOUT_LED, NO_TACTICAL_ROUTE) or its positions, moves, fates or statuses as this card's basis, or re-analyse them to refine its planning inputs (only a_S 0.619 and the derived disagreements-per-game range enter, as planning figures, and the cost verdict holds without them); change the decision band, the agreement rule, the seed pairing, the colour balance, the +0.03 target, the betting rule or the pair count after any game is played; run more than one substitution per source game or top up pairs after a run; read a single pair as a verdict on its position, BETTER as showing that training, architecture or search would recover the moves, NOT SHOWN as equality, or any result as the cause of the gap; read any benchmark record, outcome or run figure (#232); assume parallel throughput without measuring it; use any position, move or result for training or as a fit's evaluation set; stop or restart the deployed Hard; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -17335,3 +17337,88 @@ Stop before computing Q1 or Q2.
   - The same-position divergence study is **COMPLETE and CLOSED** with no follow-up. Any further work on the gap
     needs a new design with its own approval. The launch trees keep their gate-open commits (not merged). #270,
     #272, #273 and #274 stay in force. Deployed Hard running; everything local; not pushed. See #275.
+
+#### Decision note — Hard move substitution: card drafted for review, proposal only; recommendation STOP BEFORE A BUILD (2026-12-02, the user's request)
+
+- **Request (summarised):** close the same-position study under #275; draft a proposal only for a paired
+  move-substitution experiment on fresh matchup positions, asking whether Hard scores better when it plays
+  twixtbot's choice at a prespecified decision point. One position per fresh source game. From the same board, play
+  out Hard's normal move and twixtbot's move with the same Hard against the same opponent. Balance colours;
+  predefine position selection, seed pairing, how agreements count and the smallest score gain worth detecting;
+  paired game score as the primary outcome. Price the smallest design with useful power, and recommend stopping
+  before a build if one substitution per game costs too much. Explain what a positive result would show about move
+  quality and leave open about training, architecture and search. Preserve #275 and all spent benchmarks; keep model
+  loads, play, gates and push held.
+- **Same-position study:** closed under #275 (entry 110). Nothing was added to it. The card uses none of its
+  positions, moves, fates or statuses, and does not rest on its verdicts. Two reported descriptives enter as planning
+  inputs only: a_S 0.619 at plies 20-39 (wasted prefixes) and the disagreements-per-game range derived with it. The
+  card shows the cost verdict holds across 0.30-0.55, without them.
+- **Card:** `docs/superpowers/2026-12-02-hard-move-substitution-card.md`, revision 0, sha256
+  `574d38d98f8d9ec5ddac6dd093aab219f0913072371d56d6ea16112bb3d19ff9`. Planning files in
+  `docs/superpowers/evidence/hard-move-substitution-plan/`:
+  - `power_sub.py` `0ecc0b5f`, with output `460a8add`;
+  - `price_sub.py` `ba698778`, with output `778ed408`.
+  - **Selection:** namespace `hard-move-substitution/20261202`. Benchmark-rule 4-ply openings; evaluation,
+    training, entry 65, both Hard-vs-teacher benchmark and same-position study/smoke openings excluded under the
+    four symmetries, re-derived from committed generators (no evidence file read). Hard's colour alternates by slot,
+    with n/2 pairs per colour. One decision ply d per slot, drawn by hash from the Hard-to-move plies in 20-39 (the
+    shipped halving; the opening's T 1.0 sampling kept out). A game that ends before d is NO_POSITION (reason only).
+  - **At d:** S = Hard's `protocolMove` choice with the slot's ply-d seeds; T = the teacher's argmax (entry 65's
+    configuration) on the same board.
+  - **Agreements:** T = S is AGREEMENT. Both continuations would be identical (teacher deterministic, Hard's seeds
+    by ply), so D = 0 by construction; it is counted, not played, and is not a pair. The primary estimand is
+    μ_d = E[D | T ≠ S]; the per-decision gain (1 − a) μ_d is descriptive. The run continues until each colour has its
+    pairs; stopping depends only on agreement.
+  - **Pairing:** arm H plays S, arm X plays T; both continue to the end under the product rule, with the same Hard
+    (seeds shared by ply) against the same teacher. One continuation per arm. D = score(X) − score(H) (1 / ½ / 0).
+  - **Integrity:** lockstep and legality, VOID on mismatch; I1 replays 10 arm-H games in a fresh process, which must
+    be move-identical (this checks agreement ⇒ D = 0). A cap stop is VOID.
+  - **Rule:** the benchmark card's betting test in form: plug-in bets, Ville threshold 20 in slot order, AND a
+    positive full-sample mean D → BETTER; otherwise NOT SHOWN; the mirror crossing → WORSE (descriptive). Mean D
+    and t interval, discordant counts, per-colour means and the agreement count are reported alongside.
+- **Smallest gain worth detecting: +0.03 per substitution.** The old Hard scored 0.118 against this teacher (entry
+  65), so the colour-balanced gap is about 0.38. Spread over the 9-14 disagreements in Hard's ~25 moves a game, that
+  is an even share of about 0.028-0.052. +0.05 is offered as a cheaper alternative, not recommended.
+- **Power** (planning model, 4,000 runs per cell): entry 65 arm P's per-colour rates (Red 0.191, Black 0.045) plus
+  δ in the T arm; Gaussian-copula dependence ρ 0.5-0.95 (discordance 0.05-0.17). Level at δ = 0: 0.021-0.034.
+  - At +0.03: 1,200 pairs 0.68-0.99; **1,600 pairs 0.79-1.00**; 2,000 pairs 0.89-1.00.
+  - At +0.05: 600 pairs 0.79-1.00.
+  - At +0.02: 3,200 pairs 0.78-1.00.
+- **Price** (serial, one game at a time; new-Hard per-ply 0.6905 s and the middle Hard-to-move position cost 23.3 /
+  38.9 s from the committed repricing `pricing_r2.json`; disagreement share 0.381 / 0.330; 38 / 60 plies left after
+  d, from entry 65's lengths):
+  - **115 s per pair at point values, 202 s conservative.**
+  - At +0.03 with 1,600 pairs: **51 / 90 h, 77 / 135 h with the 1.5× margin.**
+  - The first-disagreement-after-d variant (still one position per game, different estimand): 35 / 56 h, 53 / 84 h
+    with the margin.
+  - At +0.05 with 600 pairs: 19 / 34 h (variant B 13 / 21 h).
+- **Recommendation: stop before a build.**
+  - At the smallest gain worth detecting, every one-per-game design needs 35-90 h of serial play: more than twice
+    to more than five times the 24 h cap of the largest run made, with margin.
+  - The only design near 24 h tests +0.05, above the even share of the gap, so a NOT SHOWN there would say little.
+  - Parallel play might cut the wall time but is unmeasured. Measuring it would need model loads, a new exception
+    and a throughput smoke; that is the user's decision.
+- **What a positive result would show:** at Hard-to-move decisions in plies 20-39 where the two disagree, one
+  twixtbot move raises Hard's expected score against this teacher, with Hard playing on. That is a consequential
+  move-quality difference that Hard's prior and search do not realize, for the population of decisions, not any one
+  position. **What it leaves open:**
+  - **Training:** whether or how Hard could learn those moves. Agreement is not strength (#53); entry 65's student
+    matched 65.1% and still lost.
+  - **Architecture:** representation (±13-cell view, 6 × 128 against 20 blocks of 5×5; #166) versus training scale
+    versus the value head.
+  - **Search:** whether budget, ranking or deeper checks would find T (#62, #249; the closed study's classes not
+    reopened).
+  - **The gap:** additivity, the gap's cause, and other plies and opponents.
+- **Prediction on record** (card §9; low confidence): true gain per substitution about +0.01 (−0.01 to +0.03);
+  agreement at d about 0.6; discordance about 0.08. If run at 1,600 pairs: BETTER ~25%, NOT SHOWN ~72%, WORSE ~3%.
+  At 600 pairs: BETTER ~12%.
+- **Permissions it would need** (card §10), each separately:
+  - a model-free build;
+  - a new narrow #52/#195 exception that, unlike the same-position one, includes full continuations with results;
+  - Hard read-only loads;
+  - a #232/#195 exclusions clarification;
+  - a timing smoke (results never read);
+  - one run under a fixed cap, then the analysis.
+  Push held.
+- **Status:** returned for review with a STOP recommendation. Nothing built, generated, loaded or played; no game
+  result computed; no gate exists; the deployed Hard is running; not pushed. See #276.
