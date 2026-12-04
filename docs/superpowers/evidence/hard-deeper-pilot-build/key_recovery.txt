@@ -1,0 +1,10 @@
+key_recovery.py (sha256 a120a12e40df7130e9dc4a69ca745f135405cdfede42725e8a1811e7b1821ec5), run 2026-12-04T04:18:33Z at f55f8c31 (script uncommitted); the user's key-source approval of 2026-12-03
+H-MX record: order_sha256 b05cbf9858c3..., tb_dropped_keys_sha256 b7e9553b734e...
+training rows 240000; candidate keys at plies 1-3: 473
+sources: E1 generator 201 openings -> 503 keys; E2 222 G3 files -> 193 keys; E3 220 prefixes (length 1 or 3) -> 73 keys
+hits: 11 (in E1 4, E2 8, E3 3); by ply {1: 4, 2: 5, 3: 2}
+dropped-key hash reproduced: True
+reconstruct_pool ACCEPTED: rows 240000, dropped 11, H-MX used 120000, pool 119989
+dropped_keys_sha256 b7e9553b734edaa05a2bf846982f0c40e0f4d354204d49d551349106c3ca9676
+pool_keys_sha256    064a6b1c7f51e04992036d4abb9cfb1d4d59c8030c6408cededee1a4479b722e
+exit 0
