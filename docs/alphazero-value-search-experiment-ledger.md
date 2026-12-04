@@ -387,6 +387,7 @@ knob) is not a new hypothesis.
 > **Hard deeper network: STAGE L CARD DRAFTED (C6 vs C9 trial fit), proposal only (decision note, 2026-12-03).** Card `docs/superpowers/2026-12-03-hard-deeper-stage-l-card.md` rev 0 (`98172cef…`; replaces revision 1 §7, sets §8.2's L2 rule). Both arms start from `5dafde11…`; C9 = + 3 identity blocks. Rows: the 119,989 unused H-TB rows split **by source game** (validation = whole games to ≥ 8,000 rows, ~1,040 games; training = first 64,000 rows of the other games), frozen at build from metadata; L2/L3 use a **game bootstrap** (10,000, 2.5th percentile). Held-out scores are a **learnability screen** (the lineage trained on every pilot row). **L2: none on the added blocks; the recipe's 1e-4 on every shared parameter**, because the recipe's bias-uncorrected Adam would decay the new convs to 1.3% by update 100 while their data gradient is zero (`decay_stage_l.py`). New VOID check L0-D (added params other than γ2/β2 bitwise unchanged after update 1; L2 names = C6's); L1-F learned-feature ablation descriptive. L0-L3 thresholds and 2,000 updates kept. ~1.5 h under 4 h. Prediction LEARNABLE ~25%, DEEPER_BETTER from here ~3%. Correction: entry 111's 'few hundred updates' was ~20-100. Permissions: card, #53/#87 (two CPU fits), H-TB reuse, read-only load, build, then run. Nothing built or loaded; deployed Hard running; not pushed. See #282.
 > **Hard deeper network: Stage L MODEL-FREE BUILD COMPLETE; the split NOT frozen, pending a key-source permission (Post-closure entry 113, 2026-12-03).** Build `48958aa9` (gate `HDN_PILOT_AUTHORIZED = False`): pool reconstruction, game split, identity blocks with first-64-batch BN statistics, `fit_pilot` (L2 over C6's names only), L0 and L0-D, per-row scorer, ablations, game bootstrap (2.5th percentile), verdict, gated run (one fit process per arm), wrapper. Tests 39/39: **C6 with the L2 mask = `htb_onpolicy.fit` bitwise; C9 passes L0-D** (the recipe's uniform L2 would move the added convs at update 1). Mutation controls 19/19 on attempt 3 (attempt 1: no `HOME`, three vacuous catches; attempt 2: two real survivors, two tests added). **The approved reads cannot recover the 11 E1-E3 keys:** 473 ply-1-3 candidates; entry 65's opening generator gives 4; H-MX's order hash cannot see keys ranked after its cutoff. Requested: the H-MX record's `tb_dropped_keys_sha256`, G3 games' `moves[:3]` and Diagnostic O's length-1/3 prefixes (no builder, no benchmark game file). Disclosed: field names of one G3 file and Diagnostic O's prefix-length counts were read beyond scope (no values). Stage T's harness flaw rechecked (its catches hold); two Stage T tests now fail by design (post-run state). The launch will also need the C0 corpus move lists. Nothing loaded; no label read; deployed Hard running; not pushed. See #283.
 > **Hard deeper network: Stage L's 11 dropped keys RECOVERED AND VERIFIED; split still not frozen (Post-closure entry 114, 2026-12-03).** Under the user's key-source approval, `key_recovery.py` (`a120a12e…`) read only the selection's training keys, H-MX's two hashes, G3's `moves[:3]` and Diagnostic O's length-1/3 prefixes (E1 from its generator): 11 hits (E1 4, E2 8, E3 3; plies 1-3) reproduce H-MX's dropped-key hash `b7e9553b…` and order hash, and `reconstruct_pool` accepts a 119,989-row pool (`064a6b1c…`). Next, for approval: wire this source into `dropped_keys_source` and freeze once. Gate closed; nothing loaded; not pushed. #284.
+> **Hard deeper network: Stage L SPLIT FROZEN; the 11 keys committed where they can be found (Post-closure entry 115, 2026-12-03).** Build `3eac071c`, run once, evidence `95ac8ffa`: `evidence/hard-deeper-pilot-build/dropped_keys.json` holds the 11 keys with ply and source (verified against H-MX's hashes; H-MX had kept only a hash). `split.json` + `pins.json`: pool 119,989; validation 1,044 games / 8,003 rows; training 64,000 rows / 14,314 games. Tests 45/45; mutants 30/30 (attempt 1 29/30). Launch held. Gate closed; nothing loaded; not pushed. #285.
 
 ## Historical proposal check — programme now closed
 
@@ -2309,6 +2310,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 282. **The deeper-network Stage L card is drafted and not approved (2026-12-03, decision note).** In addition to #233-#281, do **not**: build, load `5dafde11…`, read the H-TB pool's labels, fit, score or open any gate under it before the user approves the card, grants the #53/#87 exceptions and the H-TB reuse, approves the build, and then separately the run; read the H-TB selection beyond the row metadata (`game_id`, `ply`, `key`) at build, or any H-TB validation, H-OP or benchmark row at all; start either arm from anything but `5dafde11…` (not Stage T's timing weights, the H-TB student or H-OP's challenger); change the pool, the game split rule or frozen split, the 2,000 updates, the order, the L2 rule (none on the added blocks, the recipe's on every shared parameter), L0, L0-D, L1-L3 or their thresholds, the bootstrap unit, count, seed or percentile, or L1-F's descriptive status after any result; switch to the uniform-L2 variant, add updates, rows, seeds or a depth to rescue a STOP, or retry after a VOID; read the held-out scores as generalization or compare them with H-MX's screens (#214); export, play or reuse the pilot's networks; read Stage L's results as strength; stop or restart the deployed Hard; or push.
 283. **The deeper-network Stage L build is complete; its split is not frozen (2026-12-03, Post-closure entry 113).** In addition to #233-#282, do **not**: read the H-MX fit record's `tb_dropped_keys_sha256` or any field other than `selection.tb.order_sha256`, any G3 game file, or `teacher_in.json` before the user approves that key source, and then only as entry 113 states (`moves[:3]`; the length-1/3 prefixes; counts and hashes printed); call `htb_onpolicy.build_exclusions` or read the benchmark's game files; freeze the split, write `split.json` or `pins.json`, or use the 119,733-row conservative pool without the user's decision (that one needs a card amendment); accept a dropped-key set that does not reproduce both H-MX hashes and the 119,989 pool; open `HDN_PILOT_AUTHORIZED`, load `5dafde11…`, read any label shard or the C0 corpus, or fit before the separate launch approval; edit the L2 rule, L0-D, the thresholds, the bootstrap or `mutants.py`'s control to make a later check pass; edit `tests/test_hdn_timing.py`'s two post-run failures or `tests/test_gate_inventory.py`'s pre-existing ones inside this line; or push.
 284. **The 11 E1-E3 keys are recovered and verified; the split is not frozen (2026-12-03, Post-closure entry 114).** In addition to #233-#283, do **not**: read any other field of the H-MX fit record, G3's game files (beyond `moves[:3]`) or `teacher_in.json` (beyond the length-1/3 prefixes), read the benchmark's game files, or call `htb_onpolicy.build_exclusions`; print or commit the 11 keys themselves (their hash `b7e9553b…` is the record); rerun the recovery against other sources or treat a different 11 as H-MX's; use the 119,733-row conservative pool; or freeze the split, write `split.json`/`pins.json`, open the gate, read labels or the corpus, load the checkpoint or fit, before the user's separate approvals.
+285. **Stage L's split is frozen from the committed dropped-key record (2026-12-03, Post-closure entry 115).** In addition to #233-#284 (and correcting #284: the 11 keys are now committed, in `evidence/hard-deeper-pilot-build/dropped_keys.json`), do **not**: rewrite, regenerate or re-freeze `dropped_keys.json`, `split.json` or `pins.json`, or freeze a different split; re-derive the dropped keys from any other source or call `htb_onpolicy.build_exclusions`; edit the card or move rows across the split; or open the gate, read labels or the C0 corpus, load the checkpoint or fit, before the user's launch approval.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -18242,3 +18244,47 @@ Stop before computing Q1 or Q2.
   replace it with this recovery (the same reads), test it, and run `freeze` once to write `split.json` and
   `pins.json`. The Stage L launch (label and corpus reads, checkpoint load, both fits) stays held. Gate closed;
   nothing loaded; the deployed Hard is running; not pushed. See #284.
+
+#### Post-closure entry 115 — Stage L's 11 dropped keys committed where they can be found, and the split FROZEN once (2026-12-03)
+
+- **Test:** none run on models or labels. Two one-time model-free writes, after the user's reply to entry 114 ("Do
+  what is correct based on the results"), which also asked that the 11 keys be easier to find next time.
+- **Why the keys were hard to find:** H-MX's record (`htb-mix-fit/record.json`) kept only a hash of the keys it
+  dropped (`selection.tb_dropped_keys_sha256`), not the keys or where they came from. Recovering them took entry
+  113's search and entry 114's extra reads.
+- **Hypothesis:** committing the keys themselves, with each key's ply and source and a check against H-MX's hash,
+  lets `freeze` (and any later stage) read them directly, and the freeze then gives the card's 119,989-row pool.
+- **Why it was plausible:** entry 114 had already verified the 11 against both H-MX hashes and the pool.
+- **Prediction on record:** none on the split; the acceptance rule was entry 114's.
+- **What was built:** `3eac071c` (`hdn_pilot.py`, `tests/test_hdn_pilot.py`):
+  - `recover_dropped_keys`, entry 114's reads only (no `build_exclusions`);
+  - `record_dropped_keys` (`record-dropped-keys`): accepts the keys only if they reproduce H-MX's dropped-key hash
+    and order hash and leave the 119,989-row pool, then writes `dropped_keys.json` create-only;
+  - `dropped_keys_source`: reads that file, checking it against its own hash and H-MX's (it no longer refuses);
+  - `freeze`: refuses before any read if `split.json` or `pins.json` exists.
+  The module docstring now says where the keys are.
+- **What ran:** `record-dropped-keys`, then `freeze`, once each at `3eac071c`; evidence commit `95ac8ffa`.
+  - `docs/superpowers/evidence/hard-deeper-pilot-build/dropped_keys.json` (sha256 `67660322…`): **the 11 keys**, each
+    with its training ply and sources, the hashes it reproduces and the reads used. **This is where to look for
+    them.** Sources: E2 only 5, E1 only 3, E2+E3 2, E1+E2+E3 1; plies 1: 4, 2: 5, 3: 2.
+  - `split.json` + `pins.json`: pool 119,989 (`064a6b1c…`); validation **1,044 whole games, 8,003 rows**; training
+    **64,000 rows from 14,314 other games** (111,986 eligible); the pin matches.
+- **Tests and controls:**
+  - `tests/test_hdn_pilot.py` 45/45. New fake-tree tests: the recovery's sources each hold something it must not
+    read (an illegal 4th G3 move, an illegal length-4 prefix), plus a length-2 decoy; refusal unless H-MX's
+    dropped-key hash, not only its order hash, reproduces; tampered records refused; freeze writes once. A real-repo
+    test checks the committed record and split and that both writers refuse.
+  - `test_hdn_timing` and `test_gate_inventory` show only their known failures (`keys_tests.txt`).
+  - Mutation controls (`mutants_keys.py`, which finds its own repository; `mutants.py` and Stage T's hard-code the
+    worktree's old path and are left as records): **attempt 1 29/30**. The survivor, "recovery reads every G3 move",
+    was real redundancy: the 3-move cut was applied twice. After the run the cut was made once, at the read. The
+    current code recovers the committed record exactly (rechecked). **Attempt 2 30/30.**
+- **Did it match?** Yes: the pool is 119,989 and the split meets the card's §3.2.
+- **Correction to #284 (2026-12-03):** #284 said not to print or commit the 11 keys. At the user's request they are
+  now committed in `dropped_keys.json`; that file, not the hash alone, is the record.
+- **For future selections:** any step that drops rows by key should commit the dropped keys in full, with their
+  source, not only a hash of them.
+- **Conclusion / status:** the Stage L split is **frozen**. The launch stays held for its own approval: the label
+  reads, the C0 corpus's move lists, the checkpoint load and both fits. Gate closed; nothing loaded; no label read;
+  the deployed Hard is running; not pushed. See #285.
+
