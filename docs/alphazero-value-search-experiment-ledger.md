@@ -384,6 +384,7 @@ knob) is not a new hypothesis.
 > **Hard deeper network: card REVISED to revision 1 after the user's review; next = Stage T, timing only (decision note, 2026-12-02).** Card revision 1 (`8add16d7…`; revision 0 `da5ecb21…`). Two cheap stages now precede any self-play. **Stage T** (~1.6 h, 4 h ceiling; read-only loads, no training, teacher or games): the 6-block re-export (parity with `627c…` required) and 9- and 12-block graphs with representative nonzero added blocks (copies of trained blocks, γ2/β2 × 0.1; the identity graph timed only as a check) on the same 64 model-free heuristic boards through the shipped `protocolMove`; B_d = largest ladder budget with mean move time ≤ deployed Hard's at 200; **d = 12 if B_12 ≥ 120, else 9 if B_9 ≥ 120, else STOP_TOO_SLOW.** **Stage L** (~1.3 h): paired 2,000-update CPU pilot, C6 vs Cd, on 64,000 of the unused H-TB rows with 8,000 held out; L0 identity, L1 every new block |γ2| ≥ 0.01, L2 ablating the new blocks raises held-out KL (CI lower > 0), L3 Cd's held-out KL ≥ 1% below C6's (CI lower > 0) with value MSE ≤ 1.05×; only T admissible + L0-L3 justify proposing the 40-54 h full design. **Correction:** revision 0's 0.69 s 'Hard move' was the same-position smoke's per-ply time pooled over Hard and teacher plies; planning now 1.346 s (entry 65), measured by Stage T; B is a ratio and match prices are unaffected. Power per match at 400 pairs, +100: 0.89/0.97/0.995; the product joint estimate is withdrawn (shared openings) for Fréchet bounds [0.79, 0.89] / [0.94, 0.97] / [0.99, 0.995]; false claim ≤ 0.05 regardless. Prediction: d = 9 ~75%; L passes ~35%; DEEPER_BETTER from here ~4%. Nothing built, loaded, trained or played; deployed Hard running; not pushed. See #279.
 > **Hard deeper network: Stage T MODEL-FREE BUILD COMPLETE, not run; returned for the Stage T launch decision (Post-closure entry 111, 2026-12-02).** Build `a9d08d51` (gate `HDN_TIMING_AUTHORIZED = False`): `hdn_timing.py` (boards, frozen schedule, deepen, export via the unmodified exporter, G6 signature check, gated run, pure analysis), `tests/hdd/hdn_timing.mjs` (the product's inference objects and `protocolMove`; G6 parity vs `627c…` on all 64 boards; every search checked from the returned root visits, move by move at plies ≥ 20 against halving's own allotment; one seed pair per board across graphs, budgets and repetitions; determinism across repetitions), wrapper (TERM 14,390 / KILL 14,400). Boards `165626f6`, schedule `4a042c52` (warm-up then 2 × 64 × 33 cells, hash-interleaved), both re-derived by the tests. Tests: pytest 24/24, node 13/13, mutation controls 13/13 (the first pass caught 12; the opening-path visit-total test was added). Only G9/G12 set B; opening and halving reported beside the pooled decision. Planned ~1.8 h (1.6 h timed) under 4 h. Before Stage L: the L2 term gives the identity blocks' convolutions a decay gradient from update 1; pilot rows must be split and bootstrapped by source game; the pilot rows were trained on by the warm-start lineage, so Stage L is a learnability screen only. Nothing loaded or run; deployed Hard running; not pushed. See #280.
 > **Hard deeper network: Stage T RUN ONCE, COMPLETED — verdict DEPTH_9 at B = 136 (Post-closure entry 112, 2026-12-03).** Launch tree from `25cb6555` (ORT 1.23.2 resolved in-tree), gate `523bc124`, wrapper once: inner/outer exit 0, 5,592 s under the 4 h ceiling, gate restored, no survivors; evidence `8c33804d`. G6 parity 64/64 at 0 difference; 4,224 timed rows, every search's total = budget, halving allotments checked by the driver, visits identical across repetitions. **T6 = 1.353 s** pooled (opening 1.347, halving 1.358). At 200: G9 1.41×, G12 1.81× (G12id 1.82×, identity not cheaper). **B_9 = 136, B_12 = 104** (opening and halving the same); 12 blocks not admissible (< 120), so **d = 9** with the matched six-block control. Matched §12 (d = 9 ~75%; T6 in 1.0-1.6 s); both budgets at the bottom of their planning ranges (the network is ~95% of move time). A cost result, not strength. Stage L, the full data run, training, games and push held; deployed Hard running. See #281.
+> **Hard deeper network: STAGE L CARD DRAFTED (C6 vs C9 trial fit), proposal only (decision note, 2026-12-03).** Card `docs/superpowers/2026-12-03-hard-deeper-stage-l-card.md` rev 0 (`98172cef…`; replaces revision 1 §7, sets §8.2's L2 rule). Both arms start from `5dafde11…`; C9 = + 3 identity blocks. Rows: the 119,989 unused H-TB rows split **by source game** (validation = whole games to ≥ 8,000 rows, ~1,040 games; training = first 64,000 rows of the other games), frozen at build from metadata; L2/L3 use a **game bootstrap** (10,000, 2.5th percentile). Held-out scores are a **learnability screen** (the lineage trained on every pilot row). **L2: none on the added blocks; the recipe's 1e-4 on every shared parameter**, because the recipe's bias-uncorrected Adam would decay the new convs to 1.3% by update 100 while their data gradient is zero (`decay_stage_l.py`). New VOID check L0-D (added params other than γ2/β2 bitwise unchanged after update 1; L2 names = C6's); L1-F learned-feature ablation descriptive. L0-L3 thresholds and 2,000 updates kept. ~1.5 h under 4 h. Prediction LEARNABLE ~25%, DEEPER_BETTER from here ~3%. Correction: entry 111's 'few hundred updates' was ~20-100. Permissions: card, #53/#87 (two CPU fits), H-TB reuse, read-only load, build, then run. Nothing built or loaded; deployed Hard running; not pushed. See #282.
 
 ## Historical proposal check — programme now closed
 
@@ -2303,6 +2304,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 279. **The Hard deeper-network card is revised to revision 1 and not approved (2026-12-02, decision note).** In addition to #233-#278, which still apply except where this item replaces them, do **not**: build, load any model, export, time, train or play under it before the user approves the card and then each stage separately (Stage T first; Stage L only with the #53/#87 exceptions and the H-TB reuse granted; the full design only as a repriced proposal after §7.4 holds); time anything but the card's 64 heuristic boards, graphs, ladder and order, set B from the identity graph, or skip the G6 parity check; change the 120 floor, the depth rule (12, then 9), L0-L3, the pilot rows (64,000 / 8,000), its 2,000 updates or the bootstrap after any timing or pilot result; add a third depth, another width or more pilot updates to rescue a STOP_TOO_SLOW or an L stop; export or play the pilot's networks; buy the generation without §7.4; read any Stage T time or Stage L imitation figure as strength (game results are the only strength criterion); multiply the two matches' powers into a joint figure (they share openings; use the bounds); cite revision 0's 0.69 s Hard move time; read any benchmark record, outcome or run figure (#232); stop or restart the deployed Hard; or push.
 280. **The deeper-network Stage T build is complete and not run (2026-12-02, Post-closure entry 111).** In addition to #233-#279, do **not**: open `HDN_TIMING_AUTHORIZED` or run the wrapper before the user's separate Stage T launch approval (then only by a one-line gate commit in a clean launch tree with `node_modules` APFS-cloned and onnxruntime-node 1.23.2 verified); edit the boards (`165626f6`), the schedule (`4a042c52`), the pins, the ladder, the 120 floor, the depth rule, the warm-up or the interleaving after any timing; let G12id or G6 set a budget, or decide on the opening or halving split instead of the pooled mean; time on other boards or seeds, or with zero-valued added blocks as the deciding graphs; run more than once, retry after a VOID, or read a partial run; write next to or re-save the deployed MLX state `5dafde11…`; play any game; propose Stage L without addressing entry 111's three points (L2 on the identity blocks, source-game grouping, the lineage's prior exposure); read Stage T's times as strength; edit `tests/test_gate_inventory.py`'s pre-existing failures inside this line; or push.
 281. **Deeper-network Stage T is closed: COMPLETED, DEPTH_9 at B = 136 (2026-12-03, Post-closure entry 112).** In addition to #233-#280, do **not**: re-run, extend or repeat Stage T, time other boards, seeds, graphs, budgets (such as 144) or ORT settings, or re-derive B from the opening or halving split or from G12id; carry twelve blocks, or rescue B_12 = 104 with a lower floor, a narrower or pruned twelve-block network, other session options or a faster machine; change d = 9, B = 136 or T6 = 1.353 s after any later result; play, train from or ship the timing graphs or weights in `~/twixt-cache/hard-deeper/timing/` (they are timing-only copies with scaled trained blocks); read any Stage T time as strength; begin Stage L before a proposal that answers entry 111's three points, the #53/#87 exceptions and H-TB reuse, and the user's separate approval; read any benchmark record, outcome or run figure (#232); stop or restart the deployed Hard; or push.
+282. **The deeper-network Stage L card is drafted and not approved (2026-12-03, decision note).** In addition to #233-#281, do **not**: build, load `5dafde11…`, read the H-TB pool's labels, fit, score or open any gate under it before the user approves the card, grants the #53/#87 exceptions and the H-TB reuse, approves the build, and then separately the run; read the H-TB selection beyond the row metadata (`game_id`, `ply`, `key`) at build, or any H-TB validation, H-OP or benchmark row at all; start either arm from anything but `5dafde11…` (not Stage T's timing weights, the H-TB student or H-OP's challenger); change the pool, the game split rule or frozen split, the 2,000 updates, the order, the L2 rule (none on the added blocks, the recipe's on every shared parameter), L0, L0-D, L1-L3 or their thresholds, the bootstrap unit, count, seed or percentile, or L1-F's descriptive status after any result; switch to the uniform-L2 variant, add updates, rows, seeds or a depth to rescue a STOP, or retry after a VOID; read the held-out scores as generalization or compare them with H-MX's screens (#214); export, play or reuse the pilot's networks; read Stage L's results as strength; stop or restart the deployed Hard; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -17935,3 +17937,94 @@ Stop before computing Q1 or Q2.
   cost result, not a strength result. Stage L (now C6 vs C9), its #53/#87 exceptions and H-TB reuse, the full data
   run, training, games and push stay held; a Stage L proposal must first answer entry 111's three points. The
   deployed Hard is running; nothing pushed. See #281.
+
+#### Decision note — Hard deeper network: Stage L card drafted (C6 vs C9 trial fit); proposal only (2026-12-03, the user's request)
+
+- **Request (summarised):** draft the Stage L proposal for the matched six- vs nine-block trial fit.
+  - Specify how L2 applies to the added blocks, and how learning is told apart from weight decay.
+  - Split the pilot rows by source game and bootstrap by game.
+  - Treat the held-out scores as a learnability screen, because the warm-start lineage has already seen those rows.
+  - Keep L0-L3 and the 2,000-update dose, and start both arms from the original checkpoint.
+  - Return the proposal and permissions before any build or training. The goal stays stronger play at comparable move
+    time, with a later twixtbot benchmark.
+- **Test:** none run (proposal only). **Prediction on record:** the card's §9 (below).
+- **Card:** `docs/superpowers/2026-12-03-hard-deeper-stage-l-card.md`, revision 0, sha256
+  `98172cefdb2ce6158784d41cb34bf13ed6c078e31f9ec2ae4fe1904c6eb1d83e`.
+  - It replaces revision 1's §7 and sets revision 1 §8.2's L2 rule. Revision 1's file (`8add16d7…`, pinned by
+    Stage T's code) is not edited.
+  - Planning file `docs/superpowers/evidence/hard-deeper-network-plan/decay_stage_l.py` `cb262e81…`, output
+    `decay_stage_l_output.txt` `14cffa7d…`. It is model-free (numpy only; no model, row or evidence file read) and
+    reproduces byte for byte.
+- **Arms:** C6 and C9 (d = 9 from Stage T, #281).
+  - **Start, both arms:** the original checkpoint, deployed Hard's MLX state `5dafde11…` (state `adba50fb…`), loaded
+    read-only on the CPU.
+  - **C9:** blocks 6-8 appended at the identity, as in revision 1 §5. Stage T's timing weights are not used.
+- **Rows, split by source game:**
+  - **Pool:** the 119,989 H-TB training rows H-MX left unused, reconstructed from the selection, the E1-E3 drop and
+    H-MX's `htb-mix-fit/1|tb` order, and checked against the H-MX fit record's `tb.order_sha256`.
+  - **Validation:** whole games in a `hard-deeper/20261202/pilot-game` hash order until ≥ 8,000 rows (about 1,040
+    games).
+  - **Training:** the first 64,000 rows of the remaining games in a `hard-deeper/20261202/pilot` hash order.
+  - The split comes from metadata only (`game_id`, `ply`, `key`) and is frozen and committed at build. No game has a
+    row on both sides.
+- **The lineage:** every pilot row was trained on by the first H-TB fit, and H-MX trained the start on the other
+  120,000 rows of the same games.
+  - So the held-out scores are a **learnability screen**. They do not measure generalization and are not comparable
+    with H-MX's screens (#214).
+  - The paired, symmetric design keeps the history from favouring either arm, but it shrinks both arms' headroom.
+- **L2 on the added blocks: none.** On every parameter C6 has, the recipe's 1e-4 is applied unchanged in both arms,
+  so C6's loss is bit for bit the recipe's. The rule carries to §8.2 if the full design is ever proposed.
+  - **Why** (`decay_stage_l.py`): the recipe's Adam runs with bias correction off, so a steady gradient gives early
+    steps of 3.2-6.5 × lr.
+  - At the identity start the data gradient into a new block's convolutions and BN1 is exactly zero, so the L2
+    gradient alone sets their path.
+  - Under it, the conv weights' norm halves by update 20 and falls to 1.3% by update 100 (99.7% of weights below
+    1e-3), with the clip scale at 1.0 or 0.1. BN1's γ falls to 0.95 by update 100 and 0.70 by update 2,000.
+  - The uniform recipe would therefore make Stage L a race between this decay and γ2 opening. That is a recipe
+    effect, not a depth effect.
+  - The uniform variant was weighed and not chosen. Switching to it after any result would be a rescue.
+- **Telling learning from decay:** with no L2 on the added parameters, any change in them is learning by
+  construction.
+  - **L0-D (VOID):** after update 1, every added parameter except γ2 and β2 is bitwise unchanged, and the L2 term's
+    names equal C6's at every update. Under uniform L2 this would fail: the decay path moves the conv weights 1.5% at
+    update 1.
+  - **L1 already separates learning from decay:** γ2 starts at 0 with no decay term, so only data can move it. Noise
+    can also move it, which L2 then catches.
+  - **Recorded every 25 updates:** each added block's |γ2|, |β2|, conv norms and displacement, data-gradient norms and
+    branch norm; the shared parameters' norms per arm; and the clip scale per arm.
+  - **L1-F (descriptive, not a gate):** reset the added convolutions and BN1 to their initial values in trained C9,
+    keeping γ2 and β2. This shows whether the added blocks learned features or only gains.
+- **Checks:** L0 (VOID), L0-D (VOID), and L1-L3 unchanged in thresholds (each STOP).
+  - **L2 and L3** now use the **game bootstrap:** 10,000 resamples of the validation games with all their rows; the
+    row-weighted paired mean; one shared index set; the seed from `hard-deeper/20261202/pilot-bootstrap`.
+  - **Lower bound:** the 2.5th percentile. This fixes revision 1's unstated "95% lower bound" at the conservative
+    reading.
+  - **Outcomes:** LEARNABLE iff all hold; otherwise NO_OPENING, NO_CONTRIBUTION, NO_DEPTH_GAIN or VOID, named by the
+    first check that fails.
+- **Dose and recipe:** 2,000 updates of 32 rows × 2 orientations, one pass in one fixed order. Everything else is
+  H-MX's recipe (Adam lr 1e-4, clip 1.0, value weight 1.0), on the CPU with `MLX_ENABLE_TF32=0`, in a fresh process
+  per arm. A new fit loop mirrors `htb_onpolicy.fit`, which refuses differing digests, and must reproduce it bitwise
+  with the exemption off.
+- **Price:** about 1.5 h (C6 26 min, C9 38 min, 7 scorings ~18 min, setup ~4 min), under a 4 h ceiling
+  (1.5 × 1.5 h = 2.25 h).
+- **Prediction on record** (card §9; low confidence): no VOID ~97%; L1 ~90%; L1-F ~60%; L2 ~75%; L3 ~30%;
+  **LEARNABLE ~25%**; DEEPER_BETTER from here ~3%.
+- **Permissions requested:**
+  1. approval of the card;
+  2. narrow #53/#87 exceptions for the two CPU fits, once;
+  3. H-TB reuse beyond #210's H-MX-only scope: metadata at build, the 119,989 pool rows' labels at run, and the H-MX
+     fit record's `tb.order_sha256` field. No H-TB validation, H-OP or benchmark row is read.
+  4. a read-only CPU load of `5dafde11…`;
+  5. the model-free build (gate `HDN_PILOT_AUTHORIZED = False`);
+  6. separately, the run.
+
+  Not requested: the GPU, Node or ONNX Runtime, the teacher, generation, games, export, #52/#195, deployment or push.
+- **Correction (2026-12-03) to Post-closure entry 111 and revision 1 §5:**
+  - Entry 111 said decay could erase the new weights "over a few hundred updates". Revision 1 §5 said Adam's step is
+    "about lr".
+  - Both missed that the recipe's Adam runs with bias correction off (`htb_pilot.ADAM_DEFAULTS`). Early steps are
+    3.2-6.5 × lr, so the pure-decay path takes about 20 updates to halve the new conv weights and about 100 to remove
+    them (`decay_stage_l.py`).
+  - Neither text is edited. Found while drafting this card.
+- **Status:** returned for review. Nothing built, loaded, trained or scored; no gate exists; the deployed Hard is
+  running; not pushed. See #282.
