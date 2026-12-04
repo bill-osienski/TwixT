@@ -1,15 +1,18 @@
 """Deeper-network Stage L (card docs/superpowers/2026-12-03-hard-deeper-stage-l-card.md, revision 0): the matched
 six- vs nine-block trial fit. Model-free build; nothing runs on import, and importing it loads no MLX or model.
 
-    python -m scripts.GPU.alphazero.hdn_pilot freeze          # the pool and the game split (REFUSES: see below)
+    python -m scripts.GPU.alphazero.hdn_pilot record-dropped-keys   # once: the 11 E1-E3 keys -> dropped_keys.json
+    python -m scripts.GPU.alphazero.hdn_pilot freeze          # once: the pool and the game split -> split.json, pins.json
     MLX_ENABLE_TF32=0 python -m scripts.GPU.alphazero.hdn_pilot run          # HDN_PILOT_AUTHORIZED only
     MLX_ENABLE_TF32=0 python -m scripts.GPU.alphazero.hdn_pilot fit --arm C6|C9   # spawned by `run`; same gate
 
-THE SPLIT IS NOT FROZEN. `freeze` needs the 11 E1-E3 keys H-MX dropped from the H-TB pool. The approved build reads
-(the H-TB selection's training-row metadata and the H-MX fit record's `selection.tb.order_sha256`) cannot recover
-them (ledger, Post-closure entry 113; docs/superpowers/evidence/hard-deeper-pilot-build/exclusion_scope_check.py), and
-`htb_onpolicy.build_exclusions` is not to be called. `dropped_keys_source` therefore refuses until the user approves
-a key source; `freeze`, and so `run`, refuse with it.
+THE 11 DROPPED KEYS. `freeze` needs the 11 E1-E3 keys H-MX dropped from the H-TB pool. H-MX's record kept only
+their hash (`selection.tb_dropped_keys_sha256`), and the build's first reads could not recover them (ledger,
+Post-closure entry 113). Under the user's key-source approval (entry 114) `record-dropped-keys` recovers them from
+the approved reads only (no `htb_onpolicy.build_exclusions`), verifies them against both H-MX hashes and the
+119,989-row pool, and commits them, with each key's ply and source, to
+docs/superpowers/evidence/hard-deeper-pilot-build/dropped_keys.json. That file is where to look for them; `freeze`
+reads it (entry 115).
 
 The card, as built here:
   arms     C6 = the original checkpoint (deployed Hard's MLX state 5dafde11..., read-only); C9 = the same state plus
@@ -60,6 +63,7 @@ NS = "hard-deeper/20261202"
 BUILD_REL = "docs/superpowers/evidence/hard-deeper-pilot-build"
 SPLIT_REL = f"{BUILD_REL}/split.json"
 PINS_REL = f"{BUILD_REL}/pins.json"
+DROPPED_REL = f"{BUILD_REL}/dropped_keys.json"
 EV_REL = "docs/superpowers/evidence/hard-deeper-pilot"
 CACHE = pathlib.Path.home() / "twixt-cache" / "hard-deeper" / "pilot"
 
@@ -186,31 +190,103 @@ def split(pool: Sequence[Tuple[str, int, str]], *, n_val_min: int = N_VAL_MIN, n
                          "n_games": len({r[0] for r in train})}}
 
 
+def recover_dropped_keys(root: pathlib.Path = ROOT) -> Dict[str, Any]:
+    """Entry 114's recovery, under the user's key-source approval; reads nothing else. Candidates: the H-TB training
+    keys at plies 1-3. Sources, keyed after plies 1-3: E1 = the benchmark's openings from their generator (no file);
+    E2 = G3's committed games, the field `moves`, its first 3 entries only; E3 = Diagnostic O's `prefix` entries of
+    length 1 or 3 (longer prefixes are skipped by length, never replayed). Returns the hits with their ply and
+    sources; `record_dropped_keys` verifies them."""
+    from . import htb_onpolicy as H
+
+    def after(moves):
+        states = H.replay(moves[:3])
+        return {P.state_key(states[i]) for i in range(1, len(states))}
+
+    train = read_approved_metadata(root)["train"]
+    cand = {k: p for _, p, k in train if 1 <= p <= 3}
+    src: Dict[str, set] = {"E1": set(), "E2": set(), "E3": set()}
+    for moves in H.bench_openings():
+        src["E1"] |= after(moves)
+    g3 = H._game_files(root, H.G3_GAMES)
+    for f in g3:
+        src["E2"] |= after(json.loads(f.read_text())["moves"][:3])
+    prefixes = [e["prefix"] for e in json.loads((root / H.DIAG_O).read_text()) if len(e["prefix"]) in (1, 3)]
+    for pre in prefixes:
+        src["E3"].add(P.state_key(H.replay(pre)[-1]))
+    hits = sorted(k for k in cand if any(k in v for v in src.values()))
+    return {"keys": [{"key": k, "ply": cand[k], "sources": [n for n in ("E1", "E2", "E3") if k in src[n]]}
+                     for k in hits],
+            "sources": {"E1_openings": len(H.bench_openings()), "E2_game_files": len(g3),
+                        "E3_prefixes_len_1_or_3": len(prefixes), "candidates_plies_1_3": len(cand)}}
+
+
+def record_dropped_keys(root: pathlib.Path = ROOT, *, pool_kw: Optional[Mapping[str, int]] = None) -> Dict[str, Any]:
+    """Recover the keys, accept them only if they reproduce H-MX's dropped-key hash and order hash and leave the
+    card's pool (`reconstruct_pool`), then write dropped_keys.json create-only. Refuses before any read if it exists."""
+    if (root / DROPPED_REL).exists():
+        raise Refused(f"{DROPPED_REL} already exists: the keys are recorded once")
+    meta = read_approved_metadata(root)
+    got = recover_dropped_keys(root)
+    keys = [r["key"] for r in got["keys"]]
+    pool = reconstruct_pool(meta["train"], keys, order_sha256=meta["order_sha256"],
+                            dropped_sha256=meta["dropped_sha256"], **dict(pool_kw or {}))
+    out = {"kind": "hard-deeper-pilot-dropped-keys/1",
+           "what": "The H-TB training keys H-MX dropped as E1-E3 (htb_mix.mix_selection). H-MX recorded only their "
+                   "hash; recovered and verified under ledger Post-closure entries 114-115. sources: E1 = benchmark "
+                   "openings (generator), E2 = G3 games, E3 = Diagnostic O positions; ply = the training row's ply.",
+           "keys": got["keys"], "n": len(keys), "dropped_keys_sha256": P._jsha(sorted(keys)),
+           "verified": {"mx_record": MX_RECORD_REL, "tb_dropped_keys_sha256": meta["dropped_sha256"],
+                        "tb_order_sha256": meta["order_sha256"], "pool": pool["record"]["pool"],
+                        "pool_keys_sha256": pool["record"]["pool_keys_sha256"]},
+           "reads": got["sources"]}
+    (root / BUILD_REL).mkdir(parents=True, exist_ok=True)
+    with open(root / DROPPED_REL, "x") as fh:
+        fh.write(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    return out
+
+
 def dropped_keys_source(root: pathlib.Path = ROOT) -> Dict[str, Any]:
-    """The E1-E3 keys to drop. NOT APPROVED: the approved reads cannot recover them (Post-closure entry 113), and
-    `htb_onpolicy.build_exclusions` is not to be called. Replaced only after the user approves a key source."""
-    raise Refused("the E1-E3 key source is not approved (Post-closure entry 113): the split cannot be frozen")
+    """The E1-E3 keys to drop: the committed dropped_keys.json, accepted only if its keys hash to its own recorded
+    hash and to H-MX's `selection.tb_dropped_keys_sha256`. Refuses if the file is missing."""
+    path = root / DROPPED_REL
+    if not path.exists():
+        raise Refused(f"{DROPPED_REL} is missing: run `record-dropped-keys` first")
+    raw = path.read_bytes()
+    rec = json.loads(raw)
+    keys = [r["key"] for r in rec["keys"]]
+    want = json.loads((root / MX_RECORD_REL).read_text())["selection"]["tb_dropped_keys_sha256"]
+    if rec.get("kind") != "hard-deeper-pilot-dropped-keys/1" or len(set(keys)) != len(keys) or rec["n"] != len(keys):
+        raise Refused(f"{DROPPED_REL} is not a dropped-key record")
+    if P._jsha(sorted(keys)) != rec["dropped_keys_sha256"] or rec["dropped_keys_sha256"] != want:
+        raise Refused(f"{DROPPED_REL}'s keys do not reproduce H-MX's tb_dropped_keys_sha256")
+    return {"keys": keys, "dropped_sha256": want,
+            "record": {"file": DROPPED_REL, "sha256": hashlib.sha256(raw).hexdigest(), "n": len(keys)}}
 
 
 def read_approved_metadata(root: pathlib.Path = ROOT) -> Dict[str, Any]:
-    """The build's approved reads, and nothing else: the selection's TRAINING rows (game_id, ply, key) from the pinned
-    file (its validation arm is parsed with the file and never accessed) and H-MX's selection.tb.order_sha256."""
+    """The approved metadata reads, and nothing else: the selection's TRAINING rows (game_id, ply, key) from the pinned
+    file (its validation arm is parsed with the file and never accessed) and H-MX's `selection.tb.order_sha256` and
+    `selection.tb_dropped_keys_sha256`."""
     raw = (root / SELECTION_REL).read_bytes()
     if hashlib.sha256(raw).hexdigest() != SELECTION_SHA256:
         raise Refused(f"{SELECTION_REL} is not the pinned selection")
     train = [(r["game_id"], int(r["ply"]), r["key"]) for r in json.loads(raw)["rows"]["train"]]
-    order_sha256 = json.loads((root / MX_RECORD_REL).read_text())["selection"]["tb"]["order_sha256"]
-    return {"train": train, "order_sha256": order_sha256}
+    sel = json.loads((root / MX_RECORD_REL).read_text())["selection"]
+    return {"train": train, "order_sha256": sel["tb"]["order_sha256"], "dropped_sha256": sel["tb_dropped_keys_sha256"]}
 
 
-def freeze(root: pathlib.Path = ROOT) -> Dict[str, Any]:
-    """Card §3: the pool, then the split, written create-only with its pin. Refuses before writing while the key
-    source is unapproved."""
-    src = dropped_keys_source(root)                               # refuses today
+def freeze(root: pathlib.Path = ROOT, *, pool_kw: Optional[Mapping[str, int]] = None,
+           split_kw: Optional[Mapping[str, int]] = None) -> Dict[str, Any]:
+    """Card §3: the pool, then the split, written create-only with its pin. Refuses before any read if the split or
+    its pin exists, or if the dropped-key record is missing or does not verify."""
+    for rel in (SPLIT_REL, PINS_REL):
+        if (root / rel).exists():
+            raise Refused(f"{rel} already exists: the split is frozen once")
+    src = dropped_keys_source(root)
     meta = read_approved_metadata(root)
     pool = reconstruct_pool(meta["train"], src["keys"], order_sha256=meta["order_sha256"],
-                            dropped_sha256=src.get("dropped_sha256"))
-    out = {**split(pool["pool"]), "pool": pool["record"], "dropped_source": src.get("record")}
+                            dropped_sha256=meta["dropped_sha256"], **dict(pool_kw or {}))
+    out = {**split(pool["pool"], **dict(split_kw or {})), "pool": pool["record"], "dropped_source": src["record"]}
     raw = (json.dumps(out, sort_keys=True) + "\n").encode()
     (root / BUILD_REL).mkdir(parents=True, exist_ok=True)
     with open(root / SPLIT_REL, "xb") as fh:
@@ -758,12 +834,16 @@ def _load(path: pathlib.Path) -> Dict[str, Any]:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="hdn_pilot")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("record-dropped-keys")
     sub.add_parser("freeze")
     sub.add_parser("run")
     f = sub.add_parser("fit")
     f.add_argument("--arm", required=True, choices=("C6", "C9"))
     a = ap.parse_args(argv)
     try:
+        if a.cmd == "record-dropped-keys":
+            record_dropped_keys()
+            return 0
         if a.cmd == "freeze":
             freeze()
             return 0

@@ -47,9 +47,30 @@ def test_the_gate_is_closed_and_every_entry_refuses_writing_nothing(capsys):
     assert (ROOT / L.GATE_REL).read_text().splitlines()[-1] == "HDN_PILOT_AUTHORIZED = False"
     with pytest.raises(L.Refused, match="closed"):
         L.run()
-    for argv in (["run"], ["fit", "--arm", "C6"], ["fit", "--arm", "C9"], ["freeze"]):
+    for argv in (["run"], ["fit", "--arm", "C6"], ["fit", "--arm", "C9"]):
         assert L.main(argv) == L.EXIT["REFUSED"], argv
-    assert not (ROOT / L.EV_REL).exists() and not (ROOT / L.SPLIT_REL).exists() and not (ROOT / L.PINS_REL).exists()
+    assert not (ROOT / L.EV_REL).exists()
+
+
+def test_the_real_dropped_key_record_and_split_are_committed_verified_and_not_rewritten():
+    """Entries 114-115: the 11 keys are committed with their plies and sources, reproduce H-MX's hash, and the split
+    is frozen once from them. Both writers refuse in the repository. (Checks the files exist BEFORE calling either
+    writer, so this test can never freeze the real split.)"""
+    for rel in (L.DROPPED_REL, L.SPLIT_REL, L.PINS_REL):
+        assert (ROOT / rel).exists(), rel
+    src = L.dropped_keys_source(ROOT)
+    assert len(src["keys"]) == L.TB_DROPPED == 11
+    assert src["dropped_sha256"] == "b7e9553b734edaa05a2bf846982f0c40e0f4d354204d49d551349106c3ca9676"
+    rec = json.loads((ROOT / L.DROPPED_REL).read_text())
+    assert all(1 <= r["ply"] <= 3 and set(r["sources"]) <= {"E1", "E2", "E3"} and r["sources"] for r in rec["keys"])
+    assert rec["verified"]["pool"] == L.POOL
+    assert json.loads((ROOT / L.PINS_REL).read_text()) == {L.SPLIT_REL: _sha(ROOT / L.SPLIT_REL)}
+    sp = json.loads((ROOT / L.SPLIT_REL).read_text())
+    assert sp["pool"]["pool"] == L.POOL and sp["pool"]["dropped_keys_sha256"] == src["dropped_sha256"]
+    assert sp["dropped_source"]["sha256"] == _sha(ROOT / L.DROPPED_REL)
+    assert sp["training"]["n_rows"] == L.N_TRAIN and sp["validation"]["n_rows"] >= L.N_VAL_MIN
+    for argv in (["record-dropped-keys"], ["freeze"]):
+        assert L.main(argv) == L.EXIT["REFUSED"], argv
 
 
 def test_the_card_is_revision_0_and_its_numbers_are_as_written():
@@ -351,12 +372,127 @@ def test_the_split_is_by_whole_game_and_follows_the_two_hash_orders():
         L.split(meta[:20], n_val_min=50, n_train=1)
 
 
-def test_freeze_refuses_before_reading_or_writing_while_the_key_source_is_unapproved(tmp_path, monkeypatch):
+# The key recovery (entries 114-115) on a fake tree: real positions planted among fake keys. Each source also holds
+# something the recovery must NOT read: a 4th G3 move and a length-4 prefix that are illegal (replaying them STOPs),
+# and a length-2 prefix whose position is planted in the training rows but is not H-MX's.
+OPEN = [[5, 5], [8, 9], [12, 12], [15, 3]]
+G3 = [[3, 4], [20, 20], [10, 11], [99, 99]]
+SMOKE = [[4, 6], [19, 17], [9, 14]]
+D1, D3, D2 = [[6, 6]], [[6, 6], [7, 18], [11, 2]], [[13, 13], [14, 14]]
+PK = dict(n_rows=480, n_dropped=5, n_mx=200, n_pool=275)
+SK = dict(n_val_min=50, n_train=150)
+
+
+def _key(moves):
+    return P.state_key(H.replay(moves)[-1])
+
+
+def _key_tree(tmp_path, monkeypatch, *, mx_extra=()):
+    """A fake repository: selection, H-MX record (from htb_mix's own mix_selection), G3 games and Diagnostic O."""
+    root = tmp_path / "repo"
+    meta = _fake_meta()
+    truth = {(0, 1): _key(OPEN[:1]), (8, 3): _key(OPEN[:3]), (16, 2): _key(G3[:2]), (24, 1): _key(D1),
+             (32, 3): _key(D3)}
+    decoys = {(40, 2): _key(D2), (48, 7): _key(G3[:1] + [[9, 9]])}     # not a dropped key / ply outside 1-3
+    for (i, ply), k in {**truth, **decoys}.items():
+        meta[i] = (meta[i][0], ply, k)
+    raw = json.dumps({"rows": {"train": [{"game_id": g, "ply": p, "key": k} for g, p, k in meta], "val": []}}).encode()
+    (root / L.SELECTION_REL).parent.mkdir(parents=True)
+    (root / L.SELECTION_REL).write_bytes(raw)
+    monkeypatch.setattr(L, "SELECTION_SHA256", hashlib.sha256(raw).hexdigest())
+    keys = [k for _, _, k in meta]
+    dropped = set(truth.values()) | {keys[i] for i in mx_extra}
+    ex = H.Exclusions(e1=dropped, e2=set(), e3=set(), e4=set())
+    op = [hashlib.sha256(f"op{i}".encode()).hexdigest() for i in range(10)]
+    val = [hashlib.sha256(f"v{i}".encode()).hexdigest() for i in range(10)]
+    sel = MX.mix_selection({"op_train": op, "op_val": val[:5], "tb_train": keys, "tb_val": val[5:]}, ex,
+                           n_op=10, n_tb=200, tb_pool=len(keys) - len(dropped))
+    (root / L.MX_RECORD_REL).parent.mkdir(parents=True)
+    (root / L.MX_RECORD_REL).write_text(json.dumps({"selection": sel["record"]}))
+    for d, moves in zip(H.G3_GAMES, (G3, SMOKE)):
+        (root / d).mkdir(parents=True)
+        (root / d / "g0.json").write_text(json.dumps({"moves": moves, "result": "never read"}))
+    (root / H.DIAG_O).parent.mkdir(parents=True)
+    (root / H.DIAG_O).write_text(json.dumps([{"prefix": x} for x in (D1, D3, D2, [[1, 1], [99, 99], [2, 2], [3, 3]])]))
+    monkeypatch.setattr(H, "bench_openings", lambda: [OPEN])
+    return root, truth, decoys
+
+
+def test_record_dropped_keys_recovers_exactly_h_mx_s_keys_and_writes_them_once(tmp_path, monkeypatch):
+    root, truth, decoys = _key_tree(tmp_path, monkeypatch)
+    out = L.record_dropped_keys(root, pool_kw=PK)
+    got = {r["key"]: r for r in out["keys"]}
+    assert set(got) == set(truth.values()) and not set(got) & set(decoys.values())
+    assert {got[k]["ply"] for k in got} == {1, 2, 3}
+    assert got[truth[(0, 1)]]["sources"] == ["E1"] and got[truth[(16, 2)]]["sources"] == ["E2"]
+    assert got[truth[(24, 1)]]["sources"] == ["E3"] and got[truth[(8, 3)]]["sources"] == ["E1"]
+    assert out["dropped_keys_sha256"] == P._jsha(sorted(truth.values())) == out["verified"]["tb_dropped_keys_sha256"]
+    assert out["reads"] == {"E1_openings": 1, "E2_game_files": 2, "E3_prefixes_len_1_or_3": 2, "candidates_plies_1_3": 59}   # 60 at ply 1, one decoy moved to 7
+    assert json.loads((root / L.DROPPED_REL).read_text()) == out
+    with pytest.raises(L.Refused, match="already exists"):
+        L.record_dropped_keys(root, pool_kw=PK)
+
+
+def test_record_dropped_keys_refuses_and_writes_nothing_unless_h_mx_s_hashes_reproduce(tmp_path, monkeypatch):
+    root, _, _ = _key_tree(tmp_path, monkeypatch, mx_extra=(100,))          # H-MX also dropped a key we cannot see
+    with pytest.raises(L.Refused, match="dropped keys|dropped-key hash"):
+        L.record_dropped_keys(root, pool_kw={**PK, "n_dropped": 6, "n_pool": 274})
+    with pytest.raises(L.Refused):
+        L.record_dropped_keys(root, pool_kw=PK)
+    assert not (root / L.DROPPED_REL).exists()
+
+
+def test_dropped_keys_source_accepts_only_a_record_that_reproduces_h_mx_s_hash(tmp_path, monkeypatch):
+    root, truth, _ = _key_tree(tmp_path, monkeypatch)
+    with pytest.raises(L.Refused, match="missing"):
+        L.dropped_keys_source(root)
+    L.record_dropped_keys(root, pool_kw=PK)
+    src = L.dropped_keys_source(root)
+    assert set(src["keys"]) == set(truth.values()) and src["record"]["sha256"] == _sha(root / L.DROPPED_REL)
+    good = (root / L.DROPPED_REL).read_text()
+    rec = json.loads(good)
+    rec["keys"], rec["n"] = rec["keys"][1:], 4
+    rec["dropped_keys_sha256"] = P._jsha(sorted(r["key"] for r in rec["keys"]))
+    (root / L.DROPPED_REL).write_text(json.dumps(rec))
+    with pytest.raises(L.Refused, match="reproduce"):
+        L.dropped_keys_source(root)
+    rec = json.loads(good)
+    rec["keys"][0]["key"] = "0" * 64
+    (root / L.DROPPED_REL).write_text(json.dumps(rec))
+    with pytest.raises(L.Refused, match="reproduce"):
+        L.dropped_keys_source(root)
+    rec = json.loads(good)
+    rec["n"] = 4
+    (root / L.DROPPED_REL).write_text(json.dumps(rec))
+    with pytest.raises(L.Refused, match="not a dropped-key record"):
+        L.dropped_keys_source(root)
+
+
+def test_freeze_refuses_before_reading_or_writing_without_the_key_record(tmp_path, monkeypatch):
     reads = []
     monkeypatch.setattr(L, "read_approved_metadata", lambda root: reads.append(root))
-    with pytest.raises(L.Refused, match="not approved"):
+    with pytest.raises(L.Refused, match="missing"):
         L.freeze(tmp_path)
     assert reads == [] and not any(tmp_path.iterdir())
+
+
+def test_freeze_writes_the_split_and_its_pin_once_from_the_recorded_keys(tmp_path, monkeypatch):
+    root, truth, _ = _key_tree(tmp_path, monkeypatch)
+    L.record_dropped_keys(root, pool_kw=PK)
+    out = L.freeze(root, pool_kw=PK, split_kw=SK)
+    sp = json.loads((root / L.SPLIT_REL).read_text())
+    assert sp == json.loads(json.dumps(out)) and json.loads((root / L.PINS_REL).read_text()) == {
+        L.SPLIT_REL: _sha(root / L.SPLIT_REL)}
+    assert sp["pool"]["pool"] == 275 and sp["dropped_source"]["sha256"] == _sha(root / L.DROPPED_REL)
+    pool_keys = {r[2] for r in sp["validation"]["rows"]} | {r[2] for r in sp["training"]["rows"]}
+    assert not pool_keys & set(truth.values()) and sp["training"]["n_rows"] == 150
+    reads = []
+    monkeypatch.setattr(L, "read_approved_metadata", lambda r: reads.append(r))
+    for rel in (L.SPLIT_REL, L.PINS_REL):
+        with pytest.raises(L.Refused, match="already exists"):
+            L.freeze(root, pool_kw=PK, split_kw=SK)
+        (root / rel).unlink()
+    assert reads == []
 
 
 # ───────────────────────────────────────────── scores, bootstrap, verdict ─────────────────────────────────────────────
