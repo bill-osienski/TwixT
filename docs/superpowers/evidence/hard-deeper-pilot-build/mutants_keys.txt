@@ -1,0 +1,34 @@
+mutants_keys.py (sha256 f931e7f0d39d017a733177ae84c40733dae6ab46326b4f66055503be4dd5c72d), attempt 2, run 2026-12-04T04:28:50Z at 3eac071c + uncommitted: the extra test and the single 3-move cut
+control (unmutated): exit 0; ============================== 45 passed in 1.93s ==============================
+CAUGHT   L2 on every parameter (uniform recipe)  <- test_C9_passes_the_first_update_check_and_its_L2_names_are_C6s, test_the_recipes_uniform_L2_would_fail_the_first_update_check, test_ablation_makes_the_added_block_the_identity_and_reset_restores_only_its_features, test_run_with_the_gate_open_fits_both_arms_and_judges
+CAUGHT   L2 mask drops a shared tensor  <- test_C6_with_the_L2_mask_is_the_existing_recipe_bitwise
+CAUGHT   L0-D unchecked  <- test_the_mask_is_not_vacuous_excluding_a_shared_block_changes_the_fit
+CAUGHT   L0-D also excuses the convolutions  <- test_L0_D_flags_any_single_added_tensor_other_than_gamma2_beta2[conv1.weight]
+CAUGHT   added gamma2 not zero at the start  <- test_added_blocks_start_at_the_seeded_identity, test_L0_C9_equals_C6_bitwise_at_the_start_and_the_check_sees_a_difference, test_C9_passes_the_first_update_check_and_its_L2_names_are_C6s, test_the_recipes_uniform_L2_would_fail_the_first_update_check, test_ablation_makes_the_added_block_the_identity_and_reset_restores_only_its_features, test_run_with_the_gate_open_fits_both_arms_and_judges
+CAUGHT   added BN statistics not set  <- test_the_added_running_statistics_are_the_population_moments_of_the_blocks_input
+CAUGHT   split by row, not by game  <- test_the_split_is_by_whole_game_and_follows_the_two_hash_orders, test_freeze_writes_the_split_and_its_pin_once_from_the_recorded_keys, test_run_with_the_gate_open_fits_both_arms_and_judges, test_run_is_void_with_a_record_when_a_fit_process_fails, test_run_refuses_and_writes_nothing_when_a_binding_fails[kw1-closed], test_run_is_void_at_L0_when_C9_does_not_start_as_C6, test_a_fit_process_refuses_outside_an_open_run
+CAUGHT   validation game order ignored  <- test_the_split_is_by_whole_game_and_follows_the_two_hash_orders
+CAUGHT   dropped keys not removed from the pool  <- test_the_pool_reconstruction_matches_htb_mix_s_own_selection_on_fake_keys, test_record_dropped_keys_recovers_exactly_h_mx_s_keys_and_writes_them_once, test_dropped_keys_source_accepts_only_a_record_that_reproduces_h_mx_s_hash, test_freeze_writes_the_split_and_its_pin_once_from_the_recorded_keys
+CAUGHT   bootstrap by row  <- test_the_game_bootstrap_resamples_whole_games_with_the_cards_seed
+CAUGHT   lower bound at the 5th percentile  <- test_the_game_bootstrap_resamples_whole_games_with_the_cards_seed
+CAUGHT   L1 threshold lowered  <- test_the_card_is_revision_0_and_its_numbers_are_as_written, test_the_verdict_names_the_first_failing_check[kw1-NO_OPENING]
+CAUGHT   L3 ignores the value MSE  <- test_the_verdict_names_the_first_failing_check[kw4-NO_DEPTH_GAIN]
+CAUGHT   L3 ignores the lower bound  <- test_the_verdict_names_the_first_failing_check[kw5-NO_DEPTH_GAIN]
+CAUGHT   L1-F decides  <- test_the_verdict_names_the_first_failing_check[kw3-NO_DEPTH_GAIN], test_L1_F_and_single_block_ablations_are_descriptive_only, test_run_with_the_gate_open_fits_both_arms_and_judges
+CAUGHT   gate ignored  <- test_the_gate_is_closed_and_every_entry_refuses_writing_nothing, test_run_refuses_and_writes_nothing_when_a_binding_fails[kw1-closed]
+CAUGHT   fit allowed outside an open run  <- test_a_fit_process_refuses_outside_an_open_run
+CAUGHT   C9 not checked for L0  <- test_run_is_void_at_L0_when_C9_does_not_start_as_C6
+CAUGHT   recovery reads every G3 move  <- test_record_dropped_keys_recovers_exactly_h_mx_s_keys_and_writes_them_once, test_record_dropped_keys_refuses_and_writes_nothing_unless_h_mx_s_hashes_reproduce, test_record_dropped_keys_needs_h_mx_s_dropped_key_hash_not_only_its_order_hash, test_dropped_keys_source_accepts_only_a_record_that_reproduces_h_mx_s_hash, test_freeze_writes_the_split_and_its_pin_once_from_the_recorded_keys
+CAUGHT   recovery replays every prefix  <- test_record_dropped_keys_recovers_exactly_h_mx_s_keys_and_writes_them_once, test_record_dropped_keys_refuses_and_writes_nothing_unless_h_mx_s_hashes_reproduce, test_record_dropped_keys_needs_h_mx_s_dropped_key_hash_not_only_its_order_hash, test_dropped_keys_source_accepts_only_a_record_that_reproduces_h_mx_s_hash, test_freeze_writes_the_split_and_its_pin_once_from_the_recorded_keys
+CAUGHT   recovery also reads length-2 prefixes  <- test_record_dropped_keys_recovers_exactly_h_mx_s_keys_and_writes_them_once, test_record_dropped_keys_needs_h_mx_s_dropped_key_hash_not_only_its_order_hash, test_dropped_keys_source_accepts_only_a_record_that_reproduces_h_mx_s_hash, test_freeze_writes_the_split_and_its_pin_once_from_the_recorded_keys
+CAUGHT   candidates at every ply  <- test_record_dropped_keys_recovers_exactly_h_mx_s_keys_and_writes_them_once
+CAUGHT   E3 keys filed under E2  <- test_record_dropped_keys_recovers_exactly_h_mx_s_keys_and_writes_them_once
+CAUGHT   record skips H-MX's dropped-key hash  <- test_record_dropped_keys_refuses_and_writes_nothing_unless_h_mx_s_hashes_reproduce, test_record_dropped_keys_needs_h_mx_s_dropped_key_hash_not_only_its_order_hash
+CAUGHT   record overwrites  <- test_the_real_dropped_key_record_and_split_are_committed_verified_and_not_rewritten, test_record_dropped_keys_recovers_exactly_h_mx_s_keys_and_writes_them_once
+CAUGHT   source skips its own hash  <- test_dropped_keys_source_accepts_only_a_record_that_reproduces_h_mx_s_hash
+CAUGHT   source skips H-MX's hash  <- test_dropped_keys_source_accepts_only_a_record_that_reproduces_h_mx_s_hash
+CAUGHT   source accepts a miscounted record  <- test_dropped_keys_source_accepts_only_a_record_that_reproduces_h_mx_s_hash
+CAUGHT   freeze rewrites an existing split  <- test_the_real_dropped_key_record_and_split_are_committed_verified_and_not_rewritten, test_freeze_writes_the_split_and_its_pin_once_from_the_recorded_keys
+CAUGHT   freeze without the key record  <- test_freeze_refuses_before_reading_or_writing_without_the_key_record, test_freeze_writes_the_split_and_its_pin_once_from_the_recorded_keys
+30/30 caught
+exit 0

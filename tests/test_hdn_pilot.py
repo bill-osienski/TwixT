@@ -442,6 +442,18 @@ def test_record_dropped_keys_refuses_and_writes_nothing_unless_h_mx_s_hashes_rep
     assert not (root / L.DROPPED_REL).exists()
 
 
+def test_record_dropped_keys_needs_h_mx_s_dropped_key_hash_not_only_its_order_hash(tmp_path, monkeypatch):
+    """The order hash is blind to a dropped key ranked after H-MX's cutoff (entry 113), so the dropped-key hash is
+    what makes the 11 exact: with the order hash intact and that hash different, nothing is written."""
+    root, _, _ = _key_tree(tmp_path, monkeypatch)
+    rec = json.loads((root / L.MX_RECORD_REL).read_text())
+    rec["selection"]["tb_dropped_keys_sha256"] = "0" * 64
+    (root / L.MX_RECORD_REL).write_text(json.dumps(rec))
+    with pytest.raises(L.Refused, match="dropped-key hash"):
+        L.record_dropped_keys(root, pool_kw=PK)
+    assert not (root / L.DROPPED_REL).exists()
+
+
 def test_dropped_keys_source_accepts_only_a_record_that_reproduces_h_mx_s_hash(tmp_path, monkeypatch):
     root, truth, _ = _key_tree(tmp_path, monkeypatch)
     with pytest.raises(L.Refused, match="missing"):

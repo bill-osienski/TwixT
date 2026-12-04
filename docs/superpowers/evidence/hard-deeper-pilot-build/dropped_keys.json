@@ -1,0 +1,102 @@
+{
+ "dropped_keys_sha256": "b7e9553b734edaa05a2bf846982f0c40e0f4d354204d49d551349106c3ca9676",
+ "keys": [
+  {
+   "key": "03beb93866d7bcefc633e37615e6389749c145d052b35e8f0d3eaa85593bd1eb",
+   "ply": 2,
+   "sources": [
+    "E2"
+   ]
+  },
+  {
+   "key": "10b6e260f15c16239420591d5ab7e3172fdfd6f1b23ff7837f562efa45c3844f",
+   "ply": 1,
+   "sources": [
+    "E1"
+   ]
+  },
+  {
+   "key": "17f4049bb0c796915bf940ac3b895782a583c5251eaf99da7511b29d346fc48b",
+   "ply": 2,
+   "sources": [
+    "E2"
+   ]
+  },
+  {
+   "key": "2e95b4d77f3997b009986a193f9d53665d59517f035a4d04c69d5526e942ba3f",
+   "ply": 2,
+   "sources": [
+    "E2"
+   ]
+  },
+  {
+   "key": "2ff144d0fb45206f7fe9ae5fd5b42c7aec6279f087d69e90d05bacaafb960fdc",
+   "ply": 1,
+   "sources": [
+    "E1",
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "key": "583e9b496a07fc7e00a11ee274be0eda0339b40debc1f4b9bb51df9c5c8bde5e",
+   "ply": 3,
+   "sources": [
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "key": "6fc5cdf59f8ad45ae71e41620f47a9419769a4169f5ef25987a3a9ef4d2808a2",
+   "ply": 1,
+   "sources": [
+    "E1"
+   ]
+  },
+  {
+   "key": "77a04ed0851f8d835cb4a05618dc1536f50fae57ac6443302bc2f3d40ee425f8",
+   "ply": 2,
+   "sources": [
+    "E2"
+   ]
+  },
+  {
+   "key": "7eb160b7af28516bf4ea91025423cc69f84db50ea37ac52bb1e1dae0b4fba3cb",
+   "ply": 2,
+   "sources": [
+    "E2"
+   ]
+  },
+  {
+   "key": "de8b8b750864f5b2e660c13dabaffb6a9a0b341c10969f6d9f93ca1b975909b4",
+   "ply": 3,
+   "sources": [
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "key": "fa540874a57bbd11e99d02967fd7f7f70c9252c62001530b13a083ff337c3838",
+   "ply": 1,
+   "sources": [
+    "E1"
+   ]
+  }
+ ],
+ "kind": "hard-deeper-pilot-dropped-keys/1",
+ "n": 11,
+ "reads": {
+  "E1_openings": 201,
+  "E2_game_files": 222,
+  "E3_prefixes_len_1_or_3": 220,
+  "candidates_plies_1_3": 473
+ },
+ "verified": {
+  "mx_record": "docs/superpowers/evidence/htb-mix-fit/record.json",
+  "pool": 119989,
+  "pool_keys_sha256": "064a6b1c7f51e04992036d4abb9cfb1d4d59c8030c6408cededee1a4479b722e",
+  "tb_dropped_keys_sha256": "b7e9553b734edaa05a2bf846982f0c40e0f4d354204d49d551349106c3ca9676",
+  "tb_order_sha256": "b05cbf9858c383fef60e23f7980a7d5c7aba93af5e5ffc76c3cd35dec6253a51"
+ },
+ "what": "The H-TB training keys H-MX dropped as E1-E3 (htb_mix.mix_selection). H-MX recorded only their hash; recovered and verified under ledger Post-closure entries 114-115. sources: E1 = benchmark openings (generator), E2 = G3 games, E3 = Diagnostic O positions; ply = the training row's ply."
+}

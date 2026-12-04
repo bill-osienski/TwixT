@@ -1,0 +1,12 @@
+Entry 115 test record, 2026-12-04T04:33:41Z, worktree at 3eac071c + uncommitted: hdn_pilot single 3-move cut, one added test
+== pytest tests/test_hdn_pilot.py
+============================== 45 passed in 2.01s ==============================
+== pytest tests/test_hdn_timing.py
+FAILED tests/test_hdn_timing.py::test_the_gate_is_closed_and_a_closed_gate_refuses_before_anything_is_written
+FAILED tests/test_hdn_timing.py::test_the_wrapper_refuses_outside_a_launch_tree
+======================== 2 failed, 22 passed in 13.83s =========================
+== pytest tests/test_gate_inventory.py
+FAILED tests/test_gate_inventory.py::test_THE_GATE_INVENTORY_IS_EXACTLY_WHAT_THE_SOURCE_CONTAINS
+FAILED tests/test_gate_inventory.py::test_THE_COUNT_IS_DERIVED_AND_ANY_REPORT_SAYING_OTHERWISE_IS_WRONG
+========================= 2 failed, 6 passed in 53.07s =========================
+(test_hdn_timing: the two by-design failures of entry 113; test_gate_inventory: the pre-existing HCS/HPC/HSP disagreement, unchanged)

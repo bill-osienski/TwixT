@@ -198,15 +198,15 @@ def recover_dropped_keys(root: pathlib.Path = ROOT) -> Dict[str, Any]:
     sources; `record_dropped_keys` verifies them."""
     from . import htb_onpolicy as H
 
-    def after(moves):
-        states = H.replay(moves[:3])
+    def after(moves):                       # callers pass at most 3 moves: the read itself is the cut
+        states = H.replay(moves)
         return {P.state_key(states[i]) for i in range(1, len(states))}
 
     train = read_approved_metadata(root)["train"]
     cand = {k: p for _, p, k in train if 1 <= p <= 3}
     src: Dict[str, set] = {"E1": set(), "E2": set(), "E3": set()}
     for moves in H.bench_openings():
-        src["E1"] |= after(moves)
+        src["E1"] |= after(moves[:3])
     g3 = H._game_files(root, H.G3_GAMES)
     for f in g3:
         src["E2"] |= after(json.loads(f.read_text())["moves"][:3])
