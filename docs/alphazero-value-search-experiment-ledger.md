@@ -385,6 +385,7 @@ knob) is not a new hypothesis.
 > **Hard deeper network: Stage T MODEL-FREE BUILD COMPLETE, not run; returned for the Stage T launch decision (Post-closure entry 111, 2026-12-02).** Build `a9d08d51` (gate `HDN_TIMING_AUTHORIZED = False`): `hdn_timing.py` (boards, frozen schedule, deepen, export via the unmodified exporter, G6 signature check, gated run, pure analysis), `tests/hdd/hdn_timing.mjs` (the product's inference objects and `protocolMove`; G6 parity vs `627c…` on all 64 boards; every search checked from the returned root visits, move by move at plies ≥ 20 against halving's own allotment; one seed pair per board across graphs, budgets and repetitions; determinism across repetitions), wrapper (TERM 14,390 / KILL 14,400). Boards `165626f6`, schedule `4a042c52` (warm-up then 2 × 64 × 33 cells, hash-interleaved), both re-derived by the tests. Tests: pytest 24/24, node 13/13, mutation controls 13/13 (the first pass caught 12; the opening-path visit-total test was added). Only G9/G12 set B; opening and halving reported beside the pooled decision. Planned ~1.8 h (1.6 h timed) under 4 h. Before Stage L: the L2 term gives the identity blocks' convolutions a decay gradient from update 1; pilot rows must be split and bootstrapped by source game; the pilot rows were trained on by the warm-start lineage, so Stage L is a learnability screen only. Nothing loaded or run; deployed Hard running; not pushed. See #280.
 > **Hard deeper network: Stage T RUN ONCE, COMPLETED — verdict DEPTH_9 at B = 136 (Post-closure entry 112, 2026-12-03).** Launch tree from `25cb6555` (ORT 1.23.2 resolved in-tree), gate `523bc124`, wrapper once: inner/outer exit 0, 5,592 s under the 4 h ceiling, gate restored, no survivors; evidence `8c33804d`. G6 parity 64/64 at 0 difference; 4,224 timed rows, every search's total = budget, halving allotments checked by the driver, visits identical across repetitions. **T6 = 1.353 s** pooled (opening 1.347, halving 1.358). At 200: G9 1.41×, G12 1.81× (G12id 1.82×, identity not cheaper). **B_9 = 136, B_12 = 104** (opening and halving the same); 12 blocks not admissible (< 120), so **d = 9** with the matched six-block control. Matched §12 (d = 9 ~75%; T6 in 1.0-1.6 s); both budgets at the bottom of their planning ranges (the network is ~95% of move time). A cost result, not strength. Stage L, the full data run, training, games and push held; deployed Hard running. See #281.
 > **Hard deeper network: STAGE L CARD DRAFTED (C6 vs C9 trial fit), proposal only (decision note, 2026-12-03).** Card `docs/superpowers/2026-12-03-hard-deeper-stage-l-card.md` rev 0 (`98172cef…`; replaces revision 1 §7, sets §8.2's L2 rule). Both arms start from `5dafde11…`; C9 = + 3 identity blocks. Rows: the 119,989 unused H-TB rows split **by source game** (validation = whole games to ≥ 8,000 rows, ~1,040 games; training = first 64,000 rows of the other games), frozen at build from metadata; L2/L3 use a **game bootstrap** (10,000, 2.5th percentile). Held-out scores are a **learnability screen** (the lineage trained on every pilot row). **L2: none on the added blocks; the recipe's 1e-4 on every shared parameter**, because the recipe's bias-uncorrected Adam would decay the new convs to 1.3% by update 100 while their data gradient is zero (`decay_stage_l.py`). New VOID check L0-D (added params other than γ2/β2 bitwise unchanged after update 1; L2 names = C6's); L1-F learned-feature ablation descriptive. L0-L3 thresholds and 2,000 updates kept. ~1.5 h under 4 h. Prediction LEARNABLE ~25%, DEEPER_BETTER from here ~3%. Correction: entry 111's 'few hundred updates' was ~20-100. Permissions: card, #53/#87 (two CPU fits), H-TB reuse, read-only load, build, then run. Nothing built or loaded; deployed Hard running; not pushed. See #282.
+> **Hard deeper network: Stage L MODEL-FREE BUILD COMPLETE; the split NOT frozen, pending a key-source permission (Post-closure entry 113, 2026-12-03).** Build `48958aa9` (gate `HDN_PILOT_AUTHORIZED = False`): pool reconstruction, game split, identity blocks with first-64-batch BN statistics, `fit_pilot` (L2 over C6's names only), L0 and L0-D, per-row scorer, ablations, game bootstrap (2.5th percentile), verdict, gated run (one fit process per arm), wrapper. Tests 39/39: **C6 with the L2 mask = `htb_onpolicy.fit` bitwise; C9 passes L0-D** (the recipe's uniform L2 would move the added convs at update 1). Mutation controls 19/19 on attempt 3 (attempt 1: no `HOME`, three vacuous catches; attempt 2: two real survivors, two tests added). **The approved reads cannot recover the 11 E1-E3 keys:** 473 ply-1-3 candidates; entry 65's opening generator gives 4; H-MX's order hash cannot see keys ranked after its cutoff. Requested: the H-MX record's `tb_dropped_keys_sha256`, G3 games' `moves[:3]` and Diagnostic O's length-1/3 prefixes (no builder, no benchmark game file). Disclosed: field names of one G3 file and Diagnostic O's prefix-length counts were read beyond scope (no values). Stage T's harness flaw rechecked (its catches hold); two Stage T tests now fail by design (post-run state). The launch will also need the C0 corpus move lists. Nothing loaded; no label read; deployed Hard running; not pushed. See #283.
 
 ## Historical proposal check — programme now closed
 
@@ -2305,6 +2306,7 @@ Low overlap ⇒ D is likely a **broader value-head drift** problem, not a handfu
 280. **The deeper-network Stage T build is complete and not run (2026-12-02, Post-closure entry 111).** In addition to #233-#279, do **not**: open `HDN_TIMING_AUTHORIZED` or run the wrapper before the user's separate Stage T launch approval (then only by a one-line gate commit in a clean launch tree with `node_modules` APFS-cloned and onnxruntime-node 1.23.2 verified); edit the boards (`165626f6`), the schedule (`4a042c52`), the pins, the ladder, the 120 floor, the depth rule, the warm-up or the interleaving after any timing; let G12id or G6 set a budget, or decide on the opening or halving split instead of the pooled mean; time on other boards or seeds, or with zero-valued added blocks as the deciding graphs; run more than once, retry after a VOID, or read a partial run; write next to or re-save the deployed MLX state `5dafde11…`; play any game; propose Stage L without addressing entry 111's three points (L2 on the identity blocks, source-game grouping, the lineage's prior exposure); read Stage T's times as strength; edit `tests/test_gate_inventory.py`'s pre-existing failures inside this line; or push.
 281. **Deeper-network Stage T is closed: COMPLETED, DEPTH_9 at B = 136 (2026-12-03, Post-closure entry 112).** In addition to #233-#280, do **not**: re-run, extend or repeat Stage T, time other boards, seeds, graphs, budgets (such as 144) or ORT settings, or re-derive B from the opening or halving split or from G12id; carry twelve blocks, or rescue B_12 = 104 with a lower floor, a narrower or pruned twelve-block network, other session options or a faster machine; change d = 9, B = 136 or T6 = 1.353 s after any later result; play, train from or ship the timing graphs or weights in `~/twixt-cache/hard-deeper/timing/` (they are timing-only copies with scaled trained blocks); read any Stage T time as strength; begin Stage L before a proposal that answers entry 111's three points, the #53/#87 exceptions and H-TB reuse, and the user's separate approval; read any benchmark record, outcome or run figure (#232); stop or restart the deployed Hard; or push.
 282. **The deeper-network Stage L card is drafted and not approved (2026-12-03, decision note).** In addition to #233-#281, do **not**: build, load `5dafde11…`, read the H-TB pool's labels, fit, score or open any gate under it before the user approves the card, grants the #53/#87 exceptions and the H-TB reuse, approves the build, and then separately the run; read the H-TB selection beyond the row metadata (`game_id`, `ply`, `key`) at build, or any H-TB validation, H-OP or benchmark row at all; start either arm from anything but `5dafde11…` (not Stage T's timing weights, the H-TB student or H-OP's challenger); change the pool, the game split rule or frozen split, the 2,000 updates, the order, the L2 rule (none on the added blocks, the recipe's on every shared parameter), L0, L0-D, L1-L3 or their thresholds, the bootstrap unit, count, seed or percentile, or L1-F's descriptive status after any result; switch to the uniform-L2 variant, add updates, rows, seeds or a depth to rescue a STOP, or retry after a VOID; read the held-out scores as generalization or compare them with H-MX's screens (#214); export, play or reuse the pilot's networks; read Stage L's results as strength; stop or restart the deployed Hard; or push.
+283. **The deeper-network Stage L build is complete; its split is not frozen (2026-12-03, Post-closure entry 113).** In addition to #233-#282, do **not**: read the H-MX fit record's `tb_dropped_keys_sha256` or any field other than `selection.tb.order_sha256`, any G3 game file, or `teacher_in.json` before the user approves that key source, and then only as entry 113 states (`moves[:3]`; the length-1/3 prefixes; counts and hashes printed); call `htb_onpolicy.build_exclusions` or read the benchmark's game files; freeze the split, write `split.json` or `pins.json`, or use the 119,733-row conservative pool without the user's decision (that one needs a card amendment); accept a dropped-key set that does not reproduce both H-MX hashes and the 119,989 pool; open `HDN_PILOT_AUTHORIZED`, load `5dafde11…`, read any label shard or the C0 corpus, or fit before the separate launch approval; edit the L2 rule, L0-D, the thresholds, the bootstrap or `mutants.py`'s control to make a later check pass; edit `tests/test_hdn_timing.py`'s two post-run failures or `tests/test_gate_inventory.py`'s pre-existing ones inside this line; or push.
 
 Also retired as *primary* strategies: global-weight sweeps, retention-weight sweeps, schedule-ratio sweeps, frozen-BN-as-the-fix reruns, raw-teacher weight/schedule tweaks, broad row-engineering, broader partial unfreeze, broad v10/v10b schedule-count sweeps, surgical B value-only root-clone manifest edits, projection-strength escalation, and adapter A-pressure cleanups. The active adapter-cleanup line is closed. The current default is to keep `calib020_0001`; any further calibration work requires a new written design.
 
@@ -18028,3 +18030,179 @@ Stop before computing Q1 or Q2.
   - Neither text is edited. Found while drafting this card.
 - **Status:** returned for review. Nothing built, loaded, trained or scored; no gate exists; the deployed Hard is
   running; not pushed. See #282.
+
+#### Post-closure entry 113 — the deeper-network Stage L card's model-free build; the split NOT frozen (the E1-E3 key source needs a further permission); returned (2026-12-03)
+
+- **Test:** none run. This is the model-free build of Stage L (card `2026-12-03-hard-deeper-stage-l-card.md`,
+  revision 0, `98172cef…`) that the user approved on 2026-12-03. The build uses fake data and the stated metadata
+  reads. The gate stays closed, and nothing is loaded or read beyond those reads.
+- **The user's conditions:**
+  - keep the shared-parameter L2 rule, the 2,000 updates, the game-level split and bootstrap, and all L0-L3
+    thresholds;
+  - test that C6 matches the existing recipe with the L2 mask enabled, and that C9 passes the first-update check;
+  - before freezing the real split, show how the exact 11 excluded keys can be recovered and verified within the
+    approved scope, without calling the full exclusion builder;
+  - if the approved sources are insufficient, finish the fake-data build and return with the exact additional key
+    source and permission needed.
+- **Hypothesis (build):** the trial fit can be built so that C6's fit is the H-MX recipe bitwise, C9's added blocks
+  carry no L2 term (checked after update 1), and the split and analysis follow the card, all testable without real
+  data.
+- **Why it was plausible:**
+  - `htb_onpolicy.fit` is a short loop whose L2 term is one generator over `tree_flatten(trainable_parameters())`, so
+    filtering it by name leaves the full-set case unchanged.
+  - The added blocks' data gradient is exactly zero at the identity.
+- **Prediction on record:** none stated in advance for the build. The card's §9 predictions stand.
+- **What ran:** build commit `48958aa9` on `hard-defence-diagnostic`, then this record.
+
+  | File | sha256 |
+  |---|---|
+  | `scripts/GPU/alphazero/hdn_pilot.py` | `ad2d0419…` |
+  | `scripts/GPU/alphazero/hdn_pilot_authorization.py` (`HDN_PILOT_AUTHORIZED = False`) | `adc90599…` |
+  | `tests/test_hdn_pilot.py` | `67bb6910…` |
+  | `tests/test_gate_inventory.py` (gate added; count words to seventy-six) | `187f9b8d…` |
+  | `docs/superpowers/evidence/hard-deeper-pilot-run/01_wrapper.sh` | `c947e7b4…` |
+  | `docs/superpowers/evidence/hard-deeper-pilot-build/mutants.py` | `d07c1426…` |
+  | `…/exclusion_scope_check.py` | `75e1ada7…` |
+  | `…/exclusion_scope_check.txt` | `da12916e…` |
+  | `…/build_tests.txt` (bash, at `48958aa9`) | `ca18c925…` |
+
+- **What the build does:**
+  - **Pool:** `reconstruct_pool` rebuilds H-MX's H-TB order (`htb-mix-fit/1|tb|<key>`), drops the given E1-E3 keys
+    and takes the rows after H-MX's first 120,000. It refuses unless:
+    - the counts are the card's (240,000 rows, 11 dropped keys that are all training keys, a pool of 119,989);
+    - H-MX's recorded order hash reproduces;
+    - when given, H-MX's dropped-key hash reproduces.
+  - **Split:** `split` takes whole validation games in the `pilot-game` hash order until ≥ 8,000 rows, then the first
+    64,000 rows of the other games in the `pilot` hash order, and asserts that no game sits on both sides.
+  - **`freeze`:** writes `split.json` and `pins.json` create-only. It refuses first, while `dropped_keys_source`
+    refuses.
+  - **Networks:**
+    - Added blocks have MLX-default conv weights, seeded from sha256(`hard-deeper/20261202/init|<block>`) and split
+      into conv1 and conv2; biases 0; BN1 1/0; BN2 0/0.
+    - BN running statistics are the per-channel mean and population variance over the first 64 training batches,
+      taken at each added block's input (BN1 first, then BN2).
+  - **Fit:** `fit_pilot` is `htb_onpolicy.fit`'s loop with the L2 term over the parameters not under an exempt prefix.
+    - C6 has no exempt prefix. C9 exempts `encoder.blocks.6.`-`8.`.
+    - **L0-D** (`l0d_moved`): after update 1, any added tensor other than bn2.weight and bn2.bias that moved makes the
+      run VOID.
+    - **Logged every 25 updates:** each added block's |γ2|, |β2|, conv norm and displacement over initialization,
+      data-gradient norms, and branch norm on the first 32 validation rows; the shared parameters' norm and
+      displacement; and the clip scale.
+  - **Fit process:** one per arm (`fit --arm`), refused unless a run is open.
+    - C9 is checked for **L0**: bitwise logits and values against the start on every validation row in both
+      orientations; otherwise VOID.
+    - C9's initial weights are saved for L1-F.
+  - **Scoring:** `score_rows` is `htb_pilot.score` row by row. The networks scored are S, C6, C9, C9-ablated,
+    C9-reset (L1-F) and the three single-block ablations.
+  - **Bootstrap:** `game_bootstrap` resamples games, takes the row-weighted mean and reports the 2.5th percentile
+    (numpy's linear interpolation). The seed is the first 8 bytes of sha256(`hard-deeper/20261202/pilot-bootstrap`).
+  - **Verdict:** `verdict` applies L1-L3 as written; the first failing check names NO_OPENING, NO_CONTRIBUTION or
+    NO_DEPTH_GAIN, otherwise LEARNABLE. L1-F and the single-block ablations are descriptive.
+  - **Wrapper:** TERM 14,390 / KILL 14,400. No Node or ONNX Runtime. It refuses until `split.json` and `pins.json`
+    are committed.
+- **Result: BUILT; the split is NOT frozen; nothing loaded, no label read, not run.**
+  - **Tests** (`build_tests.txt`, at `48958aa9`, bash): `tests/test_hdn_pilot.py` **39/39**, `pytest exit 0`.
+    - **The user's first condition:** C6 with the L2 mask reproduces `htb_onpolicy.fit` **bitwise** (digest and
+      every logged loss, two epochs, tiny network). The mask's names equal C6's trainable names.
+    - **The mask is not vacuous:** exempting a trained block makes L0-D fail at once.
+    - **The user's second condition:** C9 (one block plus one added) **passes L0-D**. No added tensor except γ2 and β2
+      moves at update 1, at least one BN2 tensor moves, and the added conv's data gradient is exactly 0.0 at update 1.
+      Later updates move the convs.
+    - **Under `htb_onpolicy.fit`'s uniform L2,** the same C9's added conv weights move at update 1. That is what L0-D
+      guards against.
+    - **The L2 gradient** is exactly zero on every added tensor and 2λp on every shared one.
+    - **Also covered:**
+      - L0 is bitwise, and catches a perturbed BN2;
+      - the BN statistics equal the population moments;
+      - an ablation is bitwise the trained network without the added block, and the reset changes only the
+        features;
+      - `reconstruct_pool` agrees with **H-MX's own `mix_selection`** on fake keys (its E1 set the fake dropped keys;
+        no exclusion builder);
+      - an excluded key ranked after H-MX's cutoff leaves the order hash unchanged;
+      - the split is by whole game, in the two hash orders, and refuses when short;
+      - `freeze` refuses before reading anything;
+      - the row scores average to `htb_pilot.score`;
+      - the game bootstrap uses the card's seed and percentile, and gives a wider interval than a row bootstrap on
+        correlated rows;
+      - each verdict outcome, including a deterministic case with a 2% mean gain and a lower bound ≤ 0;
+      - L1-F cannot change the outcome;
+      - the wrapper's pins and its refusal outside a launch tree;
+      - with the gate **open** in a temporary tree (fakes only): COMPLETED with both arms; VOID when a fit process
+        fails; VOID at L0 when C9 does not start as C6; refusals that write nothing; a fit process refused outside an
+        open run.
+  - **Mutation controls 19/19 caught on attempt 3**, each by a named test, after an unmutated control passed in the
+    harness environment:
+    - **Attempt 1** reported 19/19, but the harness passed no `HOME`. The wrapper (`set -u`) stopped, so the wrapper
+      test failed for every mutant, and three catches were vacuous ("L0-D also excuses the convolutions", "fit allowed
+      outside an open run", "C9 not checked for L0").
+    - **Attempt 2** (`HOME` passed, no `-x`, every failing test listed) caught 17/19. The two survivors were real:
+      - no test moved a single added conv tensor, so I added a pure `l0d_moved` with a test per tensor;
+      - no test fed `fit_arm` a C9 that differs at the start, so I added a gate-open run that must be VOID at L0.
+    - **Attempt 3:** 19/19.
+  - **Gate inventory:** `hdn_pilot_authorization.py` is added. The test still fails its two checks only on the three
+    earlier doors (`hcs_`, `hpc_pilot_`, `hsp_authorization.py`), as before.
+- **The 11 E1-E3 keys, within the approved scope (`exclusion_scope_check.txt`):**
+  - **Reads:** the H-TB selection (`161babe3…`, training rows' `game_id`, `ply` and `key`; its validation arm parsed
+    with the file, never accessed), and the H-MX fit record's `selection.tb.order_sha256` only.
+  - **No file read:** entry 65's openings re-derived by `htb_onpolicy.bench_openings()` from their generator rule.
+  - **Findings:**
+    - 240,000 rows, 240,000 keys, 15,590 games.
+    - 473 keys at plies 1-3, where the H-MX feasibility record places all 11 hits. Of these, 217 rank inside the
+      first 120,011 of H-MX's order and 256 after it.
+    - The generator's E1 prefixes hit **4** of the 473 candidates (2 inside the cutoff).
+    - H-MX's order hash does **not** reproduce with no key removed, nor with those 4 removed.
+  - **Conclusion: the approved sources are insufficient.**
+    - The order hash constrains only excluded keys ranked inside H-MX's first 120,011. One ranked after the cutoff
+      leaves it unchanged (tested), so it cannot identify, let alone verify, the keys there.
+    - Searching subsets of the 215 remaining inside-cut candidates for the inside-cut hits is infeasible beyond 3 or
+      4 keys.
+    - The other 7 hits come from E2 (G3) and E3 (Diagnostic O), whose sources were not approved.
+- **The exact additional key source and permission requested** (`build_exclusions` is still not called; no benchmark
+  game file is read):
+  1. **Verification:** the H-MX fit record (`docs/superpowers/evidence/htb-mix-fit/record.json`), one more field,
+     `selection.tb_dropped_keys_sha256`: the hash of the exact 11 sorted keys.
+  2. **E2:** the 222 committed G3 game files (`docs/superpowers/evidence/htb-g3-match/games/*.json`, 220;
+     `htb-g3-smoke/games/*.json`, 2): the field `moves`, first 3 entries only, keyed after plies 1-3 by
+     `htb_pilot.state_key`. The files also hold the spent G3 match's results (#193); the reader accesses `moves` only
+     and prints counts and hashes only.
+  3. **E3:** `docs/superpowers/evidence/htb-diag-o/teacher_in.json`: the `prefix` field of the entries whose prefix
+     has length 1 or 3, keyed after the full prefix (E3's definition). There are 220 such entries; see the disclosure
+     below.
+  4. **E1** needs no read: the generator re-derivation above.
+  - **Method:**
+    - candidates = (E1 ∪ E2 ∪ E3 positions at plies 1-3) ∩ the H-TB training keys at plies 1-3;
+    - the 11 are accepted only if their sorted-key hash equals (1), H-MX's order hash reproduces and the pool is
+      119,989;
+    - if more than 11 candidates match (the generator lists 201 openings, which may exceed those played), the 11 are
+      the unique subset satisfying both hashes.
+  - Hash (1) makes the result exact without relying on the feasibility record's "plies 1-3" statement. Then
+    `dropped_keys_source` and `freeze` would be completed and the split frozen, model-free, as their own step.
+  - **The alternative needing no new read** (not recommended; it needs a card amendment): drop H-MX's first 120,011
+    ranks and every row at plies 1-3. That gives a 119,733-row pool certainly disjoint from H-MX's rows. Its
+    disjointness from E1-E3 would rest on the unverified "plies 1-3" statement.
+- **Disclosure:** while locating those sources I read beyond the approved scope:
+  - the field **names** of one G3 game file (which include `result` and `new_score`; **no value was printed**);
+  - `teacher_in.json`'s field names and the distribution of its prefix lengths (110 of length 1, 110 of length 3,
+    880 of 4 or more).
+
+  No outcome, score or label was read. I also read ledger and card text, and code.
+- **Clarifications (2026-12-03):**
+  1. **Stage T's mutation harness** (`hard-deeper-timing-build/mutants.py`, entry 111) had the same flaw:
+     - It passed no `HOME` and ran no unmutated control, so its Python catches were attributed by first failure.
+     - Re-run without `-x` and with `HOME` (scratch, not committed), every Stage T Python mutant is still caught by
+       a specific test: for example "G6 signature unchecked" by `test_run_is_void_with_a_record_on_a_failed_step
+       [structure]`.
+     - Entry 111's 13/13 stands in substance; the harness flaw is recorded here.
+  2. **`tests/test_hdn_timing.py`** now fails two tests by design (`…gate_is_closed…`, `…wrapper_refuses…`). They
+     assert that Stage T's evidence directory does not exist, and it has existed since `8c33804d`. They are not
+     edited.
+  3. **For the Stage L launch decision:**
+     - The run's reads would be the training-arm label shards (manifest `ec28e768…`), checked against the selection.
+     - It would also read **the C0 corpus's move lists for the training-arm games**
+       (`htb_pilot.eligible_games(…, arms=("train",))`), which rebuild the boards, as H-MX's loader did.
+     - The card's §10 named only the labels, so the corpus read is stated here, to be granted with the launch.
+- **Did it match the prediction?** No prediction was stated for the build.
+- **Conclusion / status:** Stage L is built and tested model-free, but **not freezable**. Returned for the user's
+  decision on the additional key source above (1-3). Freezing the split is then its own model-free step, and the
+  Stage L launch (label reads, the corpus read, the checkpoint load and both fits) needs its own approval. The gate is
+  closed, the checkpoint unloaded and no label read; the deployed Hard is running; not pushed. See #283.

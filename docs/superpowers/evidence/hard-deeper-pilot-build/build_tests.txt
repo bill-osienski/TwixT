@@ -1,0 +1,46 @@
+Stage L model-free build tests (deeper-network Stage L card revision 0, sha256 98172cef...). Fake data and tiny random networks only: no checkpoint, label, corpus or real split read; no gate opened in the repository.
+checked at 48958aa92ee09c778ba8acf4ba8bc9c0e11cd3e6; python 3.14.10; 2026-12-04T02:25:46Z; recorded with bash
+gate: HDN_PILOT_AUTHORIZED = False
+
+== pytest tests/test_hdn_pilot.py
+
+tests/test_hdn_pilot.py .......................................          [100%]
+
+============================== 39 passed in 1.88s ==============================
+pytest exit 0
+
+== pytest tests/test_gate_inventory.py (two failures from the earlier HCS/HPC/HSP doors expected, as before this build)
+FAILED tests/test_gate_inventory.py::test_THE_GATE_INVENTORY_IS_EXACTLY_WHAT_THE_SOURCE_CONTAINS
+FAILED tests/test_gate_inventory.py::test_THE_COUNT_IS_DERIVED_AND_ANY_REPORT_SAYING_OTHERWISE_IS_WRONG
+========================= 2 failed, 6 passed in 53.65s =========================
+inventory exit 1
+
+== pytest tests/test_hdn_timing.py (Stage T; since its evidence was committed at 8c33804d, two tests that assert the pre-run state fail by design)
+FAILED tests/test_hdn_timing.py::test_the_gate_is_closed_and_a_closed_gate_refuses_before_anything_is_written
+FAILED tests/test_hdn_timing.py::test_the_wrapper_refuses_outside_a_launch_tree
+======================== 2 failed, 22 passed in 13.88s =========================
+stage T pytest exit 1
+
+== mutation controls (docs/superpowers/evidence/hard-deeper-pilot-build/mutants.py; unmutated control first; no -x; every failing test listed)
+control (unmutated): exit 0; ============================== 39 passed in 1.91s ==============================
+CAUGHT   L2 on every parameter (uniform recipe)  <- test_C9_passes_the_first_update_check_and_its_L2_names_are_C6s, test_the_recipes_uniform_L2_would_fail_the_first_update_check, test_ablation_makes_the_added_block_the_identity_and_reset_restores_only_its_features, test_run_with_the_gate_open_fits_both_arms_and_judges
+CAUGHT   L2 mask drops a shared tensor  <- test_C6_with_the_L2_mask_is_the_existing_recipe_bitwise
+CAUGHT   L0-D unchecked  <- test_the_mask_is_not_vacuous_excluding_a_shared_block_changes_the_fit
+CAUGHT   L0-D also excuses the convolutions  <- test_L0_D_flags_any_single_added_tensor_other_than_gamma2_beta2[conv1.weight]
+CAUGHT   added gamma2 not zero at the start  <- test_added_blocks_start_at_the_seeded_identity, test_L0_C9_equals_C6_bitwise_at_the_start_and_the_check_sees_a_difference, test_C9_passes_the_first_update_check_and_its_L2_names_are_C6s, test_the_recipes_uniform_L2_would_fail_the_first_update_check, test_ablation_makes_the_added_block_the_identity_and_reset_restores_only_its_features, test_run_with_the_gate_open_fits_both_arms_and_judges
+CAUGHT   added BN statistics not set  <- test_the_added_running_statistics_are_the_population_moments_of_the_blocks_input
+CAUGHT   split by row, not by game  <- test_the_split_is_by_whole_game_and_follows_the_two_hash_orders, test_run_with_the_gate_open_fits_both_arms_and_judges, test_run_is_void_with_a_record_when_a_fit_process_fails, test_run_refuses_and_writes_nothing_when_a_binding_fails[kw1-closed], test_run_is_void_at_L0_when_C9_does_not_start_as_C6, test_a_fit_process_refuses_outside_an_open_run
+CAUGHT   validation game order ignored  <- test_the_split_is_by_whole_game_and_follows_the_two_hash_orders
+CAUGHT   dropped keys not removed from the pool  <- test_the_pool_reconstruction_matches_htb_mix_s_own_selection_on_fake_keys
+CAUGHT   bootstrap by row  <- test_the_game_bootstrap_resamples_whole_games_with_the_cards_seed
+CAUGHT   lower bound at the 5th percentile  <- test_the_game_bootstrap_resamples_whole_games_with_the_cards_seed
+CAUGHT   L1 threshold lowered  <- test_the_card_is_revision_0_and_its_numbers_are_as_written, test_the_verdict_names_the_first_failing_check[kw1-NO_OPENING]
+CAUGHT   L3 ignores the value MSE  <- test_the_verdict_names_the_first_failing_check[kw4-NO_DEPTH_GAIN]
+CAUGHT   L3 ignores the lower bound  <- test_the_verdict_names_the_first_failing_check[kw5-NO_DEPTH_GAIN]
+CAUGHT   L1-F decides  <- test_the_verdict_names_the_first_failing_check[kw3-NO_DEPTH_GAIN], test_L1_F_and_single_block_ablations_are_descriptive_only, test_run_with_the_gate_open_fits_both_arms_and_judges
+CAUGHT   gate ignored  <- test_the_gate_is_closed_and_every_entry_refuses_writing_nothing, test_run_refuses_and_writes_nothing_when_a_binding_fails[kw1-closed]
+CAUGHT   key source approved by default  <- test_freeze_refuses_before_reading_or_writing_while_the_key_source_is_unapproved
+CAUGHT   fit allowed outside an open run  <- test_a_fit_process_refuses_outside_an_open_run
+CAUGHT   C9 not checked for L0  <- test_run_is_void_at_L0_when_C9_does_not_start_as_C6
+19/19 caught
+mutants exit 0
