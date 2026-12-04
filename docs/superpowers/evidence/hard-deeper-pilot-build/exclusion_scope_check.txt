@@ -1,0 +1,10 @@
+exclusion_scope_check.py (sha256 75e1ada7da926dec83412352caaad19c67cd22dec11bfdfbfd3dc367afa4488e), run 2026-12-04T02:25:26Z at 099f37ea (working tree: the uncommitted Stage L build); approved reads only
+train rows 240000, distinct keys 240000, games 15590
+rows by ply (4 = 4 or more): {1: 12, 2: 114, 3: 347, 4: 239527}
+candidate keys at plies 1-3 (the ledger records all 11 hits there): 473
+plies 1-3 candidates ranked inside the first 120011 of the full order (the only ranks that can change H-MX's used list): 217; outside: 256
+E1 (entry 65's 201 openings, plies 1-3) keys 503; hits among the candidates 4
+order_sha256 reproduced with no key removed: False
+order_sha256 reproduced with the E1 hits removed: False
+E1 hits ranked inside the first 120011: 2
+exit 0
